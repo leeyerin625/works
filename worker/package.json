@@ -1,0 +1,21 @@
+{
+  "name": "yerin-apply",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Yerin 포트폴리오 사이트의 패키지 신청을 받는 Cloudflare Worker",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:init:local": "wrangler d1 migrations apply yerin-apply --local",
+    "db:init:remote": "wrangler d1 migrations apply yerin-apply --remote",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261203.1",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.171.1"
+  }
+}

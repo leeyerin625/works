@@ -1,0 +1,53 @@
+// yerin-apply Worker 설정
+// 자세한 설명은 README.md 를 보세요.
+// 비밀값(ADMIN_KEY, TURNSTILE_SECRET, IP_SALT, RESEND_API_KEY)은 여기에 적지 말고
+// `npx wrangler secret put 이름` 으로 넣습니다.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "yerin-apply",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+
+  // Cloudflare 대시보드에서 로그를 볼 수 있게 함 (무료 요금제 포함)
+  "observability": {
+    "enabled": true
+  },
+
+  // 신청서를 저장하는 D1 데이터베이스
+  // `npx wrangler d1 create yerin-apply` 실행 후 나온 database_id 를 아래에 붙여 넣으세요.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "yerin-apply",
+      "database_id": "REPLACE_WITH_D1_ID",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  // 알림 메일 발송 (Cloudflare Email Routing)
+  // 받는 주소는 Email Routing 에서 "인증된 주소"여야 합니다.
+  "send_email": [
+    {
+      "name": "MAILER"
+    }
+  ],
+
+  // 매일 18:00 UTC = 한국 시간 새벽 3시에 오래된 신청서 정리
+  "triggers": {
+    "crons": ["0 18 * * *"]
+  },
+
+  // 공개 설정값 (예시 값입니다. 실제 값으로 바꾸세요)
+  "vars": {
+    // 신청을 받아 줄 사이트 주소. 쉼표로 구분, 끝에 / 없이 정확히 적기
+    "ALLOWED_ORIGINS": "https://www.yerin-studio.com,https://yerin-studio.github.io,http://127.0.0.1:5179",
+    // 보내는 주소 (Email Routing 을 켠 도메인의 주소)
+    "MAIL_FROM": "noreply@yerin-studio.com",
+    // 알림 받을 기본 주소 (편집기에서 바꾸면 그쪽이 우선)
+    "NOTIFY_TO": "owner@example.com",
+    // 신청서 보관 기간(일)
+    "RETENTION_DAYS": "365",
+    // 운영에서는 반드시 "0". 로컬 개발 때만 .dev.vars 에서 "1" 로 바꿈
+    "ALLOW_NO_TURNSTILE": "0"
+  }
+}

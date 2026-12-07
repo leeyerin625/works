@@ -1,0 +1,64 @@
+{
+  "format": 1,
+  "id": "video",
+  "slug": "video",
+  "title": "Video",
+  "showInMenu": true,
+  "rows": [
+    {
+      "id": "row_video_title",
+      "layout": "1",
+      "band": false,
+      "cells": [
+        {
+          "id": "b_video_title",
+          "type": "pageTitle",
+          "variant": "default",
+          "head": {
+            "eyebrow": "VIDEO",
+            "title": "Video Works",
+            "desc": ""
+          },
+          "props": {
+            "listIds": [
+              "video"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "row_video_list",
+      "layout": "1",
+      "band": false,
+      "cells": [
+        {
+          "id": "b_video_list",
+          "type": "cards",
+          "variant": "grid3",
+          "head": {
+            "eyebrow": "",
+            "title": "",
+            "desc": ""
+          },
+          "props": {
+            "source": {
+              "mode": "auto",
+              "listIds": [
+                "video"
+              ],
+              "categoryId": null,
+              "sort": "new"
+            },
+            "filterBar": true,
+            "limit": 9,
+            "more": "loadMore",
+            "open": "detail"
+          }
+        }
+      ]
+    }
+  ],
+  "seo": {},
+  "shelf": []
+}

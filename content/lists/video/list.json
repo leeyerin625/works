@@ -1,0 +1,26 @@
+{
+  "format": 1,
+  "id": "video",
+  "kind": "work",
+  "name": "영상 작품",
+  "categories": [
+    {
+      "id": "cat_v1",
+      "name": "MV"
+    },
+    {
+      "id": "cat_v2",
+      "name": "PV"
+    },
+    {
+      "id": "cat_v3",
+      "name": "영상편집"
+    },
+    {
+      "id": "cat_v4",
+      "name": "기타"
+    }
+  ],
+  "order": [],
+  "thumbRatio": "16:9"
+}

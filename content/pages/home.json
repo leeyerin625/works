@@ -1,0 +1,176 @@
+{
+  "format": 1,
+  "id": "home",
+  "slug": "",
+  "title": "Home",
+  "showInMenu": false,
+  "rows": [
+    {
+      "id": "row_home_hero",
+      "layout": "1",
+      "band": false,
+      "cells": [
+        {
+          "id": "b_home_hero",
+          "type": "hero",
+          "variant": "default",
+          "head": {
+            "eyebrow": "",
+            "title": "",
+            "desc": ""
+          },
+          "props": {
+            "subtitle": "Graphic Designer · Video Editor · Product Manager",
+            "title": "개성에 맞춘\n**다양한 작업을 한번에!**",
+            "body": "그래픽 디자인, 영상 편집, 모션그래픽, 콘텐츠 기획, 맞춤 컨설팅까지\n다양한 작업들을 편하게 받으실 수 있게\n각자의 개성에 맞춰 제작해드리고 있습니다.",
+            "button": {
+              "label": "작가 소개",
+              "href": "page:about"
+            },
+            "slides": [],
+            "interval": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": "row_home_preset",
+      "layout": "1",
+      "band": false,
+      "cells": [
+        {
+          "id": "b_home_presets",
+          "type": "presets",
+          "variant": "grid4",
+          "head": {
+            "eyebrow": "PRESET",
+            "title": "프리셋 스토어",
+            "desc": "작업에 바로 쓸 수 있는 프리셋을 카테고리별로 만나보세요."
+          },
+          "props": {
+            "source": {
+              "mode": "auto",
+              "listIds": [
+                "presets"
+              ],
+              "categoryId": null,
+              "sort": "manual"
+            },
+            "filterBar": true,
+            "limit": 4,
+            "more": "link",
+            "open": "link",
+            "morePageId": "preset"
+          }
+        }
+      ]
+    },
+    {
+      "id": "row_home_shortcuts",
+      "layout": "1-1",
+      "band": false,
+      "cells": [
+        {
+          "id": "b_home_sc_design",
+          "type": "shortcuts",
+          "variant": "bigCards",
+          "head": {
+            "eyebrow": "",
+            "title": "",
+            "desc": ""
+          },
+          "props": {
+            "buttons": [
+              {
+                "id": "sc_design",
+                "eyebrow": "DESIGN",
+                "label": "디자인 작업물 보러가기",
+                "desc": "브랜딩 · 마케팅 · 오프라인 · 로고 · 유튜브 · 방송",
+                "href": "page:design",
+                "image": null,
+                "listId": "design"
+              }
+            ]
+          }
+        },
+        {
+          "id": "b_home_sc_video",
+          "type": "shortcuts",
+          "variant": "bigCards",
+          "head": {
+            "eyebrow": "",
+            "title": "",
+            "desc": ""
+          },
+          "props": {
+            "buttons": [
+              {
+                "id": "sc_video",
+                "eyebrow": "VIDEO",
+                "label": "영상 작업물 보러가기",
+                "desc": "뮤직비디오 · PV · 영상편집",
+                "href": "page:video",
+                "image": null,
+                "listId": "video"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "row_home_collab",
+      "layout": "1",
+      "band": true,
+      "cells": [
+        {
+          "id": "b_home_collabs",
+          "type": "circles",
+          "variant": "grid5",
+          "head": {
+            "eyebrow": "COLLAB",
+            "title": "함께하는 작가님",
+            "desc": "Yerin과 함께하는 작가님·업체를 소개합니다. 협업 혜택도 확인해 보세요."
+          },
+          "props": {
+            "source": {
+              "mode": "auto",
+              "listIds": [
+                "collabs"
+              ],
+              "categoryId": null,
+              "sort": "manual"
+            },
+            "filterBar": true,
+            "limit": 5,
+            "more": "link",
+            "open": "detail",
+            "morePageId": "collab"
+          }
+        }
+      ]
+    },
+    {
+      "id": "row_home_contact",
+      "layout": "1",
+      "band": false,
+      "cells": [
+        {
+          "id": "b_home_contact",
+          "type": "contact",
+          "variant": "panel",
+          "head": {
+            "eyebrow": "CONTACT",
+            "title": "작업 의뢰는 언제든\n편하게 연락주세요",
+            "desc": "작업 의뢰 · 견적 문의 · 협업 제안 모두 환영합니다."
+          },
+          "props": {
+            "contactIds": []
+          }
+        }
+      ]
+    }
+  ],
+  "seo": {},
+  "shelf": []
+}

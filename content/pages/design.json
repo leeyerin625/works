@@ -1,0 +1,64 @@
+{
+  "format": 1,
+  "id": "design",
+  "slug": "design",
+  "title": "Design",
+  "showInMenu": true,
+  "rows": [
+    {
+      "id": "row_design_title",
+      "layout": "1",
+      "band": false,
+      "cells": [
+        {
+          "id": "b_design_title",
+          "type": "pageTitle",
+          "variant": "default",
+          "head": {
+            "eyebrow": "DESIGN",
+            "title": "Design Works",
+            "desc": ""
+          },
+          "props": {
+            "listIds": [
+              "design"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "row_design_list",
+      "layout": "1",
+      "band": false,
+      "cells": [
+        {
+          "id": "b_design_list",
+          "type": "cards",
+          "variant": "grid3",
+          "head": {
+            "eyebrow": "",
+            "title": "",
+            "desc": ""
+          },
+          "props": {
+            "source": {
+              "mode": "auto",
+              "listIds": [
+                "design"
+              ],
+              "categoryId": null,
+              "sort": "new"
+            },
+            "filterBar": true,
+            "limit": 9,
+            "more": "loadMore",
+            "open": "detail"
+          }
+        }
+      ]
+    }
+  ],
+  "seo": {},
+  "shelf": []
+}

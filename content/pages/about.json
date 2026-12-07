@@ -1,0 +1,113 @@
+{
+  "format": 1,
+  "id": "about",
+  "slug": "about",
+  "title": "About",
+  "showInMenu": true,
+  "rows": [
+    {
+      "id": "row_about_intro",
+      "layout": "1",
+      "band": false,
+      "cells": [
+        {
+          "id": "b_about_intro",
+          "type": "textImage",
+          "variant": "imageLeft",
+          "head": {
+            "eyebrow": "ABOUT",
+            "title": "Yerin",
+            "desc": ""
+          },
+          "props": {
+            "image": null,
+            "subtitle": "Graphic Designer · Video Editor · Product Manager",
+            "body": "커뮤니케이션디자인학과 **수석 졸업**을 하여\n각종 **그래픽·영상 디자인 작업**을 합니다.\n방송, 오프라인 행사, 콘텐츠, 브랜딩 등\n다양한 회사와 개인 의뢰를 받고 있습니다.\n목적과 개성을 위해\n**적절한 분석과 기획을 통한 맞춤 작업**이 가능합니다.",
+            "note": "공장처럼 찍어낸 작업보다는 개개인에 맞춘 다양한 디자인과 기획에 따른 완벽한 결과물을 위해 힘쓰고 있습니다. 무엇보다 의뢰자분과의 원활한 의사소통, 의도에 맞는 기획, 빠른 작업의 조화를 중요하게 생각하고 작업에 임합니다.",
+            "caution": "일러스트는 작업하지 않습니다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "row_about_portfolio",
+      "layout": "1",
+      "band": false,
+      "cells": [
+        {
+          "id": "b_about_portfolio",
+          "type": "cards",
+          "variant": "carousel",
+          "head": {
+            "eyebrow": "PORTFOLIO",
+            "title": "주요 포트폴리오",
+            "desc": "썸네일을 누르면 이미지를 크게 볼 수 있어요."
+          },
+          "props": {
+            "source": {
+              "mode": "manual",
+              "refs": []
+            },
+            "filterBar": false,
+            "limit": 0,
+            "more": "none",
+            "open": "lightbox"
+          }
+        }
+      ]
+    },
+    {
+      "id": "row_about_career",
+      "layout": "1",
+      "band": false,
+      "cells": [
+        {
+          "id": "b_about_career",
+          "type": "career",
+          "variant": "default",
+          "head": {
+            "eyebrow": "CAREER",
+            "title": "경력",
+            "desc": "최신순으로 정리했어요."
+          },
+          "props": {
+            "source": {
+              "mode": "auto",
+              "listIds": [
+                "career"
+              ],
+              "categoryId": null,
+              "sort": "new"
+            },
+            "filterBar": false,
+            "limit": 0,
+            "more": "none",
+            "open": "detail"
+          }
+        }
+      ]
+    },
+    {
+      "id": "row_about_contact",
+      "layout": "1",
+      "band": false,
+      "cells": [
+        {
+          "id": "b_about_contact",
+          "type": "contact",
+          "variant": "cards",
+          "head": {
+            "eyebrow": "CONTACT",
+            "title": "Contact",
+            "desc": "작업 의뢰와 문의는 아래 연락처로 편하게 남겨주세요."
+          },
+          "props": {
+            "contactIds": []
+          }
+        }
+      ]
+    }
+  ],
+  "seo": {},
+  "shelf": []
+}

@@ -1,0 +1,64 @@
+{
+  "format": 1,
+  "id": "preset",
+  "slug": "preset",
+  "title": "Preset",
+  "showInMenu": true,
+  "rows": [
+    {
+      "id": "row_preset_title",
+      "layout": "1",
+      "band": false,
+      "cells": [
+        {
+          "id": "b_preset_title",
+          "type": "pageTitle",
+          "variant": "default",
+          "head": {
+            "eyebrow": "PRESET STORE",
+            "title": "Preset",
+            "desc": ""
+          },
+          "props": {
+            "listIds": [
+              "presets"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "row_preset_list",
+      "layout": "1",
+      "band": false,
+      "cells": [
+        {
+          "id": "b_preset_list",
+          "type": "presets",
+          "variant": "grid4",
+          "head": {
+            "eyebrow": "",
+            "title": "",
+            "desc": ""
+          },
+          "props": {
+            "source": {
+              "mode": "auto",
+              "listIds": [
+                "presets"
+              ],
+              "categoryId": null,
+              "sort": "manual"
+            },
+            "filterBar": true,
+            "limit": 8,
+            "more": "loadMore",
+            "open": "detail"
+          }
+        }
+      ]
+    }
+  ],
+  "seo": {},
+  "shelf": []
+}

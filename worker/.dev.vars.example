@@ -1,0 +1,21 @@
+# 로컬 개발(npm run dev)용 비밀값 예시입니다.
+# 이 파일을 같은 폴더에 ".dev.vars" 라는 이름으로 복사한 뒤 값을 채우세요.
+# .dev.vars 는 git 에 올라가지 않습니다. 실제 운영 비밀값은 `npx wrangler secret put` 으로 넣습니다.
+# 여기 적은 값은 wrangler.jsonc 의 vars 보다 우선합니다.
+
+# 편집기가 관리자 API 를 부를 때 쓰는 열쇠 (로컬용으로 아무 값이나)
+ADMIN_KEY=local-admin-key-change-me
+
+# IP 를 해시로 바꿀 때 섞는 소금값 (로컬용으로 아무 값이나)
+IP_SALT=local-salt-change-me
+
+# Turnstile 확인을 로컬에서 건너뛰기 (TURNSTILE_SECRET 이 없을 때만 적용)
+ALLOW_NO_TURNSTILE=1
+
+# Turnstile 을 로컬에서도 확인해 보고 싶다면 Cloudflare 테스트용 비밀 키를 쓰세요.
+#   항상 통과: 1x0000000000000000000000000000000AA
+#   항상 실패: 2x0000000000000000000000000000000AA
+# TURNSTILE_SECRET=1x0000000000000000000000000000000AA
+
+# (선택) 넣으면 Email Routing 대신 Resend 로 메일을 보냅니다.
+# RESEND_API_KEY=re_xxxxxxxx

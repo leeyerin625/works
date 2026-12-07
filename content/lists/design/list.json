@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "id": "design",
+  "kind": "work",
+  "name": "디자인 작품",
+  "categories": [
+    {
+      "id": "cat_d1",
+      "name": "브랜딩"
+    },
+    {
+      "id": "cat_d2",
+      "name": "마케팅"
+    },
+    {
+      "id": "cat_d3",
+      "name": "오프라인"
+    },
+    {
+      "id": "cat_d4",
+      "name": "로고"
+    },
+    {
+      "id": "cat_d5",
+      "name": "유튜브"
+    },
+    {
+      "id": "cat_d6",
+      "name": "방송"
+    },
+    {
+      "id": "cat_d7",
+      "name": "기타"
+    }
+  ],
+  "order": [],
+  "thumbRatio": "4:3"
+}

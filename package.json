@@ -1,0 +1,34 @@
+{
+  "name": "yerin-portfolio",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Yerin 포트폴리오 사이트 (방문자 화면 + 담당자 PC 편집기)",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "build": "tsx scripts/build.tsx",
+    "preview": "tsx scripts/preview.ts",
+    "check:content": "tsx scripts/check-content.ts",
+    "editor": "node editor/launch.mjs",
+    "editor:dev": "tsx editor/server.ts",
+    "editor:shortcut": "node editor/make-shortcut.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "preact": "^10.29.8"
+  },
+  "devDependencies": {
+    "@preact/preset-vite": "^2.10.6",
+    "@types/node": "^26.6.11",
+    "aws4fetch": "^1.0.20",
+    "preact-render-to-string": "^6.8.3",
+    "sharp": "^0.35.6",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^7.3.8",
+    "vitest": "^5.1.2"
+  }
+}

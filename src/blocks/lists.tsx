@@ -1,0 +1,209 @@
+/** 목록 블록: 카드 목록, 프리셋 목록, 원형 목록, 게시글 목록, 경력 */
+import { useSite } from '../app/ctx';
+import type {
+  CardsBlock,
+  CareerBlock,
+  CareerItem,
+  CirclesBlock,
+  CollabItem,
+  ListBlock,
+  PackageItem,
+  PostItem,
+  PostsBlock,
+  PresetItem,
+  PresetsBlock,
+  WorkItem,
+} from '../shared/types';
+import type { Selected } from '../shared/select';
+import { safeUrl } from '../shared/href';
+import { BlockHeadView, Empty, FilterBar, MoreButton, SeeAll, useCarousel, useListState, type ListState } from '../components/listing';
+import { CareerRow, CircleItem, ItemFrame, PostCard, PostRow, PresetCard, WorkCard, presetBuyUrl } from '../components/cards';
+
+function useOpen(block: ListBlock, st: ListState) {
+  const { ui, edit } = useSite();
+  return (e: Selected, i: number) => () => {
+    if (edit) return edit.editItem(e.list, e.item);
+    if (block.props.open === 'lightbox') return ui.openLightbox(st.all, i);
+    if (block.props.open === 'link' && e.item.kind === 'preset') {
+      const u = presetBuyUrl(e.item);
+      if (u) {
+        window.open(safeUrl(u), '_blank', 'noopener');
+        return;
+      }
+    }
+    if (e.item.kind === 'collab') {
+      if (e.item.url) window.open(safeUrl(e.item.url), '_blank', 'noopener');
+      return;
+    }
+    ui.openItem(e.item.id, st.all.map((x) => x.item.id));
+  };
+}
+
+function AddTile({ block, variant }: { block: ListBlock; variant: 'card' | 'preset' | 'circle' | 'row' }) {
+  const { edit } = useSite();
+  return edit ? <edit.AddTile block={block} variant={variant} /> : null;
+}
+
+// ---------- 카드 목록 (작품) ----------
+
+export function Cards({ block }: { block: CardsBlock }) {
+  const { edit } = useSite();
+  const st = useListState(block);
+  const open = useOpen(block, st);
+  const car = useCarousel();
+  const isCar = block.variant === 'carousel';
+  const items = st.shown.map((e, i) => (
+    <ItemFrame list={e.list} item={e.item} block={block} class={isCar ? 'car__it' : undefined}>
+      <WorkCard list={e.list} item={e.item as WorkItem} onOpen={open(e, i)} big={block.variant === 'grid2'} />
+    </ItemFrame>
+  ));
+  return (
+    <div class="lb">
+      <BlockHeadView block={block} right={isCar ? car.arrows : <SeeAll block={block} />} />
+      <FilterBar block={block} st={st} />
+      {block.props.filterBar && st.singleList && <hr class="lb__hr" />}
+      {isCar ? (
+        <>
+          <div class="car" ref={car.ref}>
+            {items}
+            <AddTile block={block} variant="card" />
+          </div>
+          {st.shown.length > 0 && car.bar}
+        </>
+      ) : (
+        <div class={`grid grid--cards grid--${block.variant}`}>
+          {items}
+          <AddTile block={block} variant="card" />
+        </div>
+      )}
+      {!st.shown.length && !edit && <Empty />}
+      <MoreButton st={st} />
+      <MobileSeeAll block={block} />
+    </div>
+  );
+}
+
+function MobileSeeAll({ block }: { block: ListBlock }) {
+  return (
+    <div class="lb__all">
+      <SeeAll block={block} />
+    </div>
+  );
+}
+
+// ---------- 프리셋 목록 ----------
+
+export function Presets({ block }: { block: PresetsBlock }) {
+  const { edit } = useSite();
+  const st = useListState(block);
+  const open = useOpen(block, st);
+  return (
+    <div class="lb">
+      <BlockHeadView block={block} right={<SeeAll block={block} />} />
+      <FilterBar block={block} st={st} style={block.props.more === 'link' ? 'inline' : 'row'} />
+      {block.props.filterBar && st.singleList && block.props.more !== 'link' && <hr class="lb__hr" />}
+      <div class={`grid grid--presets grid--${block.variant}`}>
+        {st.shown.map((e, i) => (
+          <ItemFrame list={e.list} item={e.item} block={block}>
+            <PresetCard list={e.list} item={e.item as PresetItem} onOpen={open(e, i)} linkMode={block.props.open === 'link'} />
+          </ItemFrame>
+        ))}
+        <AddTile block={block} variant="preset" />
+      </div>
+      {!st.shown.length && !edit && <Empty />}
+      <MoreButton st={st} />
+      <MobileSeeAll block={block} />
+    </div>
+  );
+}
+
+// ---------- 원형 목록 (협업·패키지) ----------
+
+export function Circles({ block }: { block: CirclesBlock }) {
+  const { edit } = useSite();
+  const st = useListState(block);
+  const open = useOpen(block, st);
+  const car = useCarousel();
+  const isCar = block.variant === 'carousel';
+  const items = st.shown.map((e, i) => (
+    <ItemFrame list={e.list} item={e.item} block={block} class={isCar ? 'car__it car__it--circ' : undefined}>
+      <CircleItem list={e.list} item={e.item as CollabItem | PackageItem} onOpen={open(e, i)} />
+    </ItemFrame>
+  ));
+  return (
+    <div class="lb">
+      <BlockHeadView block={block} right={isCar ? car.arrows : <SeeAll block={block} />} />
+      <FilterBar block={block} st={st} style={block.props.more === 'link' ? 'inline' : 'row'} />
+      {block.props.filterBar && st.singleList && block.props.more !== 'link' && <hr class="lb__hr" />}
+      {isCar ? (
+        <>
+          <div class="car car--circ" ref={car.ref}>
+            {items}
+            <AddTile block={block} variant="circle" />
+          </div>
+          {st.shown.length > 0 && car.bar}
+        </>
+      ) : (
+        <div class={`grid grid--circles grid--${block.variant}`}>
+          {items}
+          <AddTile block={block} variant="circle" />
+        </div>
+      )}
+      {!st.shown.length && !edit && <Empty />}
+      <MoreButton st={st} />
+      <MobileSeeAll block={block} />
+    </div>
+  );
+}
+
+// ---------- 게시글 목록 ----------
+
+export function Posts({ block }: { block: PostsBlock }) {
+  const { edit } = useSite();
+  const st = useListState(block);
+  const open = useOpen(block, st);
+  const asCards = block.variant === 'cards';
+  return (
+    <div class="lb">
+      <BlockHeadView block={block} right={<SeeAll block={block} />} />
+      <FilterBar block={block} st={st} style="inline" />
+      <div class={asCards ? 'grid grid--cards grid--grid3' : 'plist'}>
+        {st.shown.map((e, i) => (
+          <ItemFrame list={e.list} item={e.item} block={block}>
+            {asCards ? (
+              <PostCard list={e.list} item={e.item as PostItem} onOpen={open(e, i)} />
+            ) : (
+              <PostRow list={e.list} item={e.item as PostItem} onOpen={open(e, i)} />
+            )}
+          </ItemFrame>
+        ))}
+        <AddTile block={block} variant={asCards ? 'card' : 'row'} />
+      </div>
+      {!st.shown.length && !edit && <Empty text="아직 올린 글이 없어요." />}
+      <MoreButton st={st} />
+      <MobileSeeAll block={block} />
+    </div>
+  );
+}
+
+// ---------- 경력 ----------
+
+export function Career({ block }: { block: CareerBlock }) {
+  const { edit } = useSite();
+  const st = useListState(block);
+  return (
+    <div class="career">
+      <BlockHeadView block={block} class="career__h" />
+      <div class="career__rows">
+        {st.shown.map((e, i) => (
+          <ItemFrame list={e.list} item={e.item} block={block}>
+            <CareerRow item={e.item as CareerItem} first={i === 0} />
+          </ItemFrame>
+        ))}
+        <AddTile block={block} variant="row" />
+        {!st.shown.length && !edit && <Empty />}
+        <MoreButton st={st} />
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,394 @@
+/**
+ * 게시·게시 기록·되돌리기·바뀐 내용 보기. 모두 content/ 폴더만 다룬다.
+ */
+import fsp from 'node:fs/promises';
+import {
+  checkRepo,
+  classifyGitError,
+  cleanupStaleState,
+  gitDetail,
+  keepLocalVersions,
+  rebaseInProgress,
+  runGit,
+  unmergedPaths,
+  type GitResult,
+} from './sync-core.mjs';
+import { ApiError } from './http';
+import { CONTENT_DIR, contentFile, contentRoot, deleteContentFile, validateContentPath, writeFileAtomic } from './content-files';
+
+export { runGit };
+
+/** git 실패 → ApiError (detail: git 출력 마지막 20줄) */
+export function gitFail(code: string, r?: GitResult | null, extra: Record<string, unknown> = {}): ApiError {
+  const status =
+    code === 'E_NO_GIT' || code === 'E_NOT_REPO'
+      ? 500
+      : code === 'E_OFFLINE' || code === 'E_AUTH' || code === 'E_PUSH'
+        ? 502
+        : code === 'E_MERGE' || code === 'E_CONFLICT'
+          ? 409
+          : code === 'E_SECRET' || code === 'E_GIT_IDENTITY'
+            ? 422
+            : 500;
+  return new ApiError(status, code, undefined, { ...(r ? { detail: gitDetail(r) } : {}), ...extra });
+}
+
+async function git(root: string, args: string[], opts?: Parameters<typeof runGit>[2]): Promise<GitResult> {
+  const r = await runGit(root, args, opts);
+  if (r.notFound) throw gitFail('E_NO_GIT', r);
+  return r;
+}
+
+/** git이 없거나 저장소가 아니면 던진다 */
+export async function requireRepo(root: string): Promise<void> {
+  const bad = await checkRepo(root);
+  if (bad) throw gitFail(bad.code ?? 'E_NOT_REPO', null, { detail: bad.detail ?? '' });
+}
+
+export async function hasHead(root: string): Promise<boolean> {
+  return (await git(root, ['rev-parse', '--verify', '-q', 'HEAD'])).code === 0;
+}
+
+/** 저장소 최상위에서 root까지의 경로 (보통 '') */
+async function repoPrefix(root: string): Promise<string> {
+  const r = await git(root, ['rev-parse', '--show-prefix']);
+  return r.code === 0 ? r.stdout.trim() : '';
+}
+
+/** `git status --porcelain -z -uall -- content` → content/ 기준 경로 */
+export async function changedContentPaths(root: string): Promise<string[]> {
+  const prefix = await repoPrefix(root);
+  const r = await git(root, ['status', '--porcelain', '-z', '-uall', '--', CONTENT_DIR]);
+  if (r.code !== 0) throw gitFail(classifyGitError(r) ?? 'E_NOT_REPO', r);
+  const parts = r.stdout.split('\0');
+  const out = new Set<string>();
+  const add = (p: string) => {
+    const full = p.startsWith(prefix) ? p.slice(prefix.length) : p;
+    if (full.startsWith(`${CONTENT_DIR}/`)) out.add(full.slice(CONTENT_DIR.length + 1));
+  };
+  for (let i = 0; i < parts.length; i++) {
+    const entry = parts[i];
+    if (!entry || entry.length < 4) continue;
+    const xy = entry.slice(0, 2);
+    add(entry.slice(3));
+    if (xy[0] === 'R' || xy[0] === 'C') add(parts[++i] ?? '');
+  }
+  return [...out].sort();
+}
+
+/** 여러 blob을 한 번에 읽는다 (`git cat-file --batch`). 없으면 null. */
+async function readBlobs(root: string, specs: string[]): Promise<(Buffer | null)[]> {
+  if (specs.length === 0) return [];
+  const r = await git(root, ['cat-file', '--batch'], { input: specs.join('\n') + '\n' });
+  if (r.code !== 0) throw gitFail('E_NOT_REPO', r);
+  const buf = r.stdoutBuf;
+  const out: (Buffer | null)[] = [];
+  let pos = 0;
+  for (let i = 0; i < specs.length; i++) {
+    const nl = buf.indexOf(0x0a, pos);
+    if (nl < 0) {
+      out.push(null);
+      continue;
+    }
+    const header = buf.subarray(pos, nl).toString('utf8');
+    pos = nl + 1;
+    const m = /^[0-9a-f]+ (\w+) (\d+)$/.exec(header);
+    if (!m) {
+      out.push(null); // missing / ambiguous
+      continue;
+    }
+    const size = Number(m[2]);
+    out.push(m[1] === 'blob' ? Buffer.from(buf.subarray(pos, pos + size)) : null);
+    pos += size + 1;
+  }
+  return out;
+}
+
+function parseJsonBytes(b: Buffer | null): { value: unknown; parseError: boolean } {
+  if (b === null) return { value: null, parseError: false };
+  try {
+    return { value: JSON.parse(b.toString('utf8')), parseError: false };
+  } catch {
+    return { value: null, parseError: true };
+  }
+}
+
+export interface ChangeEntry {
+  path: string;
+  status: 'added' | 'modified' | 'deleted';
+  before: unknown;
+  after: unknown;
+  parseError?: true;
+}
+
+/** 마지막 게시(HEAD)와 지금 content/의 차이 */
+export async function contentChanges(root: string): Promise<ChangeEntry[]> {
+  await requireRepo(root);
+  const paths = await changedContentPaths(root);
+  const prefix = await repoPrefix(root);
+  const head = await hasHead(root);
+  const befores = head ? await readBlobs(root, paths.map((p) => `HEAD:${prefix}${CONTENT_DIR}/${p}`)) : paths.map(() => null);
+  const files: ChangeEntry[] = [];
+  for (let i = 0; i < paths.length; i++) {
+    const p = paths[i];
+    const beforeBytes = befores[i] ?? null;
+    let afterBytes: Buffer | null = null;
+    try {
+      afterBytes = await fsp.readFile(contentFile(root, p));
+    } catch {
+      afterBytes = null;
+    }
+    if (beforeBytes === null && afterBytes === null) continue;
+    if (beforeBytes !== null && afterBytes !== null && beforeBytes.equals(afterBytes)) continue;
+    const before = parseJsonBytes(beforeBytes);
+    const after = parseJsonBytes(afterBytes);
+    const entry: ChangeEntry = {
+      path: p,
+      status: beforeBytes === null ? 'added' : afterBytes === null ? 'deleted' : 'modified',
+      before: before.value,
+      after: after.value,
+    };
+    if (before.parseError || after.parseError) entry.parseError = true;
+    files.push(entry);
+  }
+  return files;
+}
+
+export async function aheadCount(root: string, branch: string): Promise<number> {
+  if (!(await hasHead(root))) return 0;
+  const remote = await git(root, ['rev-parse', '--verify', '-q', `refs/remotes/origin/${branch}`]);
+  const range = remote.code === 0 ? [`refs/remotes/origin/${branch}..HEAD`] : ['HEAD'];
+  const r = await git(root, ['rev-list', '--count', ...range]);
+  return r.code === 0 ? Number(r.stdout.trim()) || 0 : 0;
+}
+
+export interface RepoState {
+  branch: string;
+  head: string;
+  dirty: number;
+  ahead: number;
+  error?: string;
+}
+
+export async function repoState(root: string, branch: string): Promise<RepoState> {
+  const empty: RepoState = { branch: '', head: '', dirty: 0, ahead: 0 };
+  const bad = await checkRepo(root);
+  if (bad) return { ...empty, error: bad.code };
+  const b = await git(root, ['branch', '--show-current']);
+  const head = (await hasHead(root)) ? (await git(root, ['rev-parse', '--short=7', 'HEAD'])).stdout.trim() : '';
+  const dirty = (await changedContentPaths(root)).length;
+  return { branch: b.stdout.trim(), head, dirty, ahead: await aheadCount(root, branch) };
+}
+
+export interface HistoryItem {
+  commit: string;
+  date: string;
+  message: string;
+  author: string;
+}
+
+/** content/를 바꾼 최근 커밋 20개 */
+export async function history(root: string, limit = 20): Promise<HistoryItem[]> {
+  await requireRepo(root);
+  if (!(await hasHead(root))) return [];
+  const r = await git(root, ['log', `-n${limit}`, '--format=%H%x1f%cI%x1f%an%x1f%s%x1e', '--', CONTENT_DIR]);
+  if (r.code !== 0) throw gitFail('E_NOT_REPO', r);
+  return r.stdout
+    .split('\x1e')
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .map((rec) => {
+      const [commit = '', date = '', author = '', message = ''] = rec.split('\x1f');
+      return { commit, date, message, author };
+    });
+}
+
+async function resolveCommit(root: string, commit: unknown): Promise<string> {
+  if (typeof commit !== 'string' || !/^[0-9a-fA-F]{4,64}$/.test(commit)) throw new ApiError(400, 'E_BAD_REQUEST');
+  const r = await git(root, ['rev-parse', '--verify', '-q', `${commit}^{commit}`]);
+  if (r.code !== 0) throw new ApiError(404, 'E_NOT_FOUND');
+  return r.stdout.trim();
+}
+
+async function commitHasContent(root: string, sha: string): Promise<boolean> {
+  const prefix = await repoPrefix(root);
+  const r = await git(root, ['ls-tree', '--name-only', sha, '--', `${prefix}${CONTENT_DIR}`]);
+  return r.code === 0 && r.stdout.trim() !== '';
+}
+
+/** content/를 sha 시점과 똑같이 만든다 (그 시점에 없던 파일은 지운다) */
+async function checkoutContent(root: string, sha: string): Promise<void> {
+  if (await commitHasContent(root, sha)) {
+    const r = await git(root, ['checkout', '--no-overlay', sha, '--', CONTENT_DIR]);
+    if (r.code !== 0) throw gitFail('E_RESTORE', r);
+  } else {
+    await git(root, ['rm', '-r', '-q', '--cached', '--ignore-unmatch', '--', CONTENT_DIR]);
+    await fsp.rm(contentRoot(root), { recursive: true, force: true });
+  }
+  const clean = await git(root, ['clean', '-f', '-d', '-q', '--', CONTENT_DIR]);
+  if (clean.code !== 0) throw gitFail('E_RESTORE', clean);
+}
+
+/** 게시 기록으로 되돌리기. path가 없으면 content/ 전체. 게시 안 한 수정이 된다. */
+export async function restore(root: string, commit: unknown, relPath?: unknown): Promise<void> {
+  await requireRepo(root);
+  const sha = await resolveCommit(root, commit);
+  if (relPath === undefined || relPath === null || relPath === '') {
+    await checkoutContent(root, sha);
+    return;
+  }
+  const rel = validateContentPath(relPath);
+  if (!rel) throw new ApiError(400, 'E_BAD_PATH');
+  const prefix = await repoPrefix(root);
+  const [blob] = await readBlobs(root, [`${sha}:${prefix}${CONTENT_DIR}/${rel}`]);
+  if (blob) await writeFileAtomic(root, contentFile(root, rel), blob);
+  else await deleteContentFile(root, rel);
+}
+
+/** 게시 안 한 수정 버리기 */
+export async function discard(root: string): Promise<void> {
+  await requireRepo(root);
+  if (!(await hasHead(root))) throw new ApiError(409, 'E_NO_HISTORY');
+  await checkoutContent(root, 'HEAD');
+}
+
+async function stagedPaths(root: string): Promise<string[]> {
+  const prefix = await repoPrefix(root);
+  const r = await git(root, ['diff', '--cached', '--name-only', '--no-renames', '-z']);
+  if (r.code !== 0) throw gitFail('E_PUBLISH', r);
+  return r.stdout
+    .split('\0')
+    .filter(Boolean)
+    .map((p) => (p.startsWith(prefix) ? p.slice(prefix.length) : p));
+}
+
+async function configValue(root: string, key: string): Promise<string> {
+  const r = await git(root, ['config', '--get', key]);
+  return r.code === 0 ? r.stdout.trim() : '';
+}
+
+async function hasIdentity(root: string): Promise<boolean> {
+  const env = process.env;
+  const name = (await configValue(root, 'user.name')) || (env.GIT_AUTHOR_NAME && env.GIT_COMMITTER_NAME) || '';
+  const email = (await configValue(root, 'user.email')) || (env.GIT_AUTHOR_EMAIL && env.GIT_COMMITTER_EMAIL) || '';
+  return Boolean(name.trim() && email.trim());
+}
+
+const stripContent = (paths: string[]) =>
+  paths.map((p) => (p.startsWith(`${CONTENT_DIR}/`) ? p.slice(CONTENT_DIR.length + 1) : p));
+
+/** 게시 직전 최신 내용 받기 (`git pull --rebase`). 합칠 수 없으면 되돌리고 E_MERGE. */
+async function pullBeforePush(root: string, branch: string): Promise<void> {
+  const pull = await git(root, ['pull', '--rebase', '--autostash', 'origin', branch], { timeout: 120_000 });
+  if (pull.code === 0) {
+    const left = await unmergedPaths(root);
+    if (left.length) await keepLocalVersions(root, left);
+    return;
+  }
+  // 온라인에 아직 아무것도 없음 → 그대로 올린다
+  if (/couldn't find remote ref/i.test(pull.stderr)) return;
+  if (await rebaseInProgress(root)) {
+    const conflicts = await unmergedPaths(root);
+    await git(root, ['rebase', '--abort']);
+    throw gitFail('E_MERGE', pull, { conflicts: stripContent(conflicts) });
+  }
+  const left = await unmergedPaths(root);
+  if (left.length) await keepLocalVersions(root, left);
+  const code = classifyGitError(pull);
+  throw gitFail(code === 'E_CONFLICT' ? 'E_MERGE' : (code ?? 'E_PUSH'), pull);
+}
+
+export interface PublishOptions {
+  message: string;
+  branch: string;
+  /** .editor/keys.json의 비밀 값들 */
+  secrets: string[];
+}
+
+export type PublishResult = { ok: true; nothing: true } | { ok: true; commit: string };
+
+/**
+ * 게시: content/만 스테이지 → 비밀 검사 → 커밋 → pull --rebase → push.
+ * 호출하는 쪽이 저장소 잠금을 잡고 부른다.
+ */
+export async function publish(root: string, opts: PublishOptions): Promise<PublishResult> {
+  await requireRepo(root);
+  await cleanupStaleState(root);
+  const branch = opts.branch || 'main';
+
+  // 1. content/만 스테이지
+  const add = await git(root, ['add', '-A', '--', CONTENT_DIR]);
+  if (add.code !== 0 && !/did not match any files/i.test(add.stderr)) throw gitFail('E_PUBLISH', add);
+  const staged = await stagedPaths(root);
+  if (staged.some((p) => p === '.editor' || p.startsWith('.editor/'))) throw gitFail('E_SECRET');
+  const secrets = opts.secrets.filter((s) => s !== '');
+  if (secrets.length && staged.length) {
+    const diff = await git(root, ['diff', '--cached', '--no-color', '--no-ext-diff', '--text']);
+    if (diff.code !== 0) throw gitFail('E_PUBLISH', diff);
+    if (secrets.some((s) => diff.stdout.includes(s))) throw gitFail('E_SECRET');
+  }
+
+  // 2. 바뀐 것이 없으면 끝 (전에 올리다 실패한 게시가 남아 있으면 그것만 올린다)
+  const contentStaged = staged.filter((p) => p.startsWith(`${CONTENT_DIR}/`));
+  if (contentStaged.length === 0) {
+    if ((await aheadCount(root, branch)) === 0) return { ok: true, nothing: true };
+  } else {
+    // 3. 커밋 (작성자는 PC의 git 설정)
+    if (!(await hasIdentity(root))) throw gitFail('E_GIT_IDENTITY');
+    const message = opts.message.trim() || '사이트 내용 수정';
+    const commit = await git(root, ['commit', '-q', '-F', '-', '--', CONTENT_DIR], { input: message });
+    if (commit.code !== 0) {
+      if (/please tell me who you are|author identity unknown|empty ident/i.test(commit.stderr)) {
+        throw gitFail('E_GIT_IDENTITY', commit);
+      }
+      throw gitFail('E_PUBLISH', commit);
+    }
+  }
+
+  // 4·5. 최신 내용 받기 → 올리기 (그사이 누가 먼저 올렸으면 한 번 더)
+  for (let attempt = 0; ; attempt++) {
+    await pullBeforePush(root, branch);
+    const push = await git(root, ['push', 'origin', `HEAD:${branch}`], { timeout: 120_000 });
+    if (push.code === 0) break;
+    const rejected = /\[rejected\]|non-fast-forward|fetch first|failed to update ref/i.test(push.stderr);
+    if (rejected && attempt === 0) continue;
+    const code = classifyGitError(push);
+    throw gitFail(code === 'E_AUTH' || code === 'E_OFFLINE' || code === 'E_NOT_REPO' ? code : 'E_PUSH', push);
+  }
+  const head = await git(root, ['rev-parse', 'HEAD']);
+  return { ok: true, commit: head.stdout.trim() };
+}
+
+/** 게시된 커밋이 사이트에 반영된 커밋에 포함되는지 */
+export async function isAncestor(root: string, commit: string, of: string): Promise<boolean> {
+  if (!/^[0-9a-f]{4,64}$/i.test(commit) || !/^[0-9a-f]{4,64}$/i.test(of)) return false;
+  const r = await runGit(root, ['merge-base', '--is-ancestor', commit, of]);
+  return r.code === 0;
+}
+
+/** `git count-objects -v`의 size + size-pack (KiB) → 바이트 */
+export async function repoBytes(root: string): Promise<number | null> {
+  const r = await runGit(root, ['count-objects', '-v']);
+  if (r.code !== 0) return null;
+  const num = (k: string) => Number(new RegExp(`^${k}: (\\d+)`, 'm').exec(r.stdout)?.[1] ?? 0);
+  return (num('size') + num('size-pack')) * 1024;
+}
+
+const KEY_GREP = '"key": *"[^"]+"|media:[A-Za-z0-9/_-]+';
+
+/** 최근 게시 n개의 content/ 전체에서 이미지 키 문자열을 모은다 (git grep) */
+export async function mediaRefsInHistory(root: string, n = 20): Promise<string> {
+  const check = await checkRepo(root);
+  if (check) return '';
+  if (!(await hasHead(root))) return '';
+  const log = await git(root, ['log', `-n${n}`, '--format=%H', '--', CONTENT_DIR]);
+  if (log.code !== 0) throw gitFail('E_NOT_REPO', log);
+  const prefix = await repoPrefix(root);
+  const chunks: string[] = [];
+  for (const sha of log.stdout.split(/\s+/).filter(Boolean)) {
+    const r = await git(root, ['grep', '-h', '-o', '-E', KEY_GREP, sha, '--', `${prefix}${CONTENT_DIR}`]);
+    if (r.code === 0) chunks.push(r.stdout);
+    else if (r.code !== 1) throw gitFail('E_NOT_REPO', r); // 1 = 찾은 것 없음
+  }
+  return chunks.join('\n');
+}

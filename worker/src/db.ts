@@ -1,0 +1,199 @@
+/**
+ * D1 데이터베이스 읽기/쓰기.
+ * 표 구조는 migrations/0001_init.sql 에 있다.
+ */
+import type { ApplicationForMail } from "./mime";
+
+export type MailStatus = "pending" | "sent" | "failed";
+
+/** 관리자 API 가 돌려주는 신청서 한 건 */
+export interface ApplicationItem extends ApplicationForMail {
+  read: boolean;
+  mailStatus: MailStatus;
+  mailError: string | null;
+}
+
+/** 표에 저장된 모양 그대로의 한 줄 */
+interface ApplicationRow {
+  id: string;
+  created_at: string;
+  package_id: string;
+  package_name: string;
+  tier: string | null;
+  name: string;
+  email: string;
+  discord: string | null;
+  message: string;
+  page: string | null;
+  is_read: number;
+  mail_status: MailStatus;
+  mail_error: string | null;
+}
+
+const APPLICATION_COLUMNS =
+  "id, created_at, package_id, package_name, tier, name, email, discord, message, page, is_read, mail_status, mail_error";
+
+function toItem(row: ApplicationRow): ApplicationItem {
+  return {
+    id: row.id,
+    createdAt: row.created_at,
+    packageId: row.package_id,
+    packageName: row.package_name,
+    tier: row.tier,
+    name: row.name,
+    email: row.email,
+    discord: row.discord,
+    message: row.message,
+    page: row.page,
+    read: row.is_read === 1,
+    mailStatus: row.mail_status,
+    mailError: row.mail_error,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// 신청서
+// ---------------------------------------------------------------------------
+
+/** 새 신청서 저장 (메일 상태는 "pending" 으로 시작) */
+export async function insertApplication(db: D1Database, app: ApplicationForMail): Promise<void> {
+  await db
+    .prepare(
+      `INSERT INTO applications (id, created_at, package_id, package_name, tier, name, email, discord, message, page)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    )
+    .bind(
+      app.id,
+      app.createdAt,
+      app.packageId,
+      app.packageName,
+      app.tier,
+      app.name,
+      app.email,
+      app.discord,
+      app.message,
+      app.page,
+    )
+    .run();
+}
+
+/** 메일 보낸 결과 기록 */
+export async function updateMailStatus(
+  db: D1Database,
+  id: string,
+  status: MailStatus,
+  error: string | null,
+): Promise<void> {
+  await db.prepare("UPDATE applications SET mail_status = ?, mail_error = ? WHERE id = ?").bind(status, error, id).run();
+}
+
+/** 신청서 한 건 */
+export async function getApplication(db: D1Database, id: string): Promise<ApplicationItem | null> {
+  const row = await db
+    .prepare(`SELECT ${APPLICATION_COLUMNS} FROM applications WHERE id = ?`)
+    .bind(id)
+    .first<ApplicationRow>();
+  return row ? toItem(row) : null;
+}
+
+/** 최신순 목록. before 를 주면 그 시각보다 앞선 것만 */
+export async function listApplications(db: D1Database, limit: number, before: string | null): Promise<ApplicationItem[]> {
+  const { results } = await db
+    .prepare(
+      `SELECT ${APPLICATION_COLUMNS} FROM applications
+       WHERE (?1 IS NULL OR created_at < ?1)
+       ORDER BY created_at DESC, id DESC
+       LIMIT ?2`,
+    )
+    .bind(before, limit)
+    .all<ApplicationRow>();
+  return results.map(toItem);
+}
+
+/** 전체 개수와 안 읽은 개수 */
+export async function countApplications(db: D1Database): Promise<{ total: number; unread: number }> {
+  const row = await db
+    .prepare("SELECT COUNT(*) AS total, COALESCE(SUM(CASE WHEN is_read = 0 THEN 1 ELSE 0 END), 0) AS unread FROM applications")
+    .first<{ total: number; unread: number }>();
+  return { total: Number(row?.total ?? 0), unread: Number(row?.unread ?? 0) };
+}
+
+/** 읽음 표시 바꾸기. 바뀐 줄이 있으면 true */
+export async function setApplicationRead(db: D1Database, id: string, read: boolean): Promise<boolean> {
+  const result = await db.prepare("UPDATE applications SET is_read = ? WHERE id = ?").bind(read ? 1 : 0, id).run();
+  return result.meta.changes > 0;
+}
+
+/** 신청서 삭제 */
+export async function deleteApplication(db: D1Database, id: string): Promise<void> {
+  await db.prepare("DELETE FROM applications WHERE id = ?").bind(id).run();
+}
+
+// ---------------------------------------------------------------------------
+// 신청 횟수 제한
+// ---------------------------------------------------------------------------
+
+/**
+ * 같은 IP(해시)에서 최근 windowMs 동안 max 번보다 적게 신청했으면 기록을 남기고 true.
+ * 세는 것과 기록을 한 문장으로 처리해서 동시에 여러 번 눌러도 숫자가 어긋나지 않는다.
+ */
+export async function tryConsumeRateLimit(
+  db: D1Database,
+  ipHash: string,
+  now: Date,
+  max: number,
+  windowMs: number,
+): Promise<boolean> {
+  const since = new Date(now.getTime() - windowMs).toISOString();
+  const result = await db
+    .prepare(
+      `INSERT INTO rate_limits (ip_hash, created_at)
+       SELECT ?1, ?2
+       WHERE (SELECT COUNT(*) FROM rate_limits WHERE ip_hash = ?1 AND created_at > ?3) < ?4`,
+    )
+    .bind(ipHash, now.toISOString(), since, max)
+    .run();
+  return result.meta.changes > 0;
+}
+
+// ---------------------------------------------------------------------------
+// 설정
+// ---------------------------------------------------------------------------
+
+export const SETTING_NOTIFY_EMAIL = "notifyEmail";
+
+export async function getSetting(db: D1Database, key: string): Promise<string | null> {
+  const row = await db.prepare("SELECT value FROM settings WHERE key = ?").bind(key).first<{ value: string }>();
+  return row?.value ?? null;
+}
+
+export async function putSetting(db: D1Database, key: string, value: string): Promise<void> {
+  await db
+    .prepare(
+      `INSERT INTO settings (key, value, updated_at) VALUES (?1, ?2, ?3)
+       ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`,
+    )
+    .bind(key, value, new Date().toISOString())
+    .run();
+}
+
+export async function deleteSetting(db: D1Database, key: string): Promise<void> {
+  await db.prepare("DELETE FROM settings WHERE key = ?").bind(key).run();
+}
+
+// ---------------------------------------------------------------------------
+// 정기 정리
+// ---------------------------------------------------------------------------
+
+/** 오래된 신청서와 신청 횟수 기록을 지운다. 지운 개수를 돌려준다 */
+export async function cleanupOldRows(
+  db: D1Database,
+  applicationsBefore: string,
+  rateLimitsBefore: string,
+): Promise<{ applications: number; rateLimits: number }> {
+  const [apps, rates] = await db.batch([
+    db.prepare("DELETE FROM applications WHERE created_at < ?").bind(applicationsBefore),
+    db.prepare("DELETE FROM rate_limits WHERE created_at < ?").bind(rateLimitsBefore),
+  ]);
+  return { applications: apps?.meta.changes ?? 0, rateLimits: rates?.meta.changes ?? 0 };
+}

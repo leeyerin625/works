@@ -1,0 +1,56 @@
+import { createContext } from 'preact';
+import { useContext } from 'preact/hooks';
+import type { ComponentChildren, FunctionComponent } from 'preact';
+import type { Block, Item, List, ListBlock, ListWithItems, Page, Row, SiteConfig, SiteSettings } from '../shared/types';
+import type { LinkContext } from '../shared/href';
+import type { Selected } from '../shared/select';
+import type { CellWidth } from '../shared/defaults';
+
+/** 화면이 그릴 때 쓰는 사이트 내용 (방문자: 공개 항목만 / 편집기: 숨긴 항목 포함) */
+export interface ViewData {
+  site: SiteSettings;
+  pages: Page[];
+  lists: Record<string, ListWithItems>;
+  config: Pick<SiteConfig, 'siteUrl' | 'mediaBaseUrl' | 'applyUrl' | 'turnstileSiteKey'>;
+}
+
+export interface UiApi {
+  /** 상세 창 열기. scope는 이전·다음으로 넘길 항목 id 순서 */
+  openItem(itemId: string, scope?: string[]): void;
+  /** 이미지만 크게 보기 */
+  openLightbox(entries: Selected[], index: number): void;
+  toast(message: string): void;
+}
+
+/** 편집기가 끼워 넣는 부품. 방문자 화면에서는 null */
+export interface EditApi {
+  updateBlock(blockId: string, fn: (b: Block) => Block): void;
+  RowFrame: FunctionComponent<{ row: Row; index: number; children: ComponentChildren }>;
+  CellFrame: FunctionComponent<{ row: Row; rowIndex: number; cellIndex: number; width: CellWidth; block: Block | null; children: ComponentChildren }>;
+  /** 항목 위에 얹는 수정·숨기기·삭제 */
+  ItemTools: FunctionComponent<{ list: List; item: Item; block: Block }>;
+  /** 목록 끝의 '+ 추가' 칸 */
+  AddTile: FunctionComponent<{ block: ListBlock; variant: 'card' | 'preset' | 'circle' | 'row' }>;
+  /** 필터 막대의 카테고리 고치기 */
+  CategoryTools: FunctionComponent<{ list: List; block: Block }>;
+  /** 히어로·직접 고르기 블록이 비어 있을 때 */
+  PickButton: FunctionComponent<{ block: Block; label: string }>;
+  /** 클릭한 항목을 편집 창으로 열기 */
+  editItem(list: List, item: Item): void;
+}
+
+export interface SiteContextValue {
+  data: ViewData;
+  page: Page;
+  base: string;
+  mediaBase: string;
+  link: LinkContext;
+  ui: UiApi;
+  edit: EditApi | null;
+}
+
+export const SiteContext = createContext<SiteContextValue>(null as unknown as SiteContextValue);
+
+export function useSite(): SiteContextValue {
+  return useContext(SiteContext);
+}

@@ -1,0 +1,96 @@
+{
+  "format": 1,
+  "id": "collab",
+  "slug": "collab",
+  "title": "Collab",
+  "showInMenu": true,
+  "rows": [
+    {
+      "id": "row_collab_title",
+      "layout": "1",
+      "band": false,
+      "cells": [
+        {
+          "id": "b_collab_title",
+          "type": "pageTitle",
+          "variant": "default",
+          "head": {
+            "eyebrow": "COLLAB",
+            "title": "Collab",
+            "desc": ""
+          },
+          "props": {
+            "listIds": [
+              "collabs",
+              "packages"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "row_collab_list",
+      "layout": "1",
+      "band": false,
+      "cells": [
+        {
+          "id": "b_collab_list",
+          "type": "circles",
+          "variant": "grid5",
+          "head": {
+            "eyebrow": "",
+            "title": "",
+            "desc": ""
+          },
+          "props": {
+            "source": {
+              "mode": "auto",
+              "listIds": [
+                "collabs"
+              ],
+              "categoryId": null,
+              "sort": "manual"
+            },
+            "filterBar": true,
+            "limit": 10,
+            "more": "loadMore",
+            "open": "detail"
+          }
+        }
+      ]
+    },
+    {
+      "id": "row_collab_packages",
+      "layout": "1",
+      "band": false,
+      "cells": [
+        {
+          "id": "b_collab_packages",
+          "type": "circles",
+          "variant": "grid5",
+          "head": {
+            "eyebrow": "PACKAGE",
+            "title": "패키지",
+            "desc": "여러 작가님과 함께 한 번에 진행하는 구성이에요. 눌러서 구성·가격·작업 기간을 확인하고 신청할 수 있어요."
+          },
+          "props": {
+            "source": {
+              "mode": "auto",
+              "listIds": [
+                "packages"
+              ],
+              "categoryId": null,
+              "sort": "manual"
+            },
+            "filterBar": true,
+            "limit": 10,
+            "more": "loadMore",
+            "open": "detail"
+          }
+        }
+      ]
+    }
+  ],
+  "seo": {},
+  "shelf": []
+}

@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "id": "packages",
+  "kind": "package",
+  "name": "패키지",
+  "categories": [
+    {
+      "id": "cat_k1",
+      "name": "버튜버 데뷔"
+    },
+    {
+      "id": "cat_k2",
+      "name": "커버곡 올인원"
+    }
+  ],
+  "order": []
+}

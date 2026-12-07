@@ -1,0 +1,47 @@
+{
+  "format": 1,
+  "logoText": "Yerin",
+  "logoImage": null,
+  "tagline": "Graphic Designer · Video Editor · Product Manager",
+  "contacts": [
+    {
+      "id": "ct_email",
+      "type": "email",
+      "label": "이메일",
+      "value": "leeyl625@gmail.com",
+      "url": ""
+    },
+    {
+      "id": "ct_discord",
+      "type": "discord",
+      "label": "디스코드",
+      "value": "leeyl625",
+      "url": "https://discord.com/users/1165264525017231385"
+    },
+    {
+      "id": "ct_youtube",
+      "type": "youtube",
+      "label": "유튜브",
+      "value": "@leeyl625",
+      "url": "https://www.youtube.com/@leeyl625"
+    }
+  ],
+  "footerText": "© 2026 Yerin. All rights reserved.",
+  "contactTarget": {
+    "pageId": "about",
+    "blockId": "b_about_contact"
+  },
+  "pageOrder": [
+    "home",
+    "about",
+    "design",
+    "video",
+    "preset",
+    "collab"
+  ],
+  "seo": {
+    "title": "Yerin — 그래픽 디자인 · 영상 편집 포트폴리오",
+    "description": "그래픽 디자인, 영상 편집, 모션그래픽, 콘텐츠 기획, 맞춤 컨설팅까지. 각자의 개성에 맞춰 제작해드립니다.",
+    "shareImage": null
+  }
+}

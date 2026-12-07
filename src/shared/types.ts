@@ -1,0 +1,467 @@
+/**
+ * content/ 폴더의 파일 형식.
+ *
+ * 폴더 구조
+ *   content/site.json                      사이트 설정 (SiteSettings)
+ *   content/pages/<pageId>.json            페이지 (Page)
+ *   content/lists/<listId>/list.json       목록 정보와 카테고리 (List)
+ *   content/lists/<listId>/items/<itemId>.json  항목 하나 (Item)
+ *
+ * 모든 파일에는 `format`(형식 버전)이 있다. 형식이 바뀌면 shared/migrate.ts가 옛 형식을 새 형식으로 고친다.
+ * 개발자용 공개 설정은 저장소 루트의 site.config.json(SiteConfig)에, 비밀 값은 .editor/keys.json에 둔다.
+ */
+
+export const FORMAT_VERSION = 1;
+
+// ---------- 공통 ----------
+
+export type Audience = 'company' | 'personal';
+export type ListKind = 'work' | 'preset' | 'collab' | 'package' | 'post' | 'career';
+
+/** R2에 올린 파일. key는 확장자 없는 기본 이름이다 (예: m/2026/12/k3j9x2ab01). */
+export interface ImageMedia {
+  type: 'image';
+  /** 목록용 `<key>-800.webp`, 상세용 `<key>-2400.webp` */
+  key: string;
+  w: number;
+  h: number;
+  alt?: string;
+}
+export interface GifMedia {
+  type: 'gif';
+  /** `<key>.gif` */
+  key: string;
+  w: number;
+  h: number;
+  alt?: string;
+}
+export interface VideoFileMedia {
+  type: 'video';
+  /** `<key>.mp4` — 히어로 배경용 짧은 영상(15초·10MB 이하, 소리 없이 반복) */
+  key: string;
+  w: number;
+  h: number;
+}
+/** YouTube·Vimeo 링크. 영상 파일은 올리지 않는다. */
+export interface VideoLink {
+  type: 'youtube' | 'vimeo';
+  /** 영상 id */
+  id: string;
+  url: string;
+  /** 직접 올린 썸네일 (없으면 YouTube 썸네일을 자동으로 쓴다) */
+  thumb?: ImageMedia;
+}
+export type StillMedia = ImageMedia | GifMedia;
+export type Media = ImageMedia | GifMedia | VideoFileMedia;
+export type GalleryEntry = ImageMedia | GifMedia | VideoLink;
+
+/** 다른 목록의 항목을 가리킨다. */
+export interface ItemRef {
+  listId: string;
+  itemId: string;
+}
+
+/**
+ * 링크. 다음 중 하나.
+ *   'page:<pageId>'              사이트 안의 페이지
+ *   'page:<pageId>#<blockId>'    페이지의 특정 블록
+ *   'https://…', 'mailto:…'      바깥 주소
+ */
+export type Href = string;
+
+export interface LinkButton {
+  label: string;
+  href: Href;
+}
+
+// ---------- 사이트 설정 ----------
+
+export type ContactType = 'email' | 'discord' | 'youtube' | 'x' | 'instagram' | 'link';
+
+export interface ContactEntry {
+  id: string;
+  type: ContactType;
+  /** 화면에 보이는 이름 (예: 이메일, 디스코드) */
+  label: string;
+  /** 화면에 보이는 값 (예: leeyl625@gmail.com, @leeyl625) */
+  value: string;
+  /** 누르면 열 주소. 이메일은 비워 두면 복사한다. */
+  url?: string;
+}
+
+export interface SiteSettings {
+  format: number;
+  /** 로고 글자. 끝의 점은 포인트 색으로 자동으로 붙는다. */
+  logoText: string;
+  logoImage?: ImageMedia | null;
+  /** 로고 아래·푸터에 쓰는 한 줄 소개 */
+  tagline: string;
+  contacts: ContactEntry[];
+  footerText: string;
+  /** 헤더 오른쪽 Contact 버튼이 이동할 곳 */
+  contactTarget: { pageId: string; blockId: string } | null;
+  /** 메뉴에 보이는 순서 (페이지 id) */
+  pageOrder: string[];
+  seo: {
+    /** 사이트 제목 (검색 결과·탭 이름) */
+    title: string;
+    description: string;
+    shareImage?: ImageMedia | null;
+  };
+}
+
+/** 저장소 루트의 site.config.json. 개발자가 정하는 공개 값. 편집기는 읽기만 한다. */
+export interface SiteConfig {
+  /** 사이트 주소 (끝에 / 없이). 예: https://www.yerin-studio.com */
+  siteUrl: string;
+  /** 이미지 주소. 예: https://media.yerin-studio.com (비우면 편집기의 내 PC 보관 모드) */
+  mediaBaseUrl: string;
+  /** 신청 Worker 주소. 예: https://yerin-apply.<계정>.workers.dev (비우면 신청은 메일 보내기로만) */
+  applyUrl: string;
+  /** Cloudflare Turnstile 사이트 키 (공개 값) */
+  turnstileSiteKey: string;
+  /** GitHub 저장소 (예: yerin-studio/portfolio). 저장 공간 표시에 쓴다. */
+  githubRepo: string;
+  /** 게시할 브랜치 */
+  branch: string;
+  /** 검색 엔진에 노출할지 */
+  allowIndexing: boolean;
+}
+
+// ---------- 페이지 · 줄 · 칸 · 블록 ----------
+
+export type RowLayout = '1' | '1-1' | '2-1' | '1-2' | '1-1-1';
+
+export interface Row {
+  id: string;
+  layout: RowLayout;
+  /** 보조 배경 띠 (화면 끝까지 이어지는 조금 밝은 배경) */
+  band?: boolean;
+  /** 칸 수만큼. 빈 칸은 null */
+  cells: (Block | null)[];
+}
+
+export interface Page {
+  format: number;
+  id: string;
+  /** 주소. Home은 ''. 영문 소문자·숫자·하이픈 */
+  slug: string;
+  /** 메뉴에 보이는 이름 */
+  title: string;
+  showInMenu: boolean;
+  seo: { title?: string; description?: string; image?: ImageMedia | null };
+  rows: Row[];
+  /** 꺼내 둔 블록 (편집 모드에서만 보임) */
+  shelf: Block[];
+}
+
+export type BlockType =
+  | 'hero'
+  | 'pageTitle'
+  | 'banner'
+  | 'textImage'
+  | 'cards'
+  | 'presets'
+  | 'circles'
+  | 'posts'
+  | 'career'
+  | 'shortcuts'
+  | 'contact';
+
+/** 모든 블록 공통: 영문 작은 제목, 제목, 설명 한 줄 */
+export interface BlockHead {
+  eyebrow?: string;
+  title?: string;
+  desc?: string;
+}
+
+export type SourceSort = 'new' | 'old' | 'manual';
+
+export type Source =
+  | {
+      mode: 'auto';
+      listIds: string[];
+      /** null이면 전체 */
+      categoryId: string | null;
+      sort: SourceSort;
+    }
+  | {
+      mode: 'manual';
+      refs: ItemRef[];
+    };
+
+export interface ListBlockSettings {
+  source: Source;
+  /** 필터 막대 (연결한 목록이 하나일 때만) */
+  filterBar: boolean;
+  /** 한 번에 보여 줄 개수 (0이면 전부) */
+  limit: number;
+  /** 'loadMore': 아래에 더보기 버튼 / 'link': 제목 옆 '전체 보기' 링크 / 'none' */
+  more: 'none' | 'loadMore' | 'link';
+  morePageId?: string;
+  /** 누르면: 상세 창 / 이미지만 크게 / 바로 링크 열기(프리셋 구매 페이지) */
+  open: 'detail' | 'lightbox' | 'link';
+}
+
+interface BlockBase<T extends BlockType, V extends string, P> {
+  id: string;
+  type: T;
+  variant: V;
+  head: BlockHead;
+  props: P;
+}
+
+export type HeroBlock = BlockBase<
+  'hero',
+  'default',
+  {
+    subtitle: string;
+    /** 줄바꿈 가능. **강조**는 포인트 색 */
+    title: string;
+    body: string;
+    button: LinkButton | null;
+    /** 직접 고른 작품 (자동 슬라이드) */
+    slides: ItemRef[];
+    /** 넘어가는 간격(초) */
+    interval: number;
+  }
+>;
+
+export type PageTitleBlock = BlockBase<'pageTitle', 'default', { listIds: string[] }>;
+
+export type BannerBlock = BlockBase<
+  'banner',
+  'large' | 'normal',
+  { image: StillMedia | null; text: string; button: LinkButton | null }
+>;
+
+export type TextImageBlock = BlockBase<
+  'textImage',
+  'imageLeft' | 'imageRight' | 'textOnly',
+  {
+    image: StillMedia | null;
+    /** 제목 아래 포인트 색 소제목 */
+    subtitle: string;
+    /** 본문. **강조** 사용 가능 */
+    body: string;
+    /** 작은 글씨 본문 */
+    note: string;
+    /** 작은 주의 문구 (예: 일러스트는 작업하지 않습니다.) */
+    caution: string;
+  }
+>;
+
+export type CardsBlock = BlockBase<'cards', 'grid3' | 'grid4' | 'grid2' | 'carousel', ListBlockSettings>;
+export type PresetsBlock = BlockBase<'presets', 'grid4' | 'grid3', ListBlockSettings>;
+export type CirclesBlock = BlockBase<'circles', 'grid5' | 'grid4' | 'carousel', ListBlockSettings>;
+export type PostsBlock = BlockBase<'posts', 'list' | 'cards', ListBlockSettings>;
+export type CareerBlock = BlockBase<'career', 'default', ListBlockSettings>;
+
+export interface ShortcutButton {
+  id: string;
+  eyebrow: string;
+  label: string;
+  desc: string;
+  href: Href;
+  /** 배경 이미지 (큰 카드). 비우면 연결한 목록의 최신 썸네일을 쓴다 */
+  image: StillMedia | null;
+  /** 큰 카드에 겹쳐 보일 썸네일을 가져올 목록 */
+  listId?: string;
+}
+export type ShortcutsBlock = BlockBase<'shortcuts', 'bigCards' | 'buttons', { buttons: ShortcutButton[] }>;
+
+export type ContactBlock = BlockBase<
+  'contact',
+  'cards' | 'panel',
+  {
+    /** 보여 줄 연락처 id (비우면 전부) */
+    contactIds: string[];
+  }
+>;
+
+export type Block =
+  | HeroBlock
+  | PageTitleBlock
+  | BannerBlock
+  | TextImageBlock
+  | CardsBlock
+  | PresetsBlock
+  | CirclesBlock
+  | PostsBlock
+  | CareerBlock
+  | ShortcutsBlock
+  | ContactBlock;
+
+export type ListBlock = CardsBlock | PresetsBlock | CirclesBlock | PostsBlock | CareerBlock;
+
+// ---------- 목록 · 카테고리 · 항목 ----------
+
+export interface Category {
+  id: string;
+  name: string;
+}
+
+export interface List {
+  format: number;
+  id: string;
+  kind: ListKind;
+  name: string;
+  categories: Category[];
+  /** 끌어서 정한 순서 (프리셋·협업·패키지). 여기에 없는 항목은 뒤에 최신순으로 붙는다 */
+  order: string[];
+  /** 썸네일 비율 (작품 목록) */
+  thumbRatio?: '4:3' | '16:9' | '1:1' | '3:4';
+}
+
+interface ItemBase<K extends ListKind> {
+  format: number;
+  id: string;
+  kind: K;
+  /** 올린 날짜 (자동) */
+  createdAt: string;
+  updatedAt: string;
+  /** 숨기기 (공개 끔) */
+  hidden: boolean;
+  /** 휴지통에 넣은 시각 (30일 뒤 편집기가 지운다) */
+  deletedAt: string | null;
+  /** 카테고리 하나. 없으면 null */
+  categoryId: string | null;
+}
+
+export interface WorkItem extends ItemBase<'work'> {
+  title: string;
+  client: string;
+  audience: Audience;
+  /** 작업 날짜 YYYY-MM-DD */
+  date: string;
+  thumb: StillMedia | null;
+  gallery: GalleryEntry[];
+  /** 작업 범위 (선택) */
+  scope: string;
+  body: string;
+  /** 영상 길이 표시 (선택, 예: 03:48) */
+  duration: string;
+  /** 히어로 슬라이드 배경용 짧은 영상 (선택) */
+  heroVideo: VideoFileMedia | null;
+}
+
+export interface PresetPrice {
+  /** 원 단위 금액. null이면 이 라이선스는 팔지 않음 */
+  price: number | null;
+  /** 외부 판매 페이지 */
+  url: string;
+}
+
+export interface PresetItem extends ItemBase<'preset'> {
+  title: string;
+  badge: '' | 'NEW' | 'BEST';
+  thumb: StillMedia | null;
+  gallery: GalleryEntry[];
+  body: string;
+  /** 구성 (한 줄에 하나) */
+  includes: string;
+  /** 호환 프로그램 (쉼표로 구분) */
+  compat: string;
+  /** 라이선스 설명 */
+  license: string;
+  prices: { personal: PresetPrice; company: PresetPrice };
+  /** 아래 작은 안내 (예: 디지털 상품 특성상…) */
+  notice: string;
+}
+
+export interface CollabItem extends ItemBase<'collab'> {
+  name: string;
+  avatar: StillMedia | null;
+  audience: Audience;
+  /** 협업 혜택 (마우스를 올리면 보임) */
+  benefit: string;
+  url: string;
+}
+
+export interface PackageMember {
+  /** 협업 목록에서 고른 경우 */
+  ref: ItemRef | null;
+  /** 직접 쓴 경우 (예: Yerin) */
+  name: string;
+  avatar: StillMedia | null;
+  url: string;
+  /** 맡은 일 */
+  role: string;
+}
+
+export interface PackageTier {
+  id: string;
+  name: string;
+  /** 표시 가격 (예: ₩1,800,000) */
+  price: string;
+  /** 가격 아래 작은 글씨 (예: VAT 별도) */
+  note: string;
+  features: string[];
+  recommended: boolean;
+}
+
+export interface PackageStep {
+  id: string;
+  title: string;
+  duration: string;
+}
+
+export interface PackageItem extends ItemBase<'package'> {
+  name: string;
+  /** 제목 아래 한 줄 소개 */
+  summary: string;
+  avatar: StillMedia | null;
+  banner: StillMedia | null;
+  /** 시작 가격 표기 (예: ₩650,000~) */
+  priceFrom: string;
+  members: PackageMember[];
+  /** 최대 3단 */
+  tiers: PackageTier[];
+  steps: PackageStep[];
+  /** 과정 아래 안내 (예: 총 소요 기간 약 8~10주) */
+  stepsNote: string;
+  examples: GalleryEntry[];
+  cautions: string;
+  refund: string;
+  applyOpen: boolean;
+}
+
+export interface PostItem extends ItemBase<'post'> {
+  title: string;
+  date: string;
+  cover: StillMedia | null;
+  /** 본문 (간단한 서식: **굵게**, [링크](주소), ![](media:키), - 목록, ## 소제목) */
+  body: string;
+  pinned: boolean;
+  /** 본문에 넣은 이미지 */
+  images: ImageMedia[];
+}
+
+export interface CareerItem extends ItemBase<'career'> {
+  /** YYYY-MM */
+  ym: string;
+  title: string;
+  desc: string;
+  tag: string;
+}
+
+export type Item = WorkItem | PresetItem | CollabItem | PackageItem | PostItem | CareerItem;
+
+export type ItemOfKind<K extends ListKind> = Extract<Item, { kind: K }>;
+
+// ---------- 읽어 들인 전체 내용 ----------
+
+export interface ListWithItems {
+  list: List;
+  items: Item[];
+}
+
+/** 방문자 화면과 편집기가 함께 쓰는 사이트 전체 내용 */
+export interface SiteData {
+  site: SiteSettings;
+  config: Pick<SiteConfig, 'siteUrl' | 'mediaBaseUrl' | 'applyUrl' | 'turnstileSiteKey'>;
+  pages: Page[];
+  lists: Record<string, ListWithItems>;
+  /** 빌드된 버전 (커밋 번호) */
+  version: string;
+}

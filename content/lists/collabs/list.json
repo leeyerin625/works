@@ -1,0 +1,37 @@
+{
+  "format": 1,
+  "id": "collabs",
+  "kind": "collab",
+  "name": "협업 작가·업체",
+  "categories": [
+    {
+      "id": "cat_c1",
+      "name": "개발"
+    },
+    {
+      "id": "cat_c2",
+      "name": "영상"
+    },
+    {
+      "id": "cat_c3",
+      "name": "일러스트"
+    },
+    {
+      "id": "cat_c4",
+      "name": "3D"
+    },
+    {
+      "id": "cat_c5",
+      "name": "디자인"
+    },
+    {
+      "id": "cat_c6",
+      "name": "기획"
+    },
+    {
+      "id": "cat_c7",
+      "name": "마케팅"
+    }
+  ],
+  "order": []
+}

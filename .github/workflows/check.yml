@@ -1,0 +1,43 @@
+# 코드 검사 (개발자용). 사이트 올리기와는 따로 돈다 — 여기서 실패해도 사이트는 막지 않는다.
+name: 코드 검사
+
+on:
+  push:
+    branches: [main]
+    paths: ['src/**', 'scripts/**', 'editor/**', 'test/**', 'package*.json', 'tsconfig.json']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+  worker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: worker
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: worker/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test

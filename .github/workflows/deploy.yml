@@ -1,0 +1,63 @@
+# 사이트 올리기: main에 새 내용이 들어오면 content/ → 사이트를 만들어 GitHub Pages에 올린다.
+# 편집기의 "사이트에 올리기"도 결국 이 흐름을 탄다. 보통 1~3분 걸린다.
+# 빌드가 실패하면 사이트는 이전 버전 그대로 남는다.
+name: 사이트 올리기
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'worker/**'
+      - '**/*.md'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 올리는 중에 또 저장되면, 진행 중인 것은 끝까지 두고 가장 최근 것 하나만 이어서 올린다
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - id: pages
+        uses: actions/configure-pages@v5
+
+      - run: npm ci
+
+      - name: 내용 검사
+        run: npm run check:content
+
+      - name: 사이트 만들기
+        run: npm run build
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          SITE_URL: ${{ steps.pages.outputs.origin }}
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
