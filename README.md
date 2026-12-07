@@ -101,12 +101,12 @@ npm test                  # test/ 만. Worker는 cd worker && npm test
 
 1. Git for Windows(Git Credential Manager 포함), Node.js LTS 설치.
 2. `git config --global user.name "…"`, `git config --global user.email "<id>+<user>@users.noreply.github.com"` (없으면 게시가 `E_GIT_IDENTITY`로 멈춘다).
-3. `git clone https://github.com/<user>/<repo>.git "%USERPROFILE%\Documents\yerin-site"` → `npm ci`.
+3. `git clone https://github.com/<user>/<repo>.git "%USERPROFILE%\yerin-site"` → `npm ci`. OneDrive가 동기화하는 문서·바탕화면 폴더는 피한다.
 4. `.editor/keys.json` 만들기.
 5. `git credential-manager github login`으로 담당자 본인이 브라우저에서 로그인.
 6. `npm run editor:shortcut` → 바탕화면 "Yerin 편집기"를 두 번 눌러 확인.
 
-편집기·사이트 코드를 고치면 `main`에 푸시만 하면 된다. 담당자가 편집기를 열 때 최신 내용과 함께 받고, `package-lock.json`이 바뀌었으면 실행기가 `npm ci`를 다시 돌린다.
+편집기·사이트 코드를 고치면 `main`에 푸시만 하면 된다. 담당자가 편집기를 열 때 최신 내용과 함께 받고, `package-lock.json`이 바뀌었으면 실행기가 `npm ci`를 다시 돌린다. 단, 편집기 서버가 이미 떠 있으면 실행기는 브라우저만 열고 새 코드를 받지 않는다. 담당자가 편집기 탭을 닫고 20분이 지나 서버가 저절로 꺼진 뒤(또는 PC를 다시 켠 뒤) 아이콘으로 열어야 새 코드가 들어온다.
 
 ### 내용 형식 바꾸기
 

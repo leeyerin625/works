@@ -59,6 +59,104 @@ function body(buf: Buffer): Uint8Array<ArrayBuffer> {
   return out;
 }
 
+// ---------- 연결 확인 진단 (시작 화면의 '개발자에게 보낼 내용') ----------
+
+/** 연결 확인 한 번의 결과 */
+export interface R2CheckOutcome {
+  status?: number;
+  /** R2 오류 응답 XML의 <Code> (예: NoSuchBucket) */
+  code?: string | null;
+  /** fetch가 던진 오류 */
+  error?: unknown;
+}
+
+const HEX32 = /^[0-9a-f]{32}$/;
+const HEX64 = /^[0-9a-f]{64}$/;
+const BUCKET = /^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/;
+
+/** 열쇠 값의 모양을 점검한다. 실패 원인 힌트로만 쓰고, 이것으로 막지는 않는다 */
+export function r2KeyHints(keys: R2Keys): string[] {
+  const out: string[] = [];
+  if (!HEX32.test(keys.accountId)) {
+    out.push('accountId가 32자리 계정 ID 모양이 아니에요. 주소 전체나 Zone ID를 넣지 않았는지 확인해 주세요.');
+  }
+  if (!BUCKET.test(keys.bucket)) {
+    out.push('bucket이 버킷 이름 모양이 아니에요 (소문자·숫자·하이픈 3~63자). 주소가 아니라 이름만 넣어요.');
+  }
+  if (!HEX32.test(keys.accessKeyId)) {
+    out.push('accessKeyId는 보통 32자리예요. API 토큰 값(Token value)을 넣지 않았는지 확인해 주세요.');
+  }
+  if (!HEX64.test(keys.secretAccessKey)) {
+    out.push('secretAccessKey는 보통 64자리예요. Secret Access Key를 그대로 넣었는지 확인해 주세요.');
+  }
+  return out;
+}
+
+const CERT_CODES = new Set([
+  'SELF_SIGNED_CERT_IN_CHAIN',
+  'DEPTH_ZERO_SELF_SIGNED_CERT',
+  'UNABLE_TO_GET_ISSUER_CERT_LOCALLY',
+  'UNABLE_TO_VERIFY_LEAF_SIGNATURE',
+  'CERT_HAS_EXPIRED',
+  'ERR_TLS_CERT_ALTNAME_INVALID',
+]);
+
+function causeOf(err: unknown): { code: string; message: string } {
+  const cause = err instanceof Error ? (err as { cause?: unknown }).cause : undefined;
+  return {
+    code: cause && typeof cause === 'object' ? String((cause as { code?: unknown }).code ?? '') : '',
+    message: cause instanceof Error ? cause.message.replace(/\s+/g, ' ').trim() : '',
+  };
+}
+
+/**
+ * 없는 계정 ID 주소(<accountId>.r2.cloudflarestorage.com)에는 R2가 HTTP 응답 없이
+ * TLS 핸드셰이크에서 끊는다 (SSL alert 40). 일반 인터넷 문제와 구별한다.
+ */
+function isHandshakeRejected(err: unknown): boolean {
+  const c = causeOf(err);
+  return /HANDSHAKE_FAILURE/.test(c.code) || /alert handshake failure|SSL alert number 40/i.test(c.message);
+}
+
+/** fetch가 던진 오류를 한 줄로 (원인 코드 포함) */
+export function fetchErrorText(err: unknown): string {
+  if (!(err instanceof Error)) return String(err);
+  if (err.name === 'TimeoutError' || err.name === 'AbortError') return '응답 없음 (시간 초과)';
+  const { code, message: causeMsg } = causeOf(err);
+  let text = err.message;
+  if (causeMsg && causeMsg !== err.message) text += ` — ${causeMsg}`;
+  if (code && !text.includes(code)) text += ` (${code})`;
+  if (CERT_CODES.has(code)) text += ' — 백신이나 회사망이 HTTPS를 검사하고 있는 것 같아요';
+  if (isHandshakeRejected(err)) text += ' — R2가 그런 계정 ID를 모를 때 이렇게 끊어요. accountId를 다시 확인해 주세요';
+  return text;
+}
+
+/** 결과 → 시작 화면 코드. 4xx와 없는 계정 ID는 설정 문제, 5xx·그 밖의 연결 실패는 연결 문제 */
+export function r2CheckResult(r: R2CheckOutcome): 'ok' | 'E_MEDIA_KEYS_WRONG' | 'E_MEDIA_UNREACHABLE' {
+  if (r.status !== undefined && r.status >= 200 && r.status < 300) return 'ok';
+  if (r.status !== undefined && r.status >= 400 && r.status < 500) return 'E_MEDIA_KEYS_WRONG';
+  if (r.error !== undefined && isHandshakeRejected(r.error)) return 'E_MEDIA_KEYS_WRONG';
+  return 'E_MEDIA_UNREACHABLE';
+}
+
+const CODE_HINTS: Record<string, string> = {
+  NoSuchBucket: '그 이름의 버킷이 없어요. bucket 이름, 버킷이 디자이너 계정에 있는지, 지역(Location)이 자동인지 확인해 주세요.',
+  InvalidAccessKeyId: 'accessKeyId가 틀렸거나 그 API 토큰이 지워졌어요.',
+  SignatureDoesNotMatch: 'secretAccessKey가 accessKeyId와 짝이 맞지 않아요.',
+  AccessDenied: '이 토큰에 이 버킷 권한이 없어요 (Object Read & Write, 이 버킷 포함).',
+  Unauthorized: '열쇠를 받아 주지 않았어요. accountId·accessKeyId·secretAccessKey를 다시 확인해 주세요.',
+};
+
+/** 개발자에게 보낼 내용. 비밀 열쇠는 담지 않는다 */
+export function describeR2Check(keys: R2Keys, r: R2CheckOutcome): string {
+  const lines = [`확인한 곳: https://${keys.accountId}.r2.cloudflarestorage.com/${keys.bucket}`];
+  if (r.error !== undefined) lines.push(`결과: 연결 실패 — ${fetchErrorText(r.error)}`);
+  else lines.push(`결과: HTTP ${r.status ?? '?'}${r.code ? ` ${r.code}` : ''}`);
+  const hints = [...(r.code && CODE_HINTS[r.code] ? [CODE_HINTS[r.code]!] : []), ...r2KeyHints(keys)];
+  for (const h of hints) lines.push(`· ${h}`);
+  return lines.join('\n');
+}
+
 export class R2Error extends Error {
   readonly status: number;
   constructor(status: number, message: string) {
@@ -91,10 +189,20 @@ export class R2Client {
     return this.client.fetch(url, { ...rest, signal: AbortSignal.timeout(timeoutMs) });
   }
 
-  /** 버킷 HEAD → 상태 코드 */
-  async headBucket(): Promise<number> {
-    const res = await this.send(this.base, { method: 'HEAD', timeoutMs: 15_000 });
-    return res.status;
+  /**
+   * 연결 확인: 파일 목록을 1개만 요청한다. 던지지 않는다.
+   * HEAD와 달리 실패하면 본문에 R2 오류 코드(<Code>)가 와서 원인을 알 수 있다.
+   * 목록 읽기는 Object Read & Write 토큰이 늘 할 수 있는 일이다.
+   */
+  async check(): Promise<R2CheckOutcome> {
+    try {
+      const res = await this.send(`${this.base}?list-type=2&max-keys=1`, { method: 'GET', timeoutMs: 15_000 });
+      if (res.ok) return { status: res.status };
+      const text = await res.text().catch(() => '');
+      return { status: res.status, code: tag(text, 'Code') };
+    } catch (error) {
+      return { error };
+    }
   }
 
   async put(name: string, data: Buffer, contentType: string): Promise<void> {

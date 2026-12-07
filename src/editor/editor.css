@@ -1055,9 +1055,6 @@ html.editor body {
 .site--edit {
   position: relative;
 }
-.site--edit .hdr--over {
-  top: 0;
-}
 .eloading {
   display: flex;
   align-items: center;
@@ -2800,8 +2797,14 @@ html.embed-phone::-webkit-scrollbar {
 html.editor .hdr {
   top: var(--ebar);
 }
+/* 미리 보기: 히어로 위 헤더는 화면에 고정(position:fixed)이라 편집 막대만큼 내린다 */
 html.editor .hdr--over {
   top: var(--ebar);
+}
+/* 편집 중: 히어로 위 헤더는 사이트 안에 붙어(position:absolute, main.css) 함께 움직인다.
+   사이트가 이미 편집 막대 아래에서 시작하므로 더 내리면 헤더가 히어로의 줄·블록 도구를 덮는다 */
+html.editor .site--edit .hdr--over {
+  top: 0;
 }
 html.editor .mmenu {
   top: calc(var(--ebar) + var(--hdr));

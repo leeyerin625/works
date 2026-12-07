@@ -39,7 +39,7 @@ import {
 } from './media';
 import { messageFor } from './messages';
 import { normalizeOpenUrl, openFolder, openUrl } from './open';
-import { R2Client } from './r2';
+import { describeR2Check, R2Client, r2CheckResult } from './r2';
 import { gitEnv, runGit, syncRepo } from './sync-core.mjs';
 
 export const APP_ID = 'yerin-editor';
@@ -135,22 +135,27 @@ function launcherSync(root: string): Step | null {
   }
 }
 
-async function stepMedia(root: string): Promise<Step> {
+async function stepMedia(root: string, log: Logger): Promise<Step> {
   const keys = readKeys(root);
   const mode = mediaMode(readSiteConfig(root), keys);
   if (mode.local) return { id: 'media', ok: true, local: true, message: '내 PC 보관 모드예요 (개발용)' };
   const k = r2Keys(keys);
-  if (!k) return { id: 'media', ok: false, code: 'E_MEDIA_KEYS', message: messageFor('E_MEDIA_KEYS') };
-  try {
-    const status = await new R2Client(k).headBucket();
-    if (status >= 200 && status < 300) return { id: 'media', ok: true, message: '이미지 저장소에 연결했어요' };
-    if (status === 401 || status === 403) {
-      return { id: 'media', ok: false, code: 'E_MEDIA_KEYS', message: messageFor('E_MEDIA_KEYS_WRONG') };
-    }
-    return { id: 'media', ok: false, code: 'E_MEDIA_UNREACHABLE', message: messageFor('E_MEDIA_UNREACHABLE'), status };
-  } catch {
-    return { id: 'media', ok: false, code: 'E_MEDIA_UNREACHABLE', message: messageFor('E_MEDIA_UNREACHABLE') };
+  if (!k) {
+    const missing = (['accountId', 'accessKeyId', 'secretAccessKey', 'bucket'] as const).filter((n) => !String(keys.r2?.[n] ?? '').trim());
+    const detail = keys.r2 ? `.editor/keys.json의 r2에 빈 칸: ${missing.join(', ')}` : '.editor/keys.json에 r2가 없거나 파일을 읽지 못했어요';
+    log(`startup media E_MEDIA_KEYS | ${detail}`);
+    return { id: 'media', ok: false, code: 'E_MEDIA_KEYS', message: messageFor('E_MEDIA_KEYS'), detail };
   }
+  const outcome = await new R2Client(k).check();
+  const result = r2CheckResult(outcome);
+  if (result === 'ok') return { id: 'media', ok: true, message: '이미지 저장소에 연결했어요' };
+  const detail = describeR2Check(k, outcome);
+  log(`startup media ${result} | ${detail}`);
+  // 4xx는 열쇠·버킷 설정 문제 (code는 화면 안내용으로 E_MEDIA_KEYS를 쓴다)
+  if (result === 'E_MEDIA_KEYS_WRONG') {
+    return { id: 'media', ok: false, code: 'E_MEDIA_KEYS', message: messageFor('E_MEDIA_KEYS_WRONG'), status: outcome.status, detail };
+  }
+  return { id: 'media', ok: false, code: 'E_MEDIA_UNREACHABLE', message: messageFor('E_MEDIA_UNREACHABLE'), status: outcome.status, detail };
 }
 
 async function stepApply(root: string): Promise<Step> {
@@ -354,7 +359,7 @@ const routes: Route[] = [
     re: /^\/api\/startup$/,
     run: async (ctx) => {
       const sync = launcherSync(ctx.root) ?? (await runSync(ctx));
-      const media = await stepMedia(ctx.root);
+      const media = await stepMedia(ctx.root, ctx.log);
       const apply = await stepApply(ctx.root);
       return { ok: true, steps: [sync, media, apply] };
     },
