@@ -3,12 +3,7 @@
   "id": "presets",
   "kind": "preset",
   "name": "프리셋",
-  "categories": [
-    {
-      "id": "cat_edtjwmebvf",
-      "name": "ㅇ"
-    }
-  ],
+  "categories": [],
   "order": [
     "p_mt52cv5v5u"
   ]

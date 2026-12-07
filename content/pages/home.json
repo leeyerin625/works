@@ -4,6 +4,9 @@
   "slug": "",
   "title": "Home",
   "showInMenu": false,
+  "seo": {
+    "image": null
+  },
   "rows": [
     {
       "id": "row_home_hero",
@@ -22,13 +25,45 @@
           "props": {
             "subtitle": "Graphic Designer · Video Editor · Product Manager",
             "title": "개성에 맞춘\n**다양한 작업을 한번에!**",
-            "body": "그래픽 디자인, 영상 편집, 모션그래픽, 콘텐츠 기획, 맞춤 컨설팅까지\n다양한 작업들을 편하게 받으실 수 있게\n각자의 개성에 맞춰 제작해드리고 있습니다.",
+            "body": "그래픽 디자인, 영상 편집, 모션그래픽, 콘텐츠 기획, 맞춤 컨설팅까지\n다양한 작업들을 편하게 받으실 수 있게 각자의 개성에 맞춰 제작해드리고 있습니다.",
             "button": {
               "label": "작가 소개",
               "href": "page:about"
             },
             "slides": [],
             "interval": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": "row_q8l0hubv0g",
+      "layout": "1",
+      "band": false,
+      "cells": [
+        {
+          "id": "b_83jjyvopni",
+          "type": "posts",
+          "variant": "list",
+          "head": {
+            "eyebrow": "NOTICE",
+            "title": "공지",
+            "desc": ""
+          },
+          "props": {
+            "source": {
+              "mode": "auto",
+              "listIds": [
+                "notices"
+              ],
+              "categoryId": null,
+              "sort": "new"
+            },
+            "filterBar": true,
+            "limit": 5,
+            "more": "link",
+            "open": "detail",
+            "morePageId": "about"
           }
         }
       ]
@@ -43,9 +78,9 @@
           "type": "presets",
           "variant": "grid4",
           "head": {
-            "eyebrow": "PRESET",
-            "title": "프리셋 스토어",
-            "desc": "작업에 바로 쓸 수 있는 프리셋을 카테고리별로 만나보세요."
+            "eyebrow": "PRESET STORE",
+            "title": "프리셋 구매",
+            "desc": ""
           },
           "props": {
             "source": {
@@ -68,7 +103,7 @@
     {
       "id": "row_home_shortcuts",
       "layout": "1-1",
-      "band": false,
+      "band": true,
       "cells": [
         {
           "id": "b_home_sc_design",
@@ -108,7 +143,7 @@
                 "id": "sc_video",
                 "eyebrow": "VIDEO",
                 "label": "영상 작업물 보러가기",
-                "desc": "뮤직비디오 · PV · 영상편집",
+                "desc": "MV · PV · 영상편집",
                 "href": "page:video",
                 "image": null,
                 "listId": "video"
@@ -121,7 +156,7 @@
     {
       "id": "row_home_collab",
       "layout": "1",
-      "band": true,
+      "band": false,
       "cells": [
         {
           "id": "b_home_collabs",
@@ -129,8 +164,8 @@
           "variant": "grid5",
           "head": {
             "eyebrow": "COLLAB",
-            "title": "함께하는 작가님",
-            "desc": "Yerin과 함께하는 작가님·업체를 소개합니다. 협업 혜택도 확인해 보세요."
+            "title": "협업",
+            "desc": "함께하는 작가님·업체를 소개합니다."
           },
           "props": {
             "source": {
@@ -152,7 +187,7 @@
     },
     {
       "id": "row_home_contact",
-      "layout": "1",
+      "layout": "2-1",
       "band": false,
       "cells": [
         {
@@ -167,10 +202,33 @@
           "props": {
             "contactIds": []
           }
+        },
+        {
+          "id": "b_36ds6pa7qq",
+          "type": "career",
+          "variant": "default",
+          "head": {
+            "eyebrow": "CAREER",
+            "title": "경력",
+            "desc": ""
+          },
+          "props": {
+            "source": {
+              "mode": "auto",
+              "listIds": [
+                "career"
+              ],
+              "categoryId": null,
+              "sort": "new"
+            },
+            "filterBar": false,
+            "limit": 4,
+            "more": "none",
+            "open": "detail"
+          }
         }
       ]
     }
   ],
-  "seo": {},
   "shelf": []
 }

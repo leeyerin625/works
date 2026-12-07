@@ -1,0 +1,44 @@
+{
+  "format": 1,
+  "id": "notice",
+  "slug": "notice",
+  "title": "Notice",
+  "showInMenu": true,
+  "seo": {
+    "image": null
+  },
+  "rows": [
+    {
+      "id": "row_cj0al30y8p",
+      "layout": "1",
+      "band": false,
+      "cells": [
+        {
+          "id": "b_zgl9bu1vpj",
+          "type": "posts",
+          "variant": "list",
+          "head": {
+            "eyebrow": "NOTICE",
+            "title": "공지",
+            "desc": ""
+          },
+          "props": {
+            "source": {
+              "mode": "auto",
+              "listIds": [
+                "notices"
+              ],
+              "categoryId": null,
+              "sort": "new"
+            },
+            "filterBar": true,
+            "limit": 20,
+            "more": "loadMore",
+            "open": "detail"
+          }
+        }
+      ]
+    }
+  ],
+  "shelf": []
+}

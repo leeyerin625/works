@@ -3,6 +3,19 @@
   "id": "notices",
   "kind": "post",
   "name": "공지",
-  "categories": [],
+  "categories": [
+    {
+      "id": "cat_pch2nvlym3",
+      "name": "작업 공지"
+    },
+    {
+      "id": "cat_2s788ff2ff",
+      "name": "협업 공지"
+    },
+    {
+      "id": "cat_rjhakyv83j",
+      "name": "카드뉴스"
+    }
+  ],
   "order": []
 }
