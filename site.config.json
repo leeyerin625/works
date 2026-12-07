@@ -1,9 +1,9 @@
 {
-  "siteUrl": "",
-  "mediaBaseUrl": "",
+  "siteUrl": "https://www.leeyl625.com",
+  "mediaBaseUrl": "https://media.leeyl625.com",
   "applyUrl": "",
   "turnstileSiteKey": "",
-  "githubRepo": "",
+  "githubRepo": "leeyerin625/works",
   "branch": "main",
   "allowIndexing": true
 }
