@@ -1,0 +1,41 @@
+{
+  "format": 1,
+  "id": "p_mt52cv5v5u",
+  "createdAt": "2026-12-07T16:16:44.281Z",
+  "updatedAt": "2026-12-07T16:16:44.281Z",
+  "hidden": false,
+  "deletedAt": null,
+  "categoryId": "cat_edtjwmebvf",
+  "kind": "preset",
+  "title": "ㅇ",
+  "badge": "NEW",
+  "thumb": {
+    "type": "image",
+    "key": "m/2026/12/nzntrlmmdg",
+    "w": 1200,
+    "h": 1200
+  },
+  "gallery": [
+    {
+      "type": "image",
+      "key": "m/2026/12/nzntrlmmdg",
+      "w": 1200,
+      "h": 1200
+    }
+  ],
+  "body": "ㅇ",
+  "includes": "ㅇ\nㅇ\nㅇ\n",
+  "compat": "ㅇ\nㅇ",
+  "license": "개인: 개인 채널 · 비상업 용도\n기업: 상업 · 광고 용도 사용 가능",
+  "prices": {
+    "personal": {
+      "price": 10,
+      "url": ""
+    },
+    "company": {
+      "price": null,
+      "url": ""
+    }
+  },
+  "notice": "디지털 상품 특성상 다운로드 후에는 환불이 어렵습니다."
+}
