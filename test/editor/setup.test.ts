@@ -9,6 +9,7 @@ interface SetupLib {
   nodeOk(v: string): boolean;
   pushCheck(status: number | null, text: string): 'ok' | 'auth' | 'denied' | 'offline';
   parseArgs(argv: string[]): { dir: string; keys: string; yes: boolean; shortcut: boolean; launch: boolean };
+  pickedPath(output: string): string;
 }
 
 const lib = createRequire(import.meta.url)('../../editor/setup/setup.cjs') as SetupLib;
@@ -40,6 +41,23 @@ describe('checkKeys (열쇠 파일 점검)', () => {
   it('r2나 adminKey가 빠지면 무엇이 꺼지는지 알려 준다', () => {
     expect(lib.checkKeys(JSON.stringify({ apply: GOOD.apply })).hints.join('\n')).toMatch(/이미지/);
     expect(lib.checkKeys(JSON.stringify({ r2: GOOD.r2 })).hints.join('\n')).toMatch(/신청 목록/);
+  });
+});
+
+describe('pickedPath (파일 고르기 창의 출력)', () => {
+  // 실제로 본 출력: 고른 경로 뒤에 PowerShell 진행 메시지(CLIXML)가 붙어 와서, 그 줄을 파일 이름으로 열다 ENOENT가 났다
+  const CLIXML =
+    '#< CLIXML\r\n<Objs Version="1.1.0.1" xmlns="http://schemas.microsoft.com/powershell/2004/04"><Obj S="progress" RefId="0"><TN RefId="0"><T>System.Management.Automation.PSCustomObject</T></TN><MS><I64 N="SourceId">1</I64></MS></Obj></Objs>';
+  it('고른 경로 뒤에 진행 메시지가 붙어도 경로만 돌려준다', () => {
+    expect(lib.pickedPath(`C:\\Users\\me\\Downloads\\keys.json\r\n${CLIXML}`)).toBe('C:\\Users\\me\\Downloads\\keys.json');
+  });
+  it('고르지 않았으면(진행 메시지만 오면) 빈 값', () => {
+    expect(lib.pickedPath(CLIXML)).toBe('');
+    expect(lib.pickedPath('')).toBe('');
+  });
+  it('절대 경로가 아닌 줄은 경로로 보지 않는다', () => {
+    expect(lib.pickedPath('keys.json')).toBe('');
+    expect(lib.pickedPath('\\\\server\\share\\keys.json\r\n')).toBe('\\\\server\\share\\keys.json');
   });
 });
 

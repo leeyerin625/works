@@ -142,7 +142,21 @@ function parseArgs(argv) {
   return o;
 }
 
-module.exports = { checkKeys, noreplyEmail, sameRepo, nodeOk, pushCheck, parseArgs };
+/**
+ * 파일 고르기 창(PowerShell)의 출력에서 고른 파일 경로. 고르지 않았으면 ''.
+ * PowerShell은 출력이 파이프로 나갈 때 진행 메시지를 CLIXML(#< CLIXML, <Objs …>)로 섞어 보낼 수 있다:
+ * 그 줄을 경로로 읽으면 없는 파일을 열게 된다. C:\… 또는 \\서버\… 모양의 줄만 경로로 본다.
+ * @param {string} output
+ */
+function pickedPath(output) {
+  const paths = String(output)
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => /^(?:[a-zA-Z]:\\|\\\\)/.test(l));
+  return paths.pop() ?? '';
+}
+
+module.exports = { checkKeys, noreplyEmail, sameRepo, nodeOk, pushCheck, parseArgs, pickedPath };
 
 // ---------- 설정 ----------
 
@@ -232,7 +246,9 @@ async function confirm(question) {
  */
 function run(cmd, args, opts = {}) {
   const r = spawnSync(cmd, args, { encoding: 'utf8', windowsHide: true, ...opts });
-  return { status: r.error ? null : r.status, out: `${r.stdout ?? ''}${r.stderr ?? ''}`.trim(), error: r.error };
+  const stdout = String(r.stdout ?? '');
+  // out = 사람에게 보여 줄 전체 출력, stdout = 값으로 읽을 출력 (PowerShell 진행 메시지 등은 stderr로 온다)
+  return { status: r.error ? null : r.status, out: `${stdout}${r.stderr ?? ''}`.trim(), stdout, error: r.error };
 }
 
 /** 묻지 않는 git (로그인 창도 띄우지 않는다). PATH가 바뀔 수 있어 그때그때 만든다 */
@@ -249,12 +265,12 @@ function refreshPath() {
     '-NoProfile',
     '-NonInteractive',
     '-Command',
-    "[Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')",
+    "$ProgressPreference = 'SilentlyContinue'; [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')",
   ]);
   const pf = process.env.ProgramFiles || 'C:\\Program Files';
   const la = process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local');
   const known = [path.join(pf, 'Git', 'cmd'), path.join(pf, 'nodejs'), path.join(la, 'Programs', 'Git', 'cmd')].filter((p) => fs.existsSync(p));
-  process.env.PATH = [...known, r.status === 0 ? r.out : '', process.env.PATH ?? ''].filter(Boolean).join(path.delimiter);
+  process.env.PATH = [...known, r.status === 0 ? r.stdout.trim() : '', process.env.PATH ?? ''].filter(Boolean).join(path.delimiter);
 }
 
 function gitVersion() {
@@ -266,7 +282,7 @@ function gitVersion() {
 function nodeInfo() {
   const r = run('node', ['-p', 'process.execPath + "|" + process.version']);
   if (r.status !== 0) return null;
-  const [p, v] = r.out.split(/\r?\n/).pop()?.split('|') ?? [];
+  const [p, v] = r.stdout.trim().split(/\r?\n/).pop()?.split('|') ?? [];
   return p && v ? { path: p, version: v } : null;
 }
 
@@ -350,6 +366,7 @@ async function stepFolder(cfg, dir) {
 /** Windows 파일 고르기 창. 고르지 않으면 '' */
 function pickFile() {
   const ps = [
+    "$ProgressPreference = 'SilentlyContinue'",
     'Add-Type -AssemblyName System.Windows.Forms',
     '[Console]::OutputEncoding = [System.Text.Encoding]::UTF8',
     '$owner = New-Object System.Windows.Forms.Form -Property @{ TopMost = $true }',
@@ -360,7 +377,7 @@ function pickFile() {
     "if ($d.ShowDialog($owner) -eq 'OK') { Write-Output $d.FileName }",
   ].join('\n');
   const r = run('powershell.exe', ['-NoProfile', '-NonInteractive', '-STA', '-EncodedCommand', Buffer.from(ps, 'utf16le').toString('base64')]);
-  return r.status === 0 ? r.out.split(/\r?\n/).pop()?.trim() ?? '' : '';
+  return r.status === 0 ? pickedPath(r.stdout) : '';
 }
 
 /** @param {string} dir */
@@ -396,7 +413,14 @@ async function stepKeys(dir) {
       file = pickFile();
     }
     if (!file) break;
-    const c = checkKeys(fs.readFileSync(file, 'utf8'));
+    let text;
+    try {
+      text = fs.readFileSync(file, 'utf8');
+    } catch {
+      bad('고른 파일을 열지 못했어요. 다시 골라 주세요.');
+      continue;
+    }
+    const c = checkKeys(text);
     if (!c.ok) {
       for (const p of c.problems) bad(p);
       continue;
