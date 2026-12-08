@@ -25,6 +25,22 @@ it('방금 넣은(고른) 이미지 뒤에 다음 이미지를 넣는다', () =>
   expect(next.doc.firstChild!.textContent).toBe('a');
 });
 
+it('목록 글에 커서가 있으면 이미지는 목록 안이 아니라 그 목록 뒤에 넣는다', () => {
+  const doc = schema.nodeFromJSON({
+    type: 'doc',
+    content: [{ type: 'bulletList', content: [{ type: 'listItem', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'ab' }] }] }] }],
+  });
+  // pos 4 = 'a'와 'b' 사이 (doc > ul > li > p)
+  for (const at of [4, 5]) {
+    const state = EditorState.create({ schema, doc, selection: TextSelection.create(doc, at) });
+    const next = state.apply(insertImageTr(state, { key: 'k1' }));
+    expect(next.doc.childCount).toBe(2);
+    expect(next.doc.child(0).type.name).toBe('bulletList');
+    expect(next.doc.child(0).textContent).toBe('ab');
+    expect(next.doc.child(1).type.name).toBe('image');
+  }
+});
+
 it('글자 사이에 커서가 있으면 그 자리에 넣고 글자는 지킨다', () => {
   const doc = schema.nodeFromJSON({ type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'ab' }] }] });
   const state = EditorState.create({ schema, doc, selection: TextSelection.create(doc, 3) });

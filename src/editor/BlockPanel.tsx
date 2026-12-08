@@ -155,7 +155,8 @@ export function BlockPanel({ blockId, onClose }: { blockId: string; onClose: () 
         </div>
         <EIcon name="x" label="닫기" onClick={onClose} />
       </div>
-      <div class="epanel__body">
+      {/* 블록이 바뀌면 칸을 새로 만든다: 서식 상자의 되돌리기 기록이 다른 블록 글을 데려오지 않게 */}
+      <div class="epanel__body" key={b.id}>
         <VariantPicker block={b} set={(variant) => upd((x) => ({ ...x, variant }) as Block)} />
         {body}
         <Field label="블록 제목" hint="화면에서 글씨를 눌러 바로 고칠 수도 있어요">

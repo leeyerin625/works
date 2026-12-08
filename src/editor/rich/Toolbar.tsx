@@ -33,6 +33,28 @@ function AlignIcon({ a }: { a: 'left' | 'center' | 'right' }) {
 
 const swatch = (c: string) => (c.startsWith('#') ? c : `var(--${c})`);
 
+/**
+ * 팝오버를 연 뒤 창이나 잘리는 부모(패널처럼 overflow가 있는 상자) 오른쪽을 넘으면 왼쪽으로 당기고, 그래도 넓으면 폭을 줄인다.
+ * (막대가 줄바꿈된 패널, 오른쪽 단 글 위의 막대)
+ */
+function fitPop(el: HTMLElement | null) {
+  if (!el) return;
+  let left = 0;
+  let right = window.innerWidth;
+  for (let p = el.parentElement; p; p = p.parentElement) {
+    if (getComputedStyle(p).overflowX === 'visible') continue;
+    const r = p.getBoundingClientRect();
+    left = Math.max(left, r.left);
+    right = Math.min(right, r.right);
+    break;
+  }
+  const room = right - left - 16;
+  if (el.offsetWidth > room) el.style.width = `${Math.max(160, room)}px`;
+  const r = el.getBoundingClientRect();
+  const over = r.right - (right - 8);
+  if (over > 0) el.style.left = `${-Math.max(0, Math.min(over, r.left - (left + 8)))}px`;
+}
+
 export function Toolbar({ editor, mode, onImage, busy }: { editor: Editor; mode: 'line' | 'doc'; onImage?: () => void; busy?: boolean }) {
   const [, force] = useState(0);
   const [pop, setPop] = useState<Pop>(null);
@@ -75,7 +97,7 @@ export function Toolbar({ editor, mode, onImage, busy }: { editor: Editor; mode:
             <Icon name="chevronDown" size={14} stroke={2} />
           </TB>
           {pop === 'font' && (
-            <div class="ertb__pop ertb__list">
+            <div ref={fitPop} class="ertb__pop ertb__list">
               <button type="button" class={!st.font ? 'on' : ''} onClick={() => style({ font: null })}>
                 기본 (Pretendard)
               </button>
@@ -93,7 +115,7 @@ export function Toolbar({ editor, mode, onImage, busy }: { editor: Editor; mode:
             <Icon name="chevronDown" size={14} stroke={2} />
           </TB>
           {pop === 'size' && (
-            <div class="ertb__pop ertb__list">
+            <div ref={fitPop} class="ertb__pop ertb__list">
               {(['xs', 's'] as SizeStep[]).map((s) => (
                 <button type="button" class={st.size === s ? 'on' : ''} onClick={() => style({ size: s })}>
                   {SIZE_LABEL[s]}
@@ -134,7 +156,7 @@ export function Toolbar({ editor, mode, onImage, busy }: { editor: Editor; mode:
             <span class="ertb__sw" style={{ background: st.color ? swatch(st.color) : 'transparent' }} />
           </TB>
           {pop === 'color' && (
-            <div class="ertb__pop ertb__colors">
+            <div ref={fitPop} class="ertb__pop ertb__colors">
               <div class="ertb__sws">
                 {[...COLOR_TOKENS, ...PALETTE].map((c) => (
                   <button
@@ -166,7 +188,7 @@ export function Toolbar({ editor, mode, onImage, busy }: { editor: Editor; mode:
             <Icon name="link" size={15} stroke={2} />
           </TB>
           {pop === 'link' && (
-            <div class="ertb__pop ertb__link">
+            <div ref={fitPop} class="ertb__pop ertb__link">
               <HrefInput value={href} onChange={setHref} />
               <div class="ertb__row">
                 <button

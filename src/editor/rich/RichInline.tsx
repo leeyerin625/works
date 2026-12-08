@@ -6,8 +6,8 @@
  */
 import './rich.css';
 import { Editor } from '@tiptap/core';
-import { createPortal } from 'preact/compat';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { render, type ComponentChildren } from 'preact';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { RichEditProps } from '../../app/ctx';
 import { RichSpans } from '../../components/richtext';
 import { isEmptyLine } from '../../shared/rich';
@@ -17,6 +17,26 @@ import { Toolbar } from './Toolbar';
 
 /** 편집 막대(56px) 아래로만 막대를 띄운다 */
 const TOP_LIMIT = 64;
+
+/**
+ * body 바로 아래에 따로 그린다 (블록의 overflow·transform에 막대가 잘리지 않게).
+ * preact/compat의 createPortal은 쓰지 않는다: compat은 불러오기만 해도 화면 전체의 onChange를 input 이벤트로,
+ * onBlur를 focusout으로 바꿔서 '직접 고르기' 색 창이 처음 움직이자마자 닫힌다. 막대 안은 context를 쓰지 않는다.
+ */
+function BodyLayer({ children }: { children: ComponentChildren }) {
+  const [root] = useState(() => document.createElement('div'));
+  useLayoutEffect(() => {
+    document.body.appendChild(root);
+    return () => {
+      render(null, root);
+      root.remove();
+    };
+  }, []);
+  useLayoutEffect(() => {
+    render(<>{children}</>, root);
+  });
+  return null;
+}
 
 export function RichInline({ value, onChange, as, class: cls, placeholder }: RichEditProps) {
   const tag = useRef<HTMLElement>(null);
@@ -109,13 +129,13 @@ export function RichInline({ value, onChange, as, class: cls, placeholder }: Ric
           onClick={(ev: MouseEvent) => ev.stopPropagation()}
           onMouseDown={(ev: MouseEvent) => ev.stopPropagation()}
         />
-        {editor &&
-          createPortal(
+        {editor && (
+          <BodyLayer>
             <div ref={bar} class="rt-bar" style={pos ? { top: `${pos.top}px`, left: `${pos.left}px` } : { visibility: 'hidden' }}>
               <Toolbar editor={editor} mode="line" />
-            </div>,
-            document.body,
-          )}
+            </div>
+          </BodyLayer>
+        )}
       </>
     );
 

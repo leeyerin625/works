@@ -116,19 +116,21 @@ export function pmToLine(doc: JSONContent): RichLine {
 }
 
 /** 목록 항목: 안의 문단 여럿은 br로 잇고, 겹친 목록은 바깥 목록 항목 뒤로 펼친다 */
-function listItems(list: JSONContent, out: unknown[][]): void {
+/** 목록을 항목 줄로 펼친다. 저장 형식의 목록에는 이미지가 없어서, 항목 안 이미지는 images에 모아 목록 뒤에 둔다 */
+function listItems(list: JSONContent, out: unknown[][], images: JSONContent[]): void {
   for (const li of list.content ?? []) {
     const spans: unknown[] = [];
     const nested: JSONContent[] = [];
     for (const ch of li.content ?? []) {
       if (ch.type === 'bulletList' || ch.type === 'orderedList') nested.push(ch);
+      else if (ch.type === 'image') images.push(ch);
       else if (ch.content?.length) {
         if (spans.length) spans.push({ br: 1 });
         spans.push(...inlineSpans(ch.content));
       }
     }
     out.push(spans);
-    for (const nl of nested) listItems(nl, out);
+    for (const nl of nested) listItems(nl, out, images);
   }
 }
 
@@ -140,8 +142,10 @@ export function pmToDoc(doc: JSONContent): RichDoc {
     else if (n.type === 'heading') blocks.push({ h: inlineSpans(n.content), a: at.textAlign });
     else if (n.type === 'bulletList' || n.type === 'orderedList') {
       const items: unknown[][] = [];
-      listItems(n, items);
+      const images: JSONContent[] = [];
+      listItems(n, items, images);
       blocks.push(n.type === 'bulletList' ? { ul: items } : { ol: items });
+      images.forEach(add);
     } else if (n.type === 'image')
       blocks.push({ img: { key: at.key, type: at.mtype, src: at.src, alt: at.alt, w: at.width, h: at.height } });
     else (n.content ?? []).forEach(add);
@@ -163,6 +167,24 @@ export function cssColorToHex(s: string): string | null {
   const n = rgb.slice(1, 4).map(Number);
   if (n.some((x) => x > 255)) return null;
   return `#${n.map((x) => x.toString(16).padStart(2, '0')).join('')}`;
+}
+
+/** 사이트 바탕색 (styles/main.css의 --bg). 사이트는 어두운 화면 하나뿐이다 */
+const SITE_BG = '#0a0d12';
+
+const luminance = (hex: string) => {
+  const ch = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+};
+
+/**
+ * 바깥에서 붙여넣은 글자색. #rrggbb로 바꿀 수 있고 사이트 바탕에서 읽히는 색(명암비 3:1 이상)만 남긴다.
+ * 구글 문서는 모든 글자에 검정을, 크롬은 웹 페이지의 계산된 글자색을 붙여서, 그대로 두면 어두운 사이트에서 글이 안 보인다.
+ */
+export function pastedColor(s: string): string | null {
+  const hex = cssColorToHex(s);
+  if (!hex) return null;
+  return (luminance(hex) + 0.05) / (luminance(SITE_BG) + 0.05) >= 3 ? hex : null;
 }
 
 const firstFamily = (s: string) =>

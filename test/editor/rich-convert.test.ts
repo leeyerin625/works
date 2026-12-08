@@ -1,6 +1,6 @@
 /** 편집기(Tiptap JSON) ↔ 저장 형식(RichLine·RichDoc) 변환 */
 import { expect, it } from 'vitest';
-import { cssColorToHex, docToPM, fontIdFromFamily, lineToPM, pmToDoc, pmToLine } from '../../src/editor/rich/convert';
+import { cssColorToHex, docToPM, fontIdFromFamily, lineToPM, pastedColor, pmToDoc, pmToLine } from '../../src/editor/rich/convert';
 import type { RichDoc, RichLine } from '../../src/shared/types';
 
 const line: RichLine = {
@@ -56,6 +56,21 @@ it('목록 안 문단 여럿·겹친 목록은 펼친다', () => {
   expect(pmToDoc(pm)).toEqual({ blocks: [{ ul: [[{ t: 'a' }, { br: 1 }, { t: 'b' }], [{ t: 'c' }]] }] });
 });
 
+it('목록 항목 안에 들어간 이미지는 버리지 않고 그 목록 뒤로 꺼낸다', () => {
+  const para = (t: string) => ({ type: 'paragraph', content: [{ type: 'text', text: t }] });
+  const img = (key: string) => ({ type: 'image', attrs: { key, mtype: null, src: null, alt: null, width: 10, height: 20 } });
+  const pm = {
+    type: 'doc',
+    content: [
+      { type: 'bulletList', content: [{ type: 'listItem', content: [para('ab'), img('k1')] }, { type: 'listItem', content: [para('c'), img('k2')] }] },
+      para('d'),
+    ],
+  };
+  expect(pmToDoc(pm)).toEqual({
+    blocks: [{ ul: [[{ t: 'ab' }], [{ t: 'c' }]] }, { img: { key: 'k1', w: 10, h: 20 } }, { img: { key: 'k2', w: 10, h: 20 } }, { p: [{ t: 'd' }] }],
+  });
+});
+
 it('빈 글', () => {
   expect(lineToPM({ c: [] })).toEqual({ type: 'doc', content: [{ type: 'paragraph' }] });
   expect(docToPM({ blocks: [] })).toEqual({ type: 'doc', content: [{ type: 'paragraph' }] });
@@ -71,4 +86,12 @@ it('붙여넣기용: 색·글꼴 알아보기', () => {
   expect(fontIdFromFamily('"Nanum Myeongjo", serif')).toBe('nanum-myeongjo');
   expect(fontIdFromFamily('black han sans')).toBe('black-han-sans');
   expect(fontIdFromFamily('Comic Sans MS, cursive')).toBeNull();
+});
+
+it('붙여넣은 색: 어두운 사이트 배경에서 안 보이는 색(구글 문서의 검정 등)은 버린다', () => {
+  for (const c of ['rgb(0, 0, 0)', '#000000', 'rgb(34, 34, 34)', '#333', '#0a0d12']) expect(pastedColor(c)).toBeNull();
+  expect(pastedColor('rgb(255, 0, 0)')).toBe('#ff0000');
+  expect(pastedColor('#FFFFFF')).toBe('#ffffff');
+  expect(pastedColor('rgb(120, 120, 120)')).toBe('#787878');
+  expect(pastedColor('red')).toBeNull();
 });

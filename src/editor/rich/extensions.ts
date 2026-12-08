@@ -2,7 +2,7 @@
  * 서식 편집에 쓰는 Tiptap 확장 묶음. 이름은 convert.ts와 같다.
  *   한 줄 글(lineExtensions): 문단 하나 + Shift+Enter 줄바꿈, Enter는 onEnter
  *   긴 글(docExtensions): 문단·소제목(h3)·점/번호 목록·이미지
- * 붙여넣기는 아래 parse 규칙만 지난다: 모르는 글꼴·크기는 버리고, 색은 #rrggbb로 바꿀 수 있을 때만, 이미지는 우리 것(data-key)만.
+ * 붙여넣기는 아래 parse 규칙만 지난다: 모르는 글꼴·크기는 버리고, 색은 #rrggbb로 바꿀 수 있고 어두운 바탕에서 읽힐 때만, 이미지는 우리 것(data-key)만.
  */
 import { Extension, Mark, Node, type Extensions } from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
@@ -14,7 +14,7 @@ import { Fragment, Slice, type Node as PMNode, type Schema } from '@tiptap/pm/mo
 import { Plugin } from '@tiptap/pm/state';
 import { COLOR_TOKENS, FONT_IDS, SIZE_STEPS, cleanHref } from '../../shared/rich';
 import { richImgSrc } from '../../components/richtext';
-import { cssColorToHex, fontIdFromFamily } from './convert';
+import { fontIdFromFamily, pastedColor } from './convert';
 
 /** 포인트 강조 (방문자 화면의 em.hl). italic의 em보다 먼저 잡히게 우선순위를 높인다 */
 const Hl = Mark.create({
@@ -54,7 +54,7 @@ const RichTextStyle = TextStyle.extend({
     return {
       color: {
         default: null,
-        parseHTML: (el) => fromClass(el, 'rt-c-', COLOR_TOKENS) ?? cssColorToHex(el.style.color),
+        parseHTML: (el) => fromClass(el, 'rt-c-', COLOR_TOKENS) ?? pastedColor(el.style.color),
         renderHTML: (at) => (!at.color ? {} : String(at.color).startsWith('#') ? { style: `color:${at.color}` } : { class: `rt-c-${at.color}` }),
       },
       font: {

@@ -11,6 +11,7 @@ import { uploadStill } from '../fields';
 import { docToPM, lineToPM, pmToDoc, pmToLine } from './convert';
 import { docExtensions, lineExtensions } from './extensions';
 import { insertImageTr } from './image';
+import { replaceDocTr } from './sync';
 import { Toolbar } from './Toolbar';
 
 type Props =
@@ -55,7 +56,7 @@ export function RichBox(p: Props) {
     const s = JSON.stringify(p.value);
     if (s === last.current) return;
     last.current = s;
-    editor.commands.setContent(toPM(p), { emitUpdate: false });
+    editor.view.dispatch(replaceDocTr(editor.state, editor.schema.nodeFromJSON(toPM(p))));
   }, [editor, p.value]);
 
   const image = () => {

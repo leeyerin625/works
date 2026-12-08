@@ -25,7 +25,8 @@ function styled(t: string, m: Marks | undefined): ComponentChildren {
   if (m.i) n = <em>{n}</em>;
   if (m.b) n = <strong>{n}</strong>;
   if (m.hl) n = <em class="hl">{n}</em>;
-  if (m.href) n = <A href={m.href}>{n}</A>;
+  // 사이트 기본 a는 보통 글자와 같아서, 서식 링크는 rt-link로 링크처럼 보이게 한다 (main.css의 .rich a와 같은 모양)
+  if (m.href) n = <A href={m.href} class="rt-link">{n}</A>;
   return n;
 }
 

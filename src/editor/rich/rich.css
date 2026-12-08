@@ -233,10 +233,12 @@
 .erbox__ed img.ProseMirror-selectednode {
   outline: 2px solid var(--eo);
 }
+/* 방문자 화면의 .rt-link·.rich a와 같은 모양 */
 .erbox__ed a,
 .rt-edit a {
   color: var(--ac);
   text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* 빈 칸 안내 (Tiptap Placeholder) */

@@ -2252,7 +2252,8 @@ select {
 .rich strong {
   color: var(--t1);
 }
-.rich a {
+.rich a,
+.rt-link {
   color: var(--ac);
   text-decoration: underline;
   text-underline-offset: 3px;
