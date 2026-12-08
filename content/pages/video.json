@@ -4,6 +4,9 @@
   "slug": "video",
   "title": "Video",
   "showInMenu": true,
+  "seo": {
+    "image": null
+  },
   "rows": [
     {
       "id": "row_video_title",
@@ -16,7 +19,7 @@
           "variant": "default",
           "head": {
             "eyebrow": "VIDEO",
-            "title": "Video Works",
+            "title": "Works",
             "desc": ""
           },
           "props": {
@@ -59,6 +62,5 @@
       ]
     }
   ],
-  "seo": {},
   "shelf": []
 }

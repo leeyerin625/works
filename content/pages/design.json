@@ -4,6 +4,9 @@
   "slug": "design",
   "title": "Design",
   "showInMenu": true,
+  "seo": {
+    "image": null
+  },
   "rows": [
     {
       "id": "row_design_title",
@@ -16,7 +19,7 @@
           "variant": "default",
           "head": {
             "eyebrow": "DESIGN",
-            "title": "Design Works",
+            "title": "Works",
             "desc": ""
           },
           "props": {
@@ -59,6 +62,5 @@
       ]
     }
   ],
-  "seo": {},
   "shelf": []
 }

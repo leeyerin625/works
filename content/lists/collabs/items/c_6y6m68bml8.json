@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "id": "c_6y6m68bml8",
+  "createdAt": "2026-12-08T06:40:34.717Z",
+  "updatedAt": "2026-12-08T06:43:42.859Z",
+  "hidden": false,
+  "deletedAt": null,
+  "categoryId": "cat_18c0bao82d",
+  "kind": "collab",
+  "name": "STAND ALONE SOUND STUDIO",
+  "avatar": {
+    "type": "image",
+    "key": "m/2026/12/d8ioxnnxh5",
+    "w": 2400,
+    "h": 2400
+  },
+  "audience": "company",
+  "benefit": "",
+  "url": "https://alonesound.creatorlink.net/"
+}

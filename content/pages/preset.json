@@ -4,6 +4,9 @@
   "slug": "preset",
   "title": "Preset",
   "showInMenu": true,
+  "seo": {
+    "image": null
+  },
   "rows": [
     {
       "id": "row_preset_title",
@@ -16,7 +19,7 @@
           "variant": "default",
           "head": {
             "eyebrow": "PRESET STORE",
-            "title": "Preset",
+            "title": "Purchase",
             "desc": ""
           },
           "props": {
@@ -59,6 +62,5 @@
       ]
     }
   ],
-  "seo": {},
   "shelf": []
 }

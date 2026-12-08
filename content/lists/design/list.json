@@ -6,33 +6,37 @@
   "categories": [
     {
       "id": "cat_d1",
-      "name": "브랜딩"
+      "name": "Branding/Logo"
     },
     {
       "id": "cat_d2",
-      "name": "마케팅"
+      "name": "Contents Marketing"
+    },
+    {
+      "id": "cat_5xeu7m4p15",
+      "name": "Homepage"
     },
     {
       "id": "cat_d3",
-      "name": "오프라인"
-    },
-    {
-      "id": "cat_d4",
-      "name": "로고"
+      "name": "Offline"
     },
     {
       "id": "cat_d5",
-      "name": "유튜브"
+      "name": "Youtube"
     },
     {
       "id": "cat_d6",
-      "name": "방송"
+      "name": "Broadcast"
     },
     {
       "id": "cat_d7",
-      "name": "기타"
+      "name": "Ect"
     }
   ],
-  "order": [],
+  "order": [
+    "w_31p5cotect",
+    "w_r2telw0rq2",
+    "w_2zy0h3zn2h"
+  ],
   "thumbRatio": "4:3"
 }

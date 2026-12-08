@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "id": "w_2zy0h3zn2h",
+  "createdAt": "2026-12-08T06:57:32.868Z",
+  "updatedAt": "2026-12-08T07:18:12.892Z",
+  "hidden": false,
+  "deletedAt": null,
+  "categoryId": "cat_d7",
+  "kind": "work",
+  "title": "Brunch Cafe Menu",
+  "client": "마이서울바이츠",
+  "audience": "company",
+  "date": "2024-09-05",
+  "thumb": {
+    "type": "image",
+    "key": "m/2026/12/7qqwyd6rv2",
+    "w": 1757,
+    "h": 1276
+  },
+  "gallery": [
+    {
+      "type": "image",
+      "key": "m/2026/12/7qqwyd6rv2",
+      "w": 1757,
+      "h": 1276
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/3cr2kz97co",
+      "w": 853,
+      "h": 1202
+    }
+  ],
+  "scope": "",
+  "body": "석촌호수에 위치한 카페 마이서울바이츠의 메뉴를\n**브랜드 이미지**에 맞춰 작업했습니다. \n카페 메뉴와 브런치&주류 메뉴, 원두 판매를 구분하여\n보기 쉽게 배치하고 브랜드 색감을 입혀 마무리했습니다.",
+  "duration": "",
+  "heroVideo": null
+}

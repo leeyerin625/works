@@ -24,8 +24,8 @@
           },
           "props": {
             "subtitle": "Graphic Designer · Video Editor · Product Manager",
-            "title": "개성에 맞춘\n**다양한 작업을 한번에!**",
-            "body": "그래픽 디자인, 영상 편집, 모션그래픽, 콘텐츠 기획, 맞춤 컨설팅까지\n다양한 작업들을 편하게 받으실 수 있게 각자의 개성에 맞춰 제작해드리고 있습니다.",
+            "title": "성장을 위한 \n**진심을 다한 작업**",
+            "body": "**그래픽 디자인, 영상 편집, 모션그래픽, 콘텐츠 기획, 맞춤 컨설팅**까지\n다양한 작업들을 편하게 받으실 수 있게 의도와 목표에 맞춰 제작해드리고 있습니다.",
             "button": {
               "label": "작가 소개",
               "href": "page:about"
@@ -169,14 +169,10 @@
           },
           "props": {
             "source": {
-              "mode": "auto",
-              "listIds": [
-                "collabs"
-              ],
-              "categoryId": null,
-              "sort": "manual"
+              "mode": "manual",
+              "refs": []
             },
-            "filterBar": true,
+            "filterBar": false,
             "limit": 5,
             "more": "link",
             "open": "detail",

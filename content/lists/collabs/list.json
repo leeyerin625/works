@@ -31,7 +31,14 @@
     {
       "id": "cat_c7",
       "name": "마케팅"
+    },
+    {
+      "id": "cat_18c0bao82d",
+      "name": "음향"
     }
   ],
-  "order": []
+  "order": [
+    "c_6y6m68bml8",
+    "c_lle3lj03g6"
+  ]
 }
