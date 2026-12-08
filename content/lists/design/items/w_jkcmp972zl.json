@@ -1,0 +1,85 @@
+{
+  "format": 1,
+  "id": "w_jkcmp972zl",
+  "createdAt": "2026-12-08T07:30:51.980Z",
+  "updatedAt": "2026-12-08T07:30:51.980Z",
+  "hidden": false,
+  "deletedAt": null,
+  "categoryId": "cat_d7",
+  "kind": "work",
+  "title": "TV UI/UX",
+  "client": "개인작업",
+  "audience": "personal",
+  "date": "2024-11-16",
+  "thumb": {
+    "type": "image",
+    "key": "m/2026/12/qri11d2c4u",
+    "w": 2400,
+    "h": 1350
+  },
+  "gallery": [
+    {
+      "type": "youtube",
+      "id": "8UrRxB4t0vA",
+      "url": "https://youtu.be/8UrRxB4t0vA?si=sBYQnGO4_3r5kPzW"
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/qri11d2c4u",
+      "w": 2400,
+      "h": 1350
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/3oduftnr6f",
+      "w": 2400,
+      "h": 1350
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/wvpi7hczsf",
+      "w": 2400,
+      "h": 1350
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/l1odlt315t",
+      "w": 2400,
+      "h": 1350
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/9p5numfbun",
+      "w": 2400,
+      "h": 1350
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/5tdmodpki3",
+      "w": 2400,
+      "h": 1350
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/4ugff2mgs1",
+      "w": 2400,
+      "h": 1350
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/296f3xxj0r",
+      "w": 2400,
+      "h": 1350
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/gf1auow6ye",
+      "w": 2400,
+      "h": 1350
+    }
+  ],
+  "scope": "",
+  "body": "",
+  "duration": "",
+  "heroVideo": null
+}

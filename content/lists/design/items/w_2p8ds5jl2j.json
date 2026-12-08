@@ -1,0 +1,32 @@
+{
+  "format": 1,
+  "id": "w_2p8ds5jl2j",
+  "createdAt": "2026-12-08T07:35:10.964Z",
+  "updatedAt": "2026-12-08T07:35:40.324Z",
+  "hidden": false,
+  "deletedAt": null,
+  "categoryId": "cat_d1",
+  "kind": "work",
+  "title": "Your Pick Team Logo",
+  "client": "Desom",
+  "audience": "personal",
+  "date": "2024-12-16",
+  "thumb": {
+    "type": "image",
+    "key": "m/2026/12/1uxxttypww",
+    "w": 2300,
+    "h": 1472
+  },
+  "gallery": [
+    {
+      "type": "image",
+      "key": "m/2026/12/1uxxttypww",
+      "w": 2300,
+      "h": 1472
+    }
+  ],
+  "scope": "",
+  "body": "",
+  "duration": "",
+  "heroVideo": null
+}
