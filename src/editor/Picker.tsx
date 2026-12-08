@@ -34,6 +34,8 @@ export function PickerDialog({ blockId, onClose }: { blockId: string; onClose: (
   const [tab, setTab] = useState<string>(lists[0]?.list.id ?? '');
   const [q, setQ] = useState('');
   const isHero = block?.type === 'hero';
+  // 경력은 고른 순서와 관계없이 년·월 최신순으로 보인다
+  const isCareer = block?.type === 'career';
 
   const pool = useMemo(() => {
     const lw = store.lists[tab];
@@ -46,6 +48,15 @@ export function PickerDialog({ blockId, onClose }: { blockId: string; onClose: (
   }, [tab, q, store.version]);
 
   if (!block) return null;
+  const itemOf = (r: ItemRef) => store.lists[r.listId]?.items.find((x) => x.id === r.itemId);
+  // 경력: 오른쪽 목록도 방문자 화면처럼 년·월 최신순
+  const shownRefs = isCareer
+    ? [...refs].sort((a, b) => {
+        const ia = itemOf(a);
+        const ib = itemOf(b);
+        return (ib ? itemDate(ib) : '').localeCompare(ia ? itemDate(ia) : '');
+      })
+    : refs;
   const has = (r: ItemRef) => refs.some((x) => x.listId === r.listId && x.itemId === r.itemId);
   const toggle = (r: ItemRef) => setRefs((o) => (has(r) ? o.filter((x) => !(x.listId === r.listId && x.itemId === r.itemId)) : [...o, r]));
   const move = (i: number, d: number) =>
@@ -67,8 +78,8 @@ export function PickerDialog({ blockId, onClose }: { blockId: string; onClose: (
 
   return (
     <Dialog
-      title={isHero ? '대표작 고르기' : '항목 직접 고르기'}
-      sub={isHero ? '히어로 배경에서 자동으로 넘어갈 작품을 골라 순서를 정하세요' : '여러 목록에서 골라 순서대로 담아요'}
+      title={isHero ? '대표작 고르기' : isCareer ? '보여 줄 경력 고르기' : '항목 직접 고르기'}
+      sub={isHero ? '히어로 배경에서 자동으로 넘어갈 작품을 골라 순서를 정하세요' : isCareer ? '고른 경력만 년·월 최신순으로 보여요' : '여러 목록에서 골라 순서대로 담아요'}
       onClose={onClose}
       size="xl"
       foot={
@@ -101,7 +112,7 @@ export function PickerDialog({ blockId, onClose }: { blockId: string; onClose: (
                 <button type="button" class={`epk__it${on ? ' epk__it--on' : ''}${it.hidden ? ' epk__it--hid' : ''}`} onClick={() => toggle(r)}>
                   <span class="epk__th">
                     {thumbOf(ed.mediaBase, it) ? <img src={thumbOf(ed.mediaBase, it)} alt="" /> : <span class="ph" />}
-                    {on && <b class="epk__n">{n + 1}</b>}
+                    {on && <b class="epk__n">{isCareer ? '✓' : n + 1}</b>}
                   </span>
                   <strong>{itemTitle(it) || '(제목 없음)'}</strong>
                   <small>
@@ -115,11 +126,11 @@ export function PickerDialog({ blockId, onClose }: { blockId: string; onClose: (
           </div>
         </div>
         <div class="epk__sel">
-          <h3>고른 순서</h3>
+          <h3>{isCareer ? '고른 경력' : '고른 순서'}</h3>
           {!refs.length && <p class="emuted">왼쪽에서 눌러 담으세요.</p>}
           <ol>
-            {refs.map((r, i) => {
-              const it = store.lists[r.listId]?.items.find((x) => x.id === r.itemId);
+            {shownRefs.map((r, i) => {
+              const it = itemOf(r);
               return (
                 <li class={!it || it.deletedAt ? 'epk__gone' : ''}>
                   <b>{i + 1}</b>
@@ -127,9 +138,13 @@ export function PickerDialog({ blockId, onClose }: { blockId: string; onClose: (
                     {it && !it.deletedAt ? itemTitle(it) : '지워진 항목'}
                     <small>{store.lists[r.listId]?.list.name}</small>
                   </span>
-                  <EIcon name="chevronUp" label="위로" onClick={() => move(i, -1)} disabled={i === 0} />
-                  <EIcon name="chevronDown" label="아래로" onClick={() => move(i, 1)} disabled={i === refs.length - 1} />
-                  <EIcon name="x" label="빼기" onClick={() => setRefs((o) => o.filter((_, j) => j !== i))} />
+                  {!isCareer && (
+                    <>
+                      <EIcon name="chevronUp" label="위로" onClick={() => move(i, -1)} disabled={i === 0} />
+                      <EIcon name="chevronDown" label="아래로" onClick={() => move(i, 1)} disabled={i === refs.length - 1} />
+                    </>
+                  )}
+                  <EIcon name="x" label="빼기" onClick={() => setRefs((o) => o.filter((x) => !(x.listId === r.listId && x.itemId === r.itemId)))} />
                 </li>
               );
             })}

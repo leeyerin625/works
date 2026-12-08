@@ -12,6 +12,11 @@ import type {
   RowLayout,
 } from './types';
 import { ID_PREFIX, newId } from './ids';
+import { emptyDoc, emptyLine, lineFromLegacy } from './rich';
+
+/** 기본 글 (형식 3): 페이지 글은 서식 글로. inl = '**x**'가 포인트 강조 / txt = 글자 그대로 */
+const inl = (s: string) => lineFromLegacy(s, 'inline');
+const txt = (s: string) => lineFromLegacy(s, 'plain');
 
 export const LIST_KIND_LABEL: Record<ListKind, string> = {
   work: '작품',
@@ -160,7 +165,7 @@ export function defaultListSettings(listIds: string[], kind: ListKind | null): L
 
 export function newBlock(type: BlockType, listIds: string[] = [], kind: ListKind | null = null): Block {
   const id = newId(ID_PREFIX.block);
-  const head = { eyebrow: '', title: '', desc: '' };
+  const head = { eyebrow: '', title: emptyLine(), desc: emptyLine() };
   switch (type) {
     case 'hero':
       return {
@@ -169,31 +174,31 @@ export function newBlock(type: BlockType, listIds: string[] = [], kind: ListKind
         variant: 'default',
         head,
         props: {
-          subtitle: 'Graphic Designer · Video Editor · Product Manager',
-          title: '제목을 입력하세요\n**강조할 문구**',
-          body: '',
+          subtitle: txt('Graphic Designer · Video Editor · Product Manager'),
+          title: inl('제목을 입력하세요\n**강조할 문구**'),
+          body: emptyLine(),
           button: null,
           slides: [],
           interval: 6,
         },
       };
     case 'pageTitle':
-      return { id, type, variant: 'default', head: { eyebrow: 'PAGE', title: 'Title', desc: '' }, props: { listIds } };
+      return { id, type, variant: 'default', head: { eyebrow: 'PAGE', title: txt('Title'), desc: emptyLine() }, props: { listIds } };
     case 'banner':
       return {
         id,
         type,
         variant: 'normal',
-        head: { eyebrow: '', title: '배너 제목', desc: '' },
-        props: { image: null, text: '', button: null },
+        head: { eyebrow: '', title: inl('배너 제목'), desc: emptyLine() },
+        props: { image: null, text: emptyLine(), button: null },
       };
     case 'textImage':
       return {
         id,
         type,
         variant: 'imageLeft',
-        head: { eyebrow: '', title: '제목', desc: '' },
-        props: { image: null, subtitle: '', body: '내용을 입력하세요.', note: '', caution: '' },
+        head: { eyebrow: '', title: inl('제목'), desc: emptyLine() },
+        props: { image: null, subtitle: emptyLine(), body: inl('내용을 입력하세요.'), note: emptyLine() },
       };
     case 'cards':
       return { id, type, variant: 'grid3', head, props: { ...defaultListSettings(listIds, kind), limit: 9 } };
@@ -208,7 +213,7 @@ export function newBlock(type: BlockType, listIds: string[] = [], kind: ListKind
         id,
         type,
         variant: 'default',
-        head: { eyebrow: 'CAREER', title: '경력', desc: '' },
+        head: { eyebrow: 'CAREER', title: inl('경력'), desc: emptyLine() },
         props: { ...defaultListSettings(listIds, kind), filterBar: false, limit: 0, more: 'none' },
       };
     case 'shortcuts':
@@ -226,7 +231,7 @@ export function newBlock(type: BlockType, listIds: string[] = [], kind: ListKind
         id,
         type,
         variant: 'cards',
-        head: { eyebrow: 'CONTACT', title: 'Contact', desc: '' },
+        head: { eyebrow: 'CONTACT', title: inl('Contact'), desc: emptyLine() },
         props: { contactIds: [] },
       };
   }
@@ -279,7 +284,7 @@ export function newItem<K extends ListKind>(kind: K): ItemOfKind<K> {
     updatedAt: nowIso(),
     hidden: false,
     deletedAt: null,
-    categoryId: null,
+    categoryIds: [] as string[],
   };
   let item: Item;
   switch (kind) {
@@ -294,9 +299,10 @@ export function newItem<K extends ListKind>(kind: K): ItemOfKind<K> {
         thumb: null,
         gallery: [],
         scope: '',
-        body: '',
+        body: emptyDoc(),
         duration: '',
         heroVideo: null,
+        link: '',
       };
       break;
     case 'preset':
@@ -307,7 +313,7 @@ export function newItem<K extends ListKind>(kind: K): ItemOfKind<K> {
         badge: '',
         thumb: null,
         gallery: [],
-        body: '',
+        body: emptyDoc(),
         includes: '',
         compat: '',
         license: '개인: 개인 채널 · 비상업 용도\n기업: 상업 · 광고 용도 사용 가능',
@@ -338,7 +344,7 @@ export function newItem<K extends ListKind>(kind: K): ItemOfKind<K> {
       };
       break;
     case 'post':
-      item = { ...base, kind: 'post', title: '', date: todayYmd(), cover: null, body: '', pinned: false, images: [] };
+      item = { ...base, kind: 'post', title: '', date: todayYmd(), cover: null, body: emptyDoc(), pinned: false, images: [] };
       break;
     case 'career':
       item = { ...base, kind: 'career', ym: todayYmd().slice(0, 7), title: '', desc: '', tag: '' };

@@ -385,6 +385,14 @@ select {
   flex: none;
   margin-top: 2px;
 }
+/* 블록 공통 작은 주의 문구 (head.caution) */
+.bcaution {
+  align-self: flex-start;
+  margin-top: 4px;
+}
+.hero__txt .bcaution {
+  margin-top: 24px;
+}
 .notice--soft {
   border: 0;
   color: var(--t3);
@@ -1249,6 +1257,8 @@ select {
 }
 .career__h {
   margin: 0;
+  /* 경력 줄이 길어도 제목은 맨 위에 */
+  align-self: start;
 }
 .career__rows {
   border-top: 1px solid var(--line);
@@ -1272,17 +1282,19 @@ select {
 }
 .crow__tx {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
 }
 .crow__tx strong {
   font-size: 18px;
   font-weight: 600;
   line-height: 1.45;
 }
-.crow__tx span {
+.crow__d {
   color: var(--t2);
   font-size: 14px;
+  font-weight: 500;
 }
 @container (max-width: 860px) {
   .career {
@@ -2210,6 +2222,9 @@ select {
   color: var(--t2);
   font-size: 15px;
   line-height: 1.75;
+}
+.wd__link {
+  margin-top: 24px;
 }
 .wd__nav {
   margin-top: auto;
@@ -3402,4 +3417,59 @@ a.mcard:hover {
     bottom: calc(20px + env(safe-area-inset-bottom));
     max-width: calc(100% - 40px);
   }
+}
+
+/* ---------- 서식 글 (components/richtext.tsx) ---------- */
+
+.rt-a-center {
+  text-align: center;
+}
+.rt-a-right {
+  text-align: right;
+}
+.rt-c-t1 {
+  color: var(--t1);
+}
+.rt-c-t2 {
+  color: var(--t2);
+}
+.rt-c-t3 {
+  color: var(--t3);
+}
+.rt-c-ac {
+  color: var(--ac);
+}
+.rt-f-noto-serif {
+  font-family: 'Noto Serif KR', serif;
+}
+.rt-f-nanum-myeongjo {
+  font-family: 'Nanum Myeongjo', serif;
+}
+.rt-f-black-han-sans {
+  font-family: 'Black Han Sans', sans-serif;
+}
+.rt-f-do-hyeon {
+  font-family: 'Do Hyeon', sans-serif;
+}
+.rt-f-nanum-pen {
+  font-family: 'Nanum Pen Script', cursive;
+}
+.rt-s-xs {
+  font-size: 0.75em;
+}
+.rt-s-s {
+  font-size: 0.875em;
+}
+.rt-s-l {
+  font-size: 1.25em;
+}
+.rt-s-xl {
+  font-size: 1.5em;
+}
+.rt-s-xxl {
+  font-size: 2em;
+}
+/* 큰 글자 + 긴 영문 단어가 휴대폰 칸을 넘지 않게 */
+[class*='rt-s-'] {
+  overflow-wrap: anywhere;
 }

@@ -1,7 +1,8 @@
 import { createContext } from 'preact';
 import { useContext } from 'preact/hooks';
 import type { ComponentChildren, FunctionComponent } from 'preact';
-import type { Block, Item, List, ListBlock, ListWithItems, Page, Row, SiteConfig, SiteSettings } from '../shared/types';
+import type { Block, Item, List, ListBlock, ListWithItems, Page, RichLine, Row, SiteConfig, SiteSettings } from '../shared/types';
+import type { TagName } from '../components/ui';
 import type { LinkContext } from '../shared/href';
 import type { Selected } from '../shared/select';
 import type { CellWidth } from '../shared/defaults';
@@ -22,8 +23,19 @@ export interface UiApi {
   toast(message: string): void;
 }
 
+/** 페이지 위에서 바로 고치는 서식 글 (components/richtext.tsx의 RTxt가 쓴다) */
+export interface RichEditProps {
+  value: RichLine;
+  onChange: (v: RichLine) => void;
+  as: TagName;
+  class?: string;
+  placeholder?: string;
+}
+
 /** 편집기가 끼워 넣는 부품. 방문자 화면에서는 null */
 export interface EditApi {
+  /** 서식 글 편집 (Tiptap은 편집기 쪽에만 있다) */
+  RichEdit: FunctionComponent<RichEditProps>;
   updateBlock(blockId: string, fn: (b: Block) => Block): void;
   RowFrame: FunctionComponent<{ row: Row; index: number; children: ComponentChildren }>;
   CellFrame: FunctionComponent<{ row: Row; rowIndex: number; cellIndex: number; width: CellWidth; block: Block | null; children: ComponentChildren }>;

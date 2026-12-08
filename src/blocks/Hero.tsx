@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useSite } from '../app/ctx';
-import type { HeroBlock, WorkItem } from '../shared/types';
+import type { HeroBlock, RichLine, WorkItem } from '../shared/types';
 import { resolveRef } from '../shared/select';
 import { coverOf, mediaUrl } from '../shared/media';
-import { catName } from '../components/cards';
-import { Btn, IconBtn, Txt } from '../components/ui';
+import { catNames } from '../components/cards';
+import { CautionView } from '../components/listing';
+import { Btn, IconBtn } from '../components/ui';
+import { RTxt } from '../components/richtext';
 
 const pad2 = (n: number) => String(n).padStart(2, '0');
 
@@ -37,7 +39,7 @@ export function Hero({ block }: { block: HeroBlock }) {
     setTick((t) => t + 1);
   };
   const set = (key: 'subtitle' | 'title' | 'body') =>
-    edit ? (v: string) => edit.updateBlock(block.id, (b) => ({ ...b, props: { ...(b as HeroBlock).props, [key]: v } }) as HeroBlock) : null;
+    edit ? (v: RichLine) => edit.updateBlock(block.id, (b) => ({ ...b, props: { ...(b as HeroBlock).props, [key]: v } }) as HeroBlock) : null;
 
   return (
     <div class="hero" style={{ ['--hero-ms' as any]: `${Math.max(3, p.interval || 6)}s` }}>
@@ -72,9 +74,10 @@ export function Hero({ block }: { block: HeroBlock }) {
       </div>
       <div class="hero__in">
         <div class="hero__txt">
-          <Txt v={p.subtitle} set={set('subtitle')} as="p" class="hero__sub" placeholder="소제목" plain />
-          <Txt v={p.title} set={set('title')} as="h1" class="hero__t" placeholder="대제목" multiline />
-          <Txt v={p.body} set={set('body')} as="p" class="hero__d" placeholder="내용" multiline />
+          <RTxt v={p.subtitle} set={set('subtitle')} as="p" class="hero__sub" placeholder="소제목" />
+          <RTxt v={p.title} set={set('title')} as="h1" class="hero__t" placeholder="대제목" />
+          <RTxt v={p.body} set={set('body')} as="p" class="hero__d" placeholder="내용" />
+          <CautionView block={block} />
           {p.button?.label && (
             <Btn size="lg" iconRight="arrowRight" href={p.button.href}>
               {p.button.label}
@@ -91,7 +94,7 @@ export function Hero({ block }: { block: HeroBlock }) {
                 <span>{pad2(n)}</span>
               </div>
               <strong>{(cur.item as WorkItem).title}</strong>
-              <span>{[(cur.item as WorkItem).client, catName(cur.list, cur.item.categoryId)].filter(Boolean).join(' · ')}</span>
+              <span>{[(cur.item as WorkItem).client, ...catNames(cur.list, cur.item.categoryIds)].filter(Boolean).join(' · ')}</span>
             </div>
             {n > 1 && (
               <div class="hero__ctl">

@@ -3,18 +3,36 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { useSite } from '../app/ctx';
 import type { Audience, Block, BlockHead, List, ListBlock, SourceSort } from '../shared/types';
+import { isEmptyLine } from '../shared/rich';
+import { RTxt } from './richtext';
 import { categoryCounts, hasAudience, selectItems, type Selected, type ViewFilter } from '../shared/select';
 import { Btn, Chip, Dropdown, IconBtn, Segmented, Txt } from './ui';
 import { Icon } from './Icon';
 
 export function useHeadSetter(block: Block) {
   const { edit } = useSite();
-  if (!edit) return () => null;
-  return (key: keyof BlockHead) => (v: string) =>
-    edit.updateBlock(block.id, (b) => ({ ...b, head: { ...b.head, [key]: v } }) as Block);
+  return <K extends keyof BlockHead>(key: K): ((v: NonNullable<BlockHead[K]>) => void) | null =>
+    edit ? (v) => edit.updateBlock(block.id, (b) => ({ ...b, head: { ...b.head, [key]: v } }) as Block) : null;
 }
 
-/** 블록 제목줄: 영문 작은 제목 + 제목 + 설명 (+ 오른쪽) */
+/**
+ * 작은 주의 문구 (모든 블록 공통, head.caution). 비어 있으면 안 보인다.
+ * placeholder를 주면 편집 화면에서 비어 있어도 자리를 보여 준다 (글+이미지 블록).
+ */
+export function CautionView({ block, placeholder }: { block: Block; placeholder?: string }) {
+  const { edit } = useSite();
+  const set = useHeadSetter(block);
+  const v = block.head.caution ?? { c: [] };
+  if (isEmptyLine(v) && !(edit && placeholder)) return null;
+  return (
+    <p class="notice bcaution">
+      <Icon name="info" size={16} stroke={2} />
+      <RTxt v={v} set={set('caution')} placeholder={placeholder ?? '작은 주의 문구'} />
+    </p>
+  );
+}
+
+/** 블록 제목줄: 영문 작은 제목 + 제목 + 설명 + 작은 주의 문구 (+ 오른쪽) */
 export function BlockHeadView({
   block,
   right,
@@ -29,13 +47,14 @@ export function BlockHeadView({
   const { edit } = useSite();
   const set = useHeadSetter(block);
   const h = block.head;
-  if (!edit && !h.eyebrow && !h.title && !h.desc && !right) return null;
+  if (!edit && !h.eyebrow && isEmptyLine(h.title) && isEmptyLine(h.desc) && isEmptyLine(h.caution) && !right) return null;
   return (
     <div class={`bhead bhead--${size}${cls ? ' ' + cls : ''}`}>
       <div class="bhead__l">
-        <Txt v={h.eyebrow ?? ''} set={set('eyebrow')} class="eyebrow" placeholder="영문 작은 제목" plain />
-        <Txt v={h.title ?? ''} set={set('title')} as="h2" class="bhead__t" placeholder="제목" multiline />
-        <Txt v={h.desc ?? ''} set={set('desc')} as="p" class="bhead__d" placeholder="설명 한 줄" />
+        <Txt v={h.eyebrow ?? ''} set={set('eyebrow')} class="eyebrow" placeholder="영문 작은 제목" />
+        <RTxt v={h.title ?? { c: [] }} set={set('title')} as="h2" class="bhead__t" placeholder="제목" />
+        <RTxt v={h.desc ?? { c: [] }} set={set('desc')} as="p" class="bhead__d" placeholder="설명 한 줄" />
+        <CautionView block={block} />
       </div>
       {right && <div class="bhead__r">{right}</div>}
     </div>
@@ -66,7 +85,8 @@ export function useListState(block: ListBlock): ListState {
   useEffect(() => setCount(s.limit), [s.limit]);
   const singleList =
     s.source.mode === 'auto' && s.source.listIds.length === 1 ? data.lists[s.source.listIds[0]]?.list ?? null : null;
-  const opts = { includeHidden: !!edit };
+  // 경력은 직접 고른 것도 년·월 최신순
+  const opts = { includeHidden: !!edit, sortManual: block.type === 'career' ? ('new' as const) : undefined };
   const base = useMemo(() => selectItems(data.lists, s, { ...filter, categoryId: null, audience: null }, opts), [data, s, filter.sort, !!edit]);
   const all = useMemo(() => selectItems(data.lists, s, filter, opts), [data, s, filter, !!edit]);
   const counts = useMemo(() => categoryCounts(base), [base]);
@@ -109,7 +129,7 @@ export function FilterBar({
   const showAud = hasAudience(list.kind);
   const dated = list.kind === 'work' || list.kind === 'post';
   const sortValue: SourceSort = st.filter.sort ?? (src.mode === 'auto' ? src.sort : 'new');
-  const hasNone = (st.counts.get(null) ?? 0) > list.categories.reduce((n, c) => n + (st.counts.get(c.id) ?? 0), 0);
+  const hasNone = (st.counts.get('__none') ?? 0) > 0;
   const chips = showChips ? (
     <div class="fbar__chips">
       <Chip label="전체" count={style === 'row' ? st.counts.get(null) ?? 0 : undefined} active={!st.filter.categoryId} onClick={() => st.setFilter({ categoryId: null })} />

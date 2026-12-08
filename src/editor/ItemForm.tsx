@@ -1,6 +1,6 @@
 /** E06–E10 항목 입력 창 (작품 · 프리셋 · 협업 · 패키지 · 게시글) + 경력 */
 import type { ComponentChildren } from 'preact';
-import { useRef, useState } from 'preact/hooks';
+import { useState } from 'preact/hooks';
 import type {
   Audience,
   CareerItem,
@@ -19,10 +19,11 @@ import { LIST_KIND_LABEL, newItem } from '../shared/defaults';
 import { ID_PREFIX, newId } from '../shared/ids';
 import { isVideoLink } from '../shared/media';
 import { Icon } from '../components/Icon';
-import { Check, Dialog, EBtn, EIcon, Field, HrefInput, Input, MediaGrid, Note, Section, Seg, Select, ShortVideo, SingleImage, TextArea, Toggle, uploadStill } from './fields';
+import { Check, Dialog, EBtn, EIcon, Field, HrefInput, Input, MediaGrid, Note, Section, Seg, Select, ShortVideo, SingleImage, TextArea, Toggle } from './fields';
 import { store } from './store';
 import { useEd } from './ectx';
 import { josa } from './josa';
+import { RichBox } from './rich/RichBox';
 
 const AUD = [
   { value: 'company' as Audience, label: '기업' },
@@ -53,7 +54,7 @@ export function ItemForm({
   const [d, setD] = useState<Item>(() => {
     if (existing) return structuredClone(existing);
     const it = newItem(kind);
-    it.categoryId = categoryId ?? null;
+    it.categoryIds = categoryId ? [categoryId] : [];
     return it;
   });
   const [err, setErr] = useState('');
@@ -146,23 +147,40 @@ type FP<T> = { d: T; set: (p: Partial<Item>) => void; listId: string };
 
 // ---------- 공통: 카테고리 고르기 + 새 카테고리 ----------
 
-function CategorySelect({ listId, value, onChange }: { listId: string; value: string | null; onChange: (v: string | null) => void }) {
+/** 카테고리 고르기. multi면 여러 개를 칩으로 켜고 끈다 (협업) */
+function CategorySelect({ listId, value, onChange, multi }: { listId: string; value: string[]; onChange: (v: string[]) => void; multi?: boolean }) {
   const lw = store.lists[listId];
   const [adding, setAdding] = useState(false);
   const [name, setName] = useState('');
   if (!lw) return null;
+  const cats = lw.list.categories;
+  // 지워진 카테고리 id는 고르기 화면에서 뺀다
+  const live = value.filter((id) => cats.some((c) => c.id === id));
   const add = () => {
     const n = name.trim();
     if (!n) return;
     const c = { id: newId(ID_PREFIX.category), name: n };
-    store.saveCategories(listId, [...lw.list.categories, c], []);
-    onChange(c.id);
+    store.saveCategories(listId, [...cats, c], []);
+    onChange(multi ? [...live, c.id] : [c.id]);
     setAdding(false);
     setName('');
   };
+  const toggle = (id: string) => onChange(live.includes(id) ? live.filter((x) => x !== id) : cats.filter((c) => c.id === id || live.includes(c.id)).map((c) => c.id));
   return (
-    <Field label="카테고리">
-      <Select value={value ?? ''} onChange={(v) => onChange(v || null)} options={[{ value: '', label: '카테고리 없음' }, ...lw.list.categories.map((c) => ({ value: c.id, label: c.name }))]} />
+    <Field label="카테고리" hint={multi ? '여러 개 고를 수 있어요' : undefined}>
+      {multi ? (
+        <div class="epk__tabs" role="group" aria-label="카테고리">
+          {cats.map((c) => (
+            <button type="button" class={`echip${live.includes(c.id) ? ' echip--on' : ''}`} aria-pressed={live.includes(c.id)} onClick={() => toggle(c.id)}>
+              {live.includes(c.id) && <Icon name="check" size={13} stroke={2.6} />}
+              {c.name}
+            </button>
+          ))}
+          {!cats.length && <span class="emuted">아직 카테고리가 없어요.</span>}
+        </div>
+      ) : (
+        <Select value={live[0] ?? ''} onChange={(v) => onChange(v ? [v] : [])} options={[{ value: '', label: '카테고리 없음' }, ...cats.map((c) => ({ value: c.id, label: c.name }))]} />
+      )}
       {adding ? (
         <div class="erow2 erow2--fit">
           <Input value={name} onChange={setName} placeholder="새 카테고리 이름" autoFocus onEnter={add} />
@@ -206,6 +224,9 @@ function WorkFields({ d, set, listId }: FP<WorkItem>) {
             <Note>15초 · 10MB 이하 MP4만 올릴 수 있어요. 소리 없이 반복돼요.</Note>
           </Section>
           <Note kind="warn">이미지는 올릴 때 자동으로 줄여서 저장돼요(긴 변 2400px). 원본 파일은 따로 보관해 주세요.</Note>
+          <Section title="작업물 확인 링크" sub="선택 · 상세 창에 '작업물 확인하기' 버튼이 생기고 새 탭으로 열려요">
+            <Input value={d.link} onChange={(link) => set({ link } as Partial<Item>)} placeholder="https://… (예: 사이트, 비핸스, 스토어 페이지)" icon="link" />
+          </Section>
         </>
       }
       right={
@@ -222,7 +243,7 @@ function WorkFields({ d, set, listId }: FP<WorkItem>) {
             </Field>
           </div>
           <div class="erow2">
-            <CategorySelect listId={listId} value={d.categoryId} onChange={(categoryId) => set({ categoryId })} />
+            <CategorySelect listId={listId} value={d.categoryIds} onChange={(categoryIds) => set({ categoryIds })} />
             <Field label="기업 / 개인">
               <Seg value={d.audience} onChange={(audience) => set({ audience } as Partial<Item>)} options={AUD} />
             </Field>
@@ -237,8 +258,8 @@ function WorkFields({ d, set, listId }: FP<WorkItem>) {
               </Field>
             )}
           </div>
-          <Field label="작업 내용" hint="**강조** 처럼 별표 두 개로 감싸면 굵게 보여요">
-            <TextArea value={d.body} onChange={(body) => set({ body } as Partial<Item>)} rows={7} />
+          <Field label="작업 내용" hint="글자를 골라 위 막대로 꾸며요">
+            <RichBox kind="doc" value={d.body} onChange={(body) => set({ body } as Partial<Item>)} />
           </Field>
         </>
       }
@@ -290,7 +311,7 @@ function PresetFields({ d, set, listId }: FP<PresetItem>) {
             <Input value={d.title} onChange={(title) => set({ title } as Partial<Item>)} autoFocus />
           </Field>
           <div class="erow2">
-            <CategorySelect listId={listId} value={d.categoryId} onChange={(categoryId) => set({ categoryId })} />
+            <CategorySelect listId={listId} value={d.categoryIds} onChange={(categoryIds) => set({ categoryIds })} />
             <Field label="표시">
               <Seg
                 value={d.badge || 'none'}
@@ -304,7 +325,7 @@ function PresetFields({ d, set, listId }: FP<PresetItem>) {
             </Field>
           </div>
           <Field label="프리셋 소개">
-            <TextArea value={d.body} onChange={(body) => set({ body } as Partial<Item>)} rows={4} />
+            <RichBox kind="doc" value={d.body} onChange={(body) => set({ body } as Partial<Item>)} />
           </Field>
           <div class="erow2">
             <Field label="구성" hint="한 줄에 하나씩">
@@ -342,7 +363,7 @@ function CollabFields({ d, set, listId }: FP<CollabItem>) {
             <Input value={d.name} onChange={(name) => set({ name } as Partial<Item>)} autoFocus />
           </Field>
           <div class="erow2">
-            <CategorySelect listId={listId} value={d.categoryId} onChange={(categoryId) => set({ categoryId })} />
+            <CategorySelect listId={listId} value={d.categoryIds} onChange={(categoryIds) => set({ categoryIds })} multi />
             <Field label="기업 / 개인">
               <Seg value={d.audience} onChange={(audience) => set({ audience } as Partial<Item>)} options={AUD} />
             </Field>
@@ -458,7 +479,7 @@ function PackageFields({ d, set, listId }: FP<PackageItem>) {
             <Input value={d.summary} onChange={(summary) => p({ summary })} />
           </Field>
           <div class="erow2">
-            <CategorySelect listId={listId} value={d.categoryId} onChange={(categoryId) => set({ categoryId })} />
+            <CategorySelect listId={listId} value={d.categoryIds} onChange={(categoryIds) => set({ categoryIds })} />
             <Field label="시작 가격 표기">
               <Input value={d.priceFrom} onChange={(priceFrom) => p({ priceFrom })} placeholder="예: ₩300,000~" />
             </Field>
@@ -518,48 +539,7 @@ function PackageFields({ d, set, listId }: FP<PackageItem>) {
 // ---------- 게시글 ----------
 
 function PostFields({ d, set, listId }: FP<PostItem>) {
-  const ed = useEd();
-  const ta = useRef<HTMLTextAreaElement>(null);
-  const [busy, setBusy] = useState(false);
   const p = (patch: Partial<PostItem>) => set(patch as Partial<Item>);
-  const wrap = (before: string, after = '', placeholder = '') => {
-    const el = ta.current;
-    if (!el) return;
-    const s = el.selectionStart;
-    const e = el.selectionEnd;
-    const sel = d.body.slice(s, e) || placeholder;
-    const next = d.body.slice(0, s) + before + sel + after + d.body.slice(e);
-    p({ body: next });
-    requestAnimationFrame(() => {
-      el.focus();
-      el.setSelectionRange(s + before.length, s + before.length + sel.length);
-    });
-  };
-  const linePrefix = (prefix: string) => {
-    const el = ta.current;
-    if (!el) return;
-    const s = d.body.lastIndexOf('\n', el.selectionStart - 1) + 1;
-    p({ body: d.body.slice(0, s) + prefix + d.body.slice(s) });
-  };
-  const image = () => {
-    const i = document.createElement('input');
-    i.type = 'file';
-    i.accept = 'image/*';
-    i.onchange = async () => {
-      const f = i.files?.[0];
-      if (!f) return;
-      setBusy(true);
-      try {
-        const m = await uploadStill(f);
-        wrap(`\n![](media:${m.key})\n`, '', '');
-      } catch (e) {
-        ed.error(e, '이미지를 올리지 못했어요');
-      } finally {
-        setBusy(false);
-      }
-    };
-    i.click();
-  };
   return (
     <Cols
       left={
@@ -579,27 +559,10 @@ function PostFields({ d, set, listId }: FP<PostItem>) {
             <Field label="날짜">
               <Input type="date" value={d.date} onChange={(date) => p({ date })} />
             </Field>
-            <CategorySelect listId={listId} value={d.categoryId} onChange={(categoryId) => set({ categoryId })} />
+            <CategorySelect listId={listId} value={d.categoryIds} onChange={(categoryIds) => set({ categoryIds })} />
           </div>
           <Field label="본문">
-            <div class="etool">
-              <button type="button" onClick={() => linePrefix('## ')} title="소제목">
-                소제목
-              </button>
-              <button type="button" onClick={() => wrap('**', '**', '굵게')} title="굵게">
-                <b>굵게</b>
-              </button>
-              <button type="button" onClick={() => wrap('[', '](https://)', '링크 글자')} title="링크">
-                <Icon name="link" size={14} /> 링크
-              </button>
-              <button type="button" onClick={() => linePrefix('- ')} title="목록">
-                • 목록
-              </button>
-              <button type="button" onClick={image} disabled={busy} title="이미지 넣기">
-                <Icon name="image" size={14} /> {busy ? '올리는 중…' : '이미지'}
-              </button>
-            </div>
-            <TextArea refEl={ta} value={d.body} onChange={(body) => p({ body })} rows={12} />
+            <RichBox kind="doc" value={d.body} onChange={(body) => p({ body })} images />
           </Field>
         </>
       }
@@ -608,6 +571,53 @@ function PostFields({ d, set, listId }: FP<PostItem>) {
 }
 
 // ---------- 경력 ----------
+
+type DescMode = 'none' | 'short' | 'months' | 'now' | 'custom';
+const DESC_SHORT = '단기';
+const DESC_NOW = '現';
+const MONTHS = Array.from({ length: 36 }, (_, i) => i + 1);
+
+/** 저장된 설명 글자로 고른 방식을 알아낸다 (형식은 글자 하나 그대로) */
+function descMode(desc: string): DescMode {
+  const v = desc.trim();
+  if (!v) return 'none';
+  if (v === DESC_SHORT) return 'short';
+  if (v === DESC_NOW) return 'now';
+  if (/^\d{1,2}개월$/.test(v) && Number(v.slice(0, -2)) >= 1 && Number(v.slice(0, -2)) <= 36) return 'months';
+  return 'custom';
+}
+
+/** 경력 설명: 없음 · 단기 · N개월 · 現 · 직접 입력 */
+function CareerDesc({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const [mode, setMode] = useState<DescMode>(() => descMode(value));
+  const pick = (m: DescMode) => {
+    setMode(m);
+    if (m === 'none') onChange('');
+    else if (m === 'short') onChange(DESC_SHORT);
+    else if (m === 'now') onChange(DESC_NOW);
+    else if (m === 'months') onChange(descMode(value) === 'months' ? value.trim() : '1개월');
+    else onChange(descMode(value) === 'custom' ? value : '');
+  };
+  return (
+    <Field label="설명" hint="제목 옆에 작은 글씨로 같은 줄에 보여요">
+      <Seg
+        value={mode}
+        onChange={pick}
+        options={[
+          { value: 'none', label: '없음' },
+          { value: 'short', label: DESC_SHORT },
+          { value: 'months', label: '개월 수' },
+          { value: 'now', label: `${DESC_NOW} (현재)` },
+          { value: 'custom', label: '직접 입력' },
+        ]}
+      />
+      {mode === 'months' && (
+        <Select value={value.trim()} onChange={onChange} options={MONTHS.map((n) => ({ value: `${n}개월`, label: `${n}개월` }))} />
+      )}
+      {mode === 'custom' && <Input value={value} onChange={onChange} placeholder="예: 메인 디자이너, 외주" autoFocus />}
+    </Field>
+  );
+}
 
 function CareerFields({ d, set }: { d: CareerItem; set: (p: Partial<Item>) => void }) {
   const p = (patch: Partial<CareerItem>) => set(patch as Partial<Item>);
@@ -624,9 +634,7 @@ function CareerFields({ d, set }: { d: CareerItem; set: (p: Partial<Item>) => vo
       <Field label="제목" req>
         <Input value={d.title} onChange={(title) => p({ title })} autoFocus />
       </Field>
-      <Field label="설명" hint="의뢰처 · 분야 한 줄">
-        <Input value={d.desc} onChange={(desc) => p({ desc })} />
-      </Field>
+      <CareerDesc value={d.desc} onChange={(desc) => p({ desc })} />
     </div>
   );
 }

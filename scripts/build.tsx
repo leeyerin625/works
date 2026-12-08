@@ -25,6 +25,7 @@ import { parseContent, toPublicData } from '../src/shared/content';
 import type { ImageMedia, Page, SiteConfig, SiteData } from '../src/shared/types';
 import { mediaUrl } from '../src/shared/media';
 import { validateContent } from '../src/shared/validate';
+import { collectFonts, googleFontsHref } from '../src/shared/rich';
 import { readJsonFiles } from './content-io';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -110,6 +111,11 @@ async function main() {
     return /^https?:/.test(u) ? u : abs(u);
   };
   const site = data.site;
+  // 서식 글에 실제로 쓴 글꼴만 불러온다 (공개 데이터 기준, 사이트 전체에 한 줄)
+  const fontHref = googleFontsHref(collectFonts(data));
+  const fontLinks = fontHref
+    ? `<link rel="preconnect" href="https://fonts.googleapis.com" />\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />\n<link rel="stylesheet" href="${esc(fontHref)}" />\n`
+    : '';
 
   const html = (opts: { page: Page | null; body: string; title: string; desc: string; image: string; path: string; pageId: string; noindex?: boolean }) => `<!doctype html>
 <html lang="ko">
@@ -128,7 +134,7 @@ ${config.siteUrl ? `<meta property="og:url" content="${esc(abs(opts.path))}" />\
 <link rel="icon" href="${base}/favicon.svg" type="image/svg+xml" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-${mediaBase && /^https?:/.test(mediaBase) ? `<link rel="preconnect" href="${esc(new URL(mediaBase).origin)}" crossorigin />\n` : ''}${cssUrls.map((u) => `<link rel="stylesheet" href="${u}" />`).join('\n')}
+${fontLinks}${mediaBase && /^https?:/.test(mediaBase) ? `<link rel="preconnect" href="${esc(new URL(mediaBase).origin)}" crossorigin />\n` : ''}${cssUrls.map((u) => `<link rel="stylesheet" href="${u}" />`).join('\n')}
 <script type="module" src="${jsUrl}"></script>
 </head>
 <body>

@@ -14,6 +14,8 @@ import { BlockPicker } from './BlockPicker';
 import { PickerDialog } from './Picker';
 import { ItemForm } from './ItemForm';
 import { CategoryDialog } from './Categories';
+import { RichInline } from './rich/RichInline';
+import { plainLine } from '../shared/rich';
 
 // ---------- 끌기 상태 (한 번에 하나) ----------
 
@@ -503,7 +505,7 @@ function Shelf() {
               <Icon name="grip" size={14} stroke={3} />
               <span>
                 {BLOCK_LABEL[b.type]}
-                {b.head.title ? ` · ${b.head.title.replace(/\n/g, ' ')}` : ''}
+                {plainLine(b.head.title) ? ` · ${plainLine(b.head.title).replace(/\n/g, ' ')}` : ''}
               </span>
               <button
                 type="button"
@@ -528,6 +530,7 @@ function Shelf() {
 export function makeEditApi(open: (list: List, item: Item) => void): EditApi {
   return {
     updateBlock: (id, fn) => store.updateBlock(id, fn),
+    RichEdit: RichInline,
     RowFrame,
     CellFrame,
     ItemTools,

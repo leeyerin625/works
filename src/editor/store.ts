@@ -8,6 +8,7 @@ import { itemPath, listPath, pagePath, parseContent, SITE_PATH, type ParsedConte
 import type { Block, Item, List, ListKind, ListWithItems, Page, Row, RowLayout, SiteSettings } from '../shared/types';
 import { blockFitMessage, blockFitsCell, cellWidths, LAYOUT_CELLS, newList, newRow } from '../shared/defaults';
 import { ID_PREFIX, newId } from '../shared/ids';
+import { plainLine } from '../shared/rich';
 
 type Listener = () => void;
 
@@ -217,7 +218,7 @@ export class EditorStore {
       } else {
         const fromRow = p.rows[at.row!];
         const fromW = cellWidths(fromRow.layout)[at.cell!];
-        if (target && !blockFitsCell(target.type, fromW)) return `자리를 바꾸면 '${target.head.title || target.type}' 블록이 맞지 않아요. ${blockFitMessage(target.type)}`;
+        if (target && !blockFitsCell(target.type, fromW)) return `자리를 바꾸면 '${plainLine(target.head.title) || target.type}' 블록이 맞지 않아요. ${blockFitMessage(target.type)}`;
         fromRow.cells[at.cell!] = target;
       }
       row.cells[cellIndex] = at.block;
@@ -393,7 +394,8 @@ export class EditorStore {
     const entries: [string, unknown][] = [[listPath(listId), { ...lw.list, categories }]];
     if (removed.length)
       for (const it of lw.items)
-        if (it.categoryId && removed.includes(it.categoryId)) entries.push([itemPath(listId, it.id), { ...it, categoryId: null }]);
+        if (it.categoryIds.some((c) => removed.includes(c)))
+          entries.push([itemPath(listId, it.id), { ...it, categoryIds: it.categoryIds.filter((c) => !removed.includes(c)) }]);
     this.writeMany(entries);
   }
 }

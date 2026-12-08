@@ -5,11 +5,13 @@ import type { Block, ListBlock, ListBlockSettings, ShortcutButton, SourceSort, S
 import { BLOCK_LABEL, BLOCK_LIST_KINDS, BLOCK_VARIANTS, isListBlockType, LAYOUT_LABEL, LIST_KIND_LABEL, VARIANT_LABEL } from '../shared/defaults';
 import { ID_PREFIX, newId } from '../shared/ids';
 import { Icon } from '../components/Icon';
-import { ButtonInput, Check, EBtn, EIcon, Field, HrefInput, Input, Note, Radio, Seg, Select, SingleImage, TextArea, Toggle } from './fields';
+import { ButtonInput, Check, EBtn, EIcon, Field, HrefInput, Input, Note, Radio, Seg, Select, SingleImage, Toggle } from './fields';
 import { store } from './store';
 import { useEd } from './ectx';
 import { PickerDialog } from './Picker';
 import { CategoryDialog } from './Categories';
+import { RichBox } from './rich/RichBox';
+import { emptyLine } from '../shared/rich';
 
 const LIMITS = [0, 3, 4, 5, 6, 8, 9, 10, 12, 15, 16, 20];
 
@@ -61,13 +63,13 @@ export function BlockPanel({ blockId, onClose }: { blockId: string; onClose: () 
           <Select value={String(p.interval)} onChange={(v) => setProps({ interval: Number(v) })} options={[4, 5, 6, 8, 10].map((n) => ({ value: String(n), label: `${n}초` }))} />
         </Field>
         <Field label="소제목">
-          <Input value={p.subtitle} onChange={(subtitle) => setProps({ subtitle })} />
+          <RichBox kind="line" value={p.subtitle} onChange={(subtitle) => setProps({ subtitle })} />
         </Field>
-        <Field label="대제목" hint="줄바꿈 가능 · **강조**는 연하늘 색">
-          <TextArea value={p.title} onChange={(title) => setProps({ title })} rows={2} />
+        <Field label="대제목" hint="줄바꿈은 Shift+Enter · ✦강조는 연하늘 굵게">
+          <RichBox kind="line" value={p.title} onChange={(title) => setProps({ title })} />
         </Field>
         <Field label="내용">
-          <TextArea value={p.body} onChange={(body) => setProps({ body })} rows={3} />
+          <RichBox kind="line" value={p.body} onChange={(body) => setProps({ body })} />
         </Field>
         <Field label="버튼">
           <ButtonInput value={p.button} onChange={(button) => setProps({ button })} />
@@ -95,7 +97,7 @@ export function BlockPanel({ blockId, onClose }: { blockId: string; onClose: () 
           <SingleImage value={b.props.image} onChange={(image) => setProps({ image })} wide />
         </Field>
         <Field label="문구" hint="제목 아래 작은 글">
-          <TextArea value={b.props.text} onChange={(text) => setProps({ text })} rows={2} />
+          <RichBox kind="line" value={b.props.text} onChange={(text) => setProps({ text })} />
         </Field>
         <Field label="버튼">
           <ButtonInput value={b.props.button} onChange={(button) => setProps({ button })} />
@@ -112,16 +114,13 @@ export function BlockPanel({ blockId, onClose }: { blockId: string; onClose: () 
           </Field>
         )}
         <Field label="소제목" hint="제목 아래 연하늘 글씨">
-          <Input value={p.subtitle} onChange={(subtitle) => setProps({ subtitle })} />
+          <RichBox kind="line" value={p.subtitle} onChange={(subtitle) => setProps({ subtitle })} />
         </Field>
-        <Field label="본문" hint="**강조** 사용 가능">
-          <TextArea value={p.body} onChange={(body) => setProps({ body })} rows={4} />
+        <Field label="본문">
+          <RichBox kind="line" value={p.body} onChange={(body) => setProps({ body })} />
         </Field>
         <Field label="작은 글씨 본문">
-          <TextArea value={p.note} onChange={(note) => setProps({ note })} rows={3} />
-        </Field>
-        <Field label="작은 주의 문구" hint="예: 일러스트는 작업하지 않습니다.">
-          <Input value={p.caution} onChange={(caution) => setProps({ caution })} />
+          <RichBox kind="line" value={p.note} onChange={(note) => setProps({ note })} />
         </Field>
       </>
     );
@@ -161,8 +160,11 @@ export function BlockPanel({ blockId, onClose }: { blockId: string; onClose: () 
         {body}
         <Field label="블록 제목" hint="화면에서 글씨를 눌러 바로 고칠 수도 있어요">
           <Input value={b.head.eyebrow ?? ''} onChange={(eyebrow) => upd((x) => ({ ...x, head: { ...x.head, eyebrow } }))} placeholder="영문 작은 제목 (예: PRESET)" />
-          <Input value={b.head.title ?? ''} onChange={(title) => upd((x) => ({ ...x, head: { ...x.head, title } }))} placeholder="제목" />
-          <Input value={b.head.desc ?? ''} onChange={(desc) => upd((x) => ({ ...x, head: { ...x.head, desc } }))} placeholder="설명 한 줄" />
+          <RichBox kind="line" value={b.head.title ?? emptyLine()} onChange={(title) => upd((x) => ({ ...x, head: { ...x.head, title } }))} placeholder="제목" />
+          <RichBox kind="line" value={b.head.desc ?? emptyLine()} onChange={(desc) => upd((x) => ({ ...x, head: { ...x.head, desc } }))} placeholder="설명 한 줄" />
+        </Field>
+        <Field label="작은 주의 문구" hint="선택 · 설명 아래 ⓘ 상자로 보여요 (예: 일러스트는 작업하지 않습니다.)">
+          <RichBox kind="line" value={b.head.caution ?? emptyLine()} onChange={(caution) => upd((x) => ({ ...x, head: { ...x.head, caution } }))} placeholder="비우면 안 보여요" />
         </Field>
       </div>
       <div class="epanel__foot">
@@ -211,6 +213,7 @@ function ListSettings({ block, setProps }: { block: ListBlock; setProps: (p: Par
   const one = src.mode === 'auto' && src.listIds.length === 1 ? store.lists[src.listIds[0]] : null;
   const kind = one?.list.kind ?? kinds[0];
   const sortable = kind === 'work' || kind === 'post';
+  const isCareer = block.type === 'career';
   const setSource = (patch: Record<string, unknown>) => {
     if (src.mode !== 'auto') return;
     const next = { ...src, ...patch } as typeof src;
@@ -226,28 +229,26 @@ function ListSettings({ block, setProps }: { block: ListBlock; setProps: (p: Par
   };
   return (
     <>
-      {block.type !== 'career' && (
-        <Field label="항목 가져오기">
-          <Seg
-            value={src.mode}
-            onChange={(m) =>
-              setProps(
-                m === 'auto'
-                  ? { source: { mode: 'auto', listIds: lists[0] ? [lists[0].list.id] : [], categoryId: null, sort: kind === 'work' || kind === 'post' ? 'new' : 'manual' } }
-                  : { source: { mode: 'manual', refs: [] }, filterBar: false },
-              )
-            }
-            options={[
-              { value: 'auto', label: '자동' },
-              { value: 'manual', label: '직접 고르기' },
-            ]}
-          />
-        </Field>
-      )}
+      <Field label="항목 가져오기" hint={isCareer ? "'직접 고르기'를 하면 고른 경력만 보여요 (예: Home에는 주요 경력만)" : undefined}>
+        <Seg
+          value={src.mode}
+          onChange={(m) =>
+            setProps(
+              m === 'auto'
+                ? { source: { mode: 'auto', listIds: lists[0] ? [lists[0].list.id] : [], categoryId: null, sort: sortable || isCareer ? 'new' : 'manual' } }
+                : { source: { mode: 'manual', refs: [] }, filterBar: false },
+            )
+          }
+          options={[
+            { value: 'auto', label: isCareer ? '전부' : '자동' },
+            { value: 'manual', label: '직접 고르기' },
+          ]}
+        />
+      </Field>
       {src.mode === 'manual' ? (
-        <Field label="고른 항목" hint={`${src.refs.length}개 · 여러 목록에서 골라 순서대로 보여 줘요`}>
+        <Field label={isCareer ? '고른 경력' : '고른 항목'} hint={isCareer ? `${src.refs.length}개 · 년·월 최신순으로 보여 줘요` : `${src.refs.length}개 · 여러 목록에서 골라 순서대로 보여 줘요`}>
           <EBtn kind="secondary" icon="sliders" onClick={() => ed.open((close) => <PickerDialog blockId={block.id} onClose={close} />)}>
-            항목 고르기
+            {isCareer ? '경력 고르기' : '항목 고르기'}
           </EBtn>
         </Field>
       ) : (

@@ -16,6 +16,22 @@ export function catName(list: List, id: string | null): string {
   return list.categories.find((c) => c.id === id)?.name ?? '';
 }
 
+/** 항목의 카테고리 이름들 (목록의 카테고리 순서, 지워진 카테고리는 뺀다) */
+export function catNames(list: List, ids: string[]): string[] {
+  return list.categories.filter((c) => ids.includes(c.id)).map((c) => c.name);
+}
+
+/** 카테고리 태그들 (포인트 색) */
+export function CatTags({ list, ids }: { list: List; ids: string[] }) {
+  return (
+    <>
+      {catNames(list, ids).map((n) => (
+        <Tag label={n} accent />
+      ))}
+    </>
+  );
+}
+
 /** 편집 모드: 숨긴 항목은 흐리게 + 수정·숨기기·삭제 */
 export function ItemFrame({
   list,
@@ -65,7 +81,7 @@ export function WorkCard({ list, item, onOpen, big }: { list: List; item: WorkIt
           {item.date && <span class="meta__d">{fmtDate(item.date)}</span>}
         </div>
         <div class="tags">
-          <Tag label={catName(list, item.categoryId)} accent />
+          <CatTags list={list} ids={item.categoryIds} />
           <Tag label={AUD_LABEL[item.audience]} />
         </div>
       </div>
@@ -110,7 +126,7 @@ export function PresetCard({
       </div>
       <div class="pcard__b">
         <div class="tags">
-          <Tag label={catName(list, item.categoryId)} accent />
+          <CatTags list={list} ids={item.categoryIds} />
         </div>
         <strong class="pcard__t">{item.title || '제목 없음'}</strong>
         {item.compat && <span class="pcard__c">{item.compat.split(',').map((s) => s.trim()).filter(Boolean).join(' · ')}</span>}
@@ -140,8 +156,8 @@ export function CircleItem({ list, item, onOpen }: { list: List; item: CollabIte
   const [revealed, setRevealed] = useState(false);
   const isCollab = item.kind === 'collab';
   const sub = isCollab
-    ? [catName(list, item.categoryId), AUD_LABEL[item.audience]].filter(Boolean).join(' · ')
-    : [catName(list, item.categoryId), item.priceFrom].filter(Boolean).join(' · ');
+    ? [...catNames(list, item.categoryIds), AUD_LABEL[item.audience]].filter(Boolean).join(' · ')
+    : [...catNames(list, item.categoryIds), item.priceFrom].filter(Boolean).join(' · ');
   const benefit = isCollab ? item.benefit : '';
   const inner = (
     <>
@@ -197,7 +213,7 @@ export function PostRow({ list, item, onOpen }: { list: List; item: PostItem; on
         )}
         <strong>{item.title || '제목 없음'}</strong>
       </span>
-      <Tag label={catName(list, item.categoryId)} accent />
+      <Tag label={catNames(list, item.categoryIds).join(' · ')} accent />
       <Icon name="chevronRight" size={18} stroke={2} class="prow__a" />
     </button>
   );
@@ -216,7 +232,7 @@ export function PostCard({ list, item, onOpen }: { list: List; item: PostItem; o
           <span class="meta__d">{fmtDate(item.date)}</span>
         </div>
         <div class="tags">
-          <Tag label={catName(list, item.categoryId)} accent />
+          <CatTags list={list} ids={item.categoryIds} />
         </div>
       </div>
     </button>
@@ -229,7 +245,7 @@ export function CareerRow({ item, first }: { item: CareerItem; first: boolean })
       <span class={`crow__ym${first ? ' crow__ym--on' : ''}`}>{fmtYm(item.ym)}</span>
       <span class="crow__tx">
         <strong>{item.title}</strong>
-        {item.desc && <span>{item.desc}</span>}
+        {item.desc && <span class="crow__d">{item.desc}</span>}
       </span>
       <Tag label={item.tag} />
     </div>

@@ -6,6 +6,7 @@ import { Icon, type IconName } from '../components/Icon';
 import { Dialog, EBtn, Input, Seg } from './fields';
 import { store } from './store';
 import { useEd } from './ectx';
+import { emptyLine, isEmptyLine, lineFromText } from '../shared/rich';
 
 const ORDER: BlockType[] = ['hero', 'pageTitle', 'banner', 'textImage', 'cards', 'presets', 'circles', 'posts', 'career', 'shortcuts', 'contact'];
 const ICON: Record<BlockType, IconName> = {
@@ -45,10 +46,10 @@ export function BlockPicker({ pageId, rowIndex, cellIndex, width, onClose }: { p
       else kind = store.lists[lid]?.list.kind ?? kind;
     }
     const b = newBlock(type, lid ? [lid] : [], kind);
-    if (needsList && lid && !b.head.title && type !== 'career') b.head.title = store.lists[lid]?.list.name ?? (creating ? newName.trim() : '');
+    if (needsList && lid && isEmptyLine(b.head.title) && type !== 'career') b.head.title = lineFromText(store.lists[lid]?.list.name ?? (creating ? newName.trim() : ''));
     if (type === 'pageTitle') {
       const page = store.page(pageId);
-      b.head = { eyebrow: (page?.title ?? 'PAGE').toUpperCase(), title: page?.title ?? 'Title', desc: '' };
+      b.head = { eyebrow: (page?.title ?? 'PAGE').toUpperCase(), title: lineFromText(page?.title ?? 'Title'), desc: emptyLine() };
     }
     const msg = store.placeNewBlock(pageId, rowIndex, cellIndex, b);
     if (msg) return ed.toast(msg, 'warn');

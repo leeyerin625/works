@@ -7,6 +7,7 @@ import { useEd } from './ectx';
 import { store } from './store';
 import type { GalleryEntry, Href, ImageMedia, LinkButton, Media, StillMedia, VideoFileMedia } from '../shared/types';
 import { isVideoLink, mediaUrl, parseVideoUrl, videoThumbUrl } from '../shared/media';
+import { plainLine } from '../shared/rich';
 
 // ---------- 버튼 ----------
 
@@ -312,7 +313,7 @@ export function HrefInput({ value, onChange }: { value: Href; onChange: (v: Href
           <Select
             value={blockId}
             onChange={(b) => onChange(`page:${pageId}${b ? `#${b}` : ''}`)}
-            options={[{ value: '', label: '페이지 맨 위' }, ...blocks.map((b) => ({ value: b.id, label: `${b.head.title || b.head.eyebrow || b.type} 블록으로` }))]}
+            options={[{ value: '', label: '페이지 맨 위' }, ...blocks.map((b) => ({ value: b.id, label: `${plainLine(b.head.title) || b.head.eyebrow || b.type} 블록으로` }))]}
           />
         </div>
       ) : (

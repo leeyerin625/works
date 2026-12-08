@@ -101,6 +101,8 @@ export function hasAudience(kind: List['kind']): boolean {
 export interface SelectOptions {
   /** 편집기: 숨긴 항목도 (흐리게) 보여 준다. 휴지통 항목은 늘 뺀다 */
   includeHidden?: boolean;
+  /** 직접 고른 항목도 이 순서로 정렬한다 (경력: 고른 것만, 년·월 최신순) */
+  sortManual?: SourceSort;
 }
 
 /** 블록이 보여 줄 전체 항목 (필터 적용, 개수 자르기 전) */
@@ -118,6 +120,7 @@ export function selectItems(
       const item = entry?.items.find((i) => i.id === ref.itemId);
       if (entry && item && visible(item)) out.push({ list: entry.list, item });
     }
+    if (opts.sortManual) out = sortItems(out, opts.sortManual);
   } else {
     const src = s.source;
     for (const id of src.listIds) {
@@ -125,7 +128,7 @@ export function selectItems(
       if (!entry) continue;
       for (const item of entry.items) {
         if (!visible(item)) continue;
-        if (src.categoryId && item.categoryId !== src.categoryId) continue;
+        if (src.categoryId && !item.categoryIds.includes(src.categoryId)) continue;
         out.push({ list: entry.list, item });
       }
     }
@@ -133,18 +136,23 @@ export function selectItems(
   }
   if (filter.categoryId) {
     out = out.filter((e) =>
-      filter.categoryId === '__none' ? !e.item.categoryId : e.item.categoryId === filter.categoryId,
+      filter.categoryId === '__none' ? !e.item.categoryIds.length : e.item.categoryIds.includes(filter.categoryId!),
     );
   }
   if (filter.audience) out = out.filter((e) => audienceOf(e.item).includes(filter.audience!));
   return out;
 }
 
-/** 필터 칩 옆 숫자: 카테고리별 개수 */
+/** 필터 칩 옆 숫자: 카테고리별 개수 (null = 전체, '__none' = 카테고리 없음). 여러 카테고리 항목은 카테고리마다 센다 */
 export function categoryCounts(entries: Selected[]): Map<string | null, number> {
   const m = new Map<string | null, number>();
   m.set(null, entries.length);
-  for (const e of entries) m.set(e.item.categoryId, (m.get(e.item.categoryId) ?? 0) + 1);
+  m.set('__none', 0);
+  for (const e of entries) {
+    const ids = e.item.categoryIds;
+    if (!ids.length) m.set('__none', m.get('__none')! + 1);
+    for (const id of ids) m.set(id, (m.get(id) ?? 0) + 1);
+  }
   return m;
 }
 

@@ -13,7 +13,7 @@ export function CategoryDialog({ listId, onClose, startAdding }: { listId: strin
   const [removed, setRemoved] = useState<string[]>([]);
   const [name, setName] = useState('');
   if (!lw) return null;
-  const count = (id: string) => lw.items.filter((it) => it.categoryId === id && !it.deletedAt).length;
+  const count = (id: string) => lw.items.filter((it) => it.categoryIds.includes(id) && !it.deletedAt).length;
   const add = () => {
     const n = name.trim();
     if (!n) return;
@@ -33,7 +33,9 @@ export function CategoryDialog({ listId, onClose, startAdding }: { listId: strin
     const n = count(c.id);
     const ok = await ed.confirm({
       title: `'${c.name}' 카테고리를 지울까요?`,
-      body: n ? `항목 ${n}개가 '카테고리 없음'이 돼요. 항목은 지우지 않아요. 이런 항목은 방문자 화면의 '전체'에서만 보여요.` : '이 카테고리에 든 항목은 없어요.',
+      body: n
+        ? `항목 ${n}개에서 이 카테고리가 빠져요. 항목은 지우지 않아요. 다른 카테고리가 없는 항목은 '카테고리 없음'이 되어 방문자 화면의 '전체'에서만 보여요.`
+        : '이 카테고리에 든 항목은 없어요.',
       ok: '지우기',
       danger: true,
     });

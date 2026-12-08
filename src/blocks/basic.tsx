@@ -14,7 +14,9 @@ import { latestUpdate, selectItems } from '../shared/select';
 import { fmtDate } from '../shared/format';
 import { coverOf } from '../shared/media';
 import { safeUrl } from '../shared/href';
-import { BlockHeadView, useHeadSetter } from '../components/listing';
+import { isEmptyLine, plainLine } from '../shared/rich';
+import { RTxt } from '../components/richtext';
+import { BlockHeadView, CautionView, useHeadSetter } from '../components/listing';
 import { A, Btn, Img, Txt } from '../components/ui';
 import { CONTACT_ICON, Icon } from '../components/Icon';
 
@@ -22,7 +24,7 @@ function propSetter<B extends Block>(block: B) {
   const { edit } = useSite();
   return (key: string) =>
     edit
-      ? (v: string) => edit.updateBlock(block.id, (b) => ({ ...b, props: { ...(b.props as object), [key]: v } }) as unknown as Block)
+      ? (v: unknown) => edit.updateBlock(block.id, (b) => ({ ...b, props: { ...(b.props as object), [key]: v } }) as unknown as Block)
       : null;
 }
 
@@ -34,9 +36,10 @@ export function PageTitle({ block }: { block: PageTitleBlock }) {
   const last = latestUpdate(data.lists, block.props.listIds);
   return (
     <div class="ptitle">
-      <Txt v={block.head.eyebrow ?? ''} set={set('eyebrow')} class="eyebrow" placeholder="영문 작은 제목" plain />
-      <Txt v={block.head.title ?? ''} set={set('title')} as="h1" class="ptitle__t" placeholder="큰 제목" plain />
-      <Txt v={block.head.desc ?? ''} set={set('desc')} as="p" class="ptitle__d" placeholder="설명 한 줄 (선택)" />
+      <Txt v={block.head.eyebrow ?? ''} set={set('eyebrow')} class="eyebrow" placeholder="영문 작은 제목" />
+      <RTxt v={block.head.title ?? { c: [] }} set={set('title')} as="h1" class="ptitle__t" placeholder="큰 제목" />
+      <RTxt v={block.head.desc ?? { c: [] }} set={set('desc')} as="p" class="ptitle__d" placeholder="설명 한 줄 (선택)" />
+      <CautionView block={block} />
       {last && (
         <p class="ptitle__u">
           <Icon name="clock" size={14} stroke={2} />
@@ -57,9 +60,10 @@ export function Banner({ block }: { block: BannerBlock }) {
     <div class={`banner banner--${block.variant}`}>
       <div class="banner__bg">{p.image ? <Img media={p.image} size="full" /> : <div class="banner__ph" />}</div>
       <div class="banner__in">
-        <Txt v={block.head.eyebrow ?? ''} set={set('eyebrow')} class="eyebrow" placeholder="영문 작은 제목" plain />
-        <Txt v={block.head.title ?? ''} set={set('title')} as="h2" class="banner__t" placeholder="배너 제목" multiline />
-        <Txt v={p.text} set={setP('text')} as="p" class="banner__d" placeholder="문구" multiline />
+        <Txt v={block.head.eyebrow ?? ''} set={set('eyebrow')} class="eyebrow" placeholder="영문 작은 제목" />
+        <RTxt v={block.head.title ?? { c: [] }} set={set('title')} as="h2" class="banner__t" placeholder="배너 제목" />
+        <RTxt v={p.text} set={setP('text')} as="p" class="banner__d" placeholder="문구" />
+        <CautionView block={block} />
         {p.button?.label && (
           <Btn iconRight="arrowRight" href={p.button.href}>
             {p.button.label}
@@ -76,29 +80,23 @@ export function TextImage({ block }: { block: TextImageBlock }) {
   const p = block.props;
   const setP = propSetter(block);
   const set = useHeadSetter(block);
-  const { edit } = useSite();
   const withImg = block.variant !== 'textOnly';
   return (
     <div class={`ti ti--${block.variant}`}>
       {withImg && (
         <div class="ti__img">
           <span class="ti__glow" aria-hidden="true" />
-          <Img media={p.image} size="full" alt={block.head.title ?? ''} />
+          <Img media={p.image} size="full" alt={plainLine(block.head.title)} />
         </div>
       )}
       <div class="ti__txt">
-        <Txt v={block.head.eyebrow ?? ''} set={set('eyebrow')} class="eyebrow" placeholder="영문 작은 제목" plain />
-        <Txt v={block.head.title ?? ''} set={set('title')} as="h2" class="ti__t" placeholder="제목" multiline />
-        <Txt v={p.subtitle} set={setP('subtitle')} as="p" class="ti__sub" placeholder="소제목" plain />
-        {(p.subtitle || p.body) && <hr class="ti__hr" />}
-        <Txt v={p.body} set={setP('body')} as="p" class="ti__body" placeholder="내용 (**강조**)" multiline />
-        <Txt v={p.note} set={setP('note')} as="p" class="ti__note" placeholder="작은 글씨 내용" multiline />
-        {(p.caution || edit) && (
-          <p class="notice">
-            <Icon name="info" size={16} stroke={2} />
-            <Txt v={p.caution} set={setP('caution')} placeholder="작은 주의 문구" plain />
-          </p>
-        )}
+        <Txt v={block.head.eyebrow ?? ''} set={set('eyebrow')} class="eyebrow" placeholder="영문 작은 제목" />
+        <RTxt v={block.head.title ?? { c: [] }} set={set('title')} as="h2" class="ti__t" placeholder="제목" />
+        <RTxt v={p.subtitle} set={setP('subtitle')} as="p" class="ti__sub" placeholder="소제목" />
+        {(!isEmptyLine(p.subtitle) || !isEmptyLine(p.body)) && <hr class="ti__hr" />}
+        <RTxt v={p.body} set={setP('body')} as="p" class="ti__body" placeholder="내용" />
+        <RTxt v={p.note} set={setP('note')} as="p" class="ti__note" placeholder="작은 글씨 내용" />
+        <CautionView block={block} placeholder="작은 주의 문구" />
       </div>
     </div>
   );
@@ -125,8 +123,8 @@ export function Shortcuts({ block }: { block: ShortcutsBlock }) {
           {btns.map((b) => (
             <A href={b.href} class="scbtn">
               <span>
-                <Txt v={b.label} set={setBtn(b.id, 'label')} as="strong" placeholder="버튼 글자" plain />
-                <Txt v={b.desc} set={setBtn(b.id, 'desc')} placeholder="설명" plain />
+                <Txt v={b.label} set={setBtn(b.id, 'label')} as="strong" placeholder="버튼 글자" />
+                <Txt v={b.desc} set={setBtn(b.id, 'desc')} placeholder="설명" />
               </span>
               <Icon name="arrowRight" size={20} stroke={2.2} />
             </A>
@@ -162,9 +160,9 @@ export function Shortcuts({ block }: { block: ShortcutsBlock }) {
               </span>
               <span class="tile__fade" aria-hidden="true" />
               <span class="tile__tx">
-                <Txt v={b.eyebrow} set={setBtn(b.id, 'eyebrow')} class="eyebrow" placeholder="영문 작은 제목" plain />
-                <Txt v={b.label} set={setBtn(b.id, 'label')} as="strong" class="tile__t" placeholder="버튼 글자" plain />
-                <Txt v={b.desc} set={setBtn(b.id, 'desc')} class="tile__d" placeholder="설명" plain />
+                <Txt v={b.eyebrow} set={setBtn(b.id, 'eyebrow')} class="eyebrow" placeholder="영문 작은 제목" />
+                <Txt v={b.label} set={setBtn(b.id, 'label')} as="strong" class="tile__t" placeholder="버튼 글자" />
+                <Txt v={b.desc} set={setBtn(b.id, 'desc')} class="tile__d" placeholder="설명" />
               </span>
               <span class="tile__go" aria-hidden="true">
                 <Icon name="arrowRight" size={24} stroke={2.2} />
@@ -250,9 +248,10 @@ export function Contact({ block }: { block: ContactBlock }) {
       <div class="cpanel">
         <span class="cpanel__glow" aria-hidden="true" />
         <div class="cpanel__l">
-          <Txt v={block.head.eyebrow ?? ''} set={set('eyebrow')} class="eyebrow" placeholder="영문 작은 제목" plain />
-          <Txt v={block.head.title ?? ''} set={set('title')} as="h2" class="cpanel__t" placeholder="제목" multiline />
-          <Txt v={block.head.desc ?? ''} set={set('desc')} as="p" class="cpanel__d" placeholder="설명" />
+          <Txt v={block.head.eyebrow ?? ''} set={set('eyebrow')} class="eyebrow" placeholder="영문 작은 제목" />
+          <RTxt v={block.head.title ?? { c: [] }} set={set('title')} as="h2" class="cpanel__t" placeholder="제목" />
+          <RTxt v={block.head.desc ?? { c: [] }} set={set('desc')} as="p" class="cpanel__d" placeholder="설명" />
+          <CautionView block={block} />
         </div>
         <div class="cpanel__rows">
           {contacts.map((c) => {

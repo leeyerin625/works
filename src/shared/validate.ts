@@ -7,6 +7,7 @@ import type { Block, Href, ListWithItems, Page, SiteSettings } from './types';
 import type { ParsedContent } from './content';
 import { isValidSlug, RESERVED_SLUGS } from './ids';
 import { isListBlockType } from './defaults';
+import { plainLine } from './rich';
 
 export interface Problem {
   path: string;
@@ -66,7 +67,7 @@ export function validateContent(c: Pick<ParsedContent, 'site' | 'pages' | 'lists
       blockIds.set(b.id, p.id);
     }
     for (const b of allBlocks(p)) {
-      const where = `${path} › ${b.head.title || b.type}`;
+      const where = `${path} › ${plainLine(b.head.title) || b.type}`;
       if (isListBlockType(b.type)) {
         const s = (b as Extract<Block, { type: 'cards' }>).props;
         if (s.source.mode === 'auto') {
@@ -112,8 +113,8 @@ export function validateContent(c: Pick<ParsedContent, 'site' | 'pages' | 'lists
   for (const [id, lw] of Object.entries(lists)) {
     const cats = new Set(lw.list.categories.map((x) => x.id));
     for (const it of lw.items) {
-      if (it.categoryId && !cats.has(it.categoryId))
-        warnings.push({ path: `lists/${id}/items/${it.id}.json`, message: '지워진 카테고리에 들어 있어요 (카테고리 없음으로 보여요)' });
+      if (it.categoryIds.some((c) => !cats.has(c)))
+        warnings.push({ path: `lists/${id}/items/${it.id}.json`, message: '지워진 카테고리에 들어 있어요 (그 카테고리는 안 보여요)' });
     }
   }
 

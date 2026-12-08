@@ -9,29 +9,11 @@ import { resolveHref, safeUrl } from '../shared/href';
 
 // ---------- 글자 ----------
 
-/** '**강조**'는 포인트 색, 줄바꿈은 그대로 */
-export function Inline({ text }: { text: string }) {
-  const out: ComponentChildren[] = [];
-  const parts = (text ?? '').split(/(\*\*[^*]+\*\*)/g);
-  parts.forEach((p, i) => {
-    const strong = /^\*\*([^*]+)\*\*$/.exec(p);
-    const content = strong ? strong[1] : p;
-    const lines = content.split('\n');
-    const nodes: ComponentChildren[] = [];
-    lines.forEach((ln, j) => {
-      if (j > 0) nodes.push(<br key={`br${i}-${j}`} />);
-      if (ln) nodes.push(ln);
-    });
-    out.push(strong ? <em class="hl" key={i}>{nodes}</em> : nodes);
-  });
-  return <>{out}</>;
-}
-
-type TagName = 'h1' | 'h2' | 'h3' | 'p' | 'span' | 'div' | 'strong';
+export type TagName = 'h1' | 'h2' | 'h3' | 'p' | 'span' | 'div' | 'strong';
 
 /**
- * 고칠 수 있는 글자. 방문자 화면에서는 그냥 글자.
- * 편집 모드에서 set이 있으면 눌러서 바로 고친다 (서식 없는 글, Enter로 끝. multiline이면 Shift+Enter로 줄바꿈).
+ * 고칠 수 있는 서식 없는 글자 (영문 작은 제목·버튼 글자). 서식 글은 components/richtext.tsx의 RTxt.
+ * 편집 모드에서 set이 있으면 눌러서 바로 고친다 (Enter로 끝. multiline이면 Shift+Enter로 줄바꿈).
  */
 export function Txt({
   v,
@@ -40,7 +22,6 @@ export function Txt({
   class: cls,
   multiline = false,
   placeholder,
-  plain = false,
 }: {
   v: string;
   set?: ((v: string) => void) | null;
@@ -48,14 +29,13 @@ export function Txt({
   class?: string;
   multiline?: boolean;
   placeholder?: string;
-  plain?: boolean;
 }) {
   const { edit } = useSite();
   const ref = useRef<HTMLElement>(null);
   const [editing, setEditing] = useState(false);
   if (!edit || !set) {
     if (!v) return null;
-    return <Tag class={cls}>{plain ? v : <Inline text={v} />}</Tag>;
+    return <Tag class={cls}>{v}</Tag>;
   }
   const commit = () => {
     const el = ref.current;
@@ -104,7 +84,7 @@ export function Txt({
         }
       }}
     >
-      {editing ? null : v ? plain ? v : <Inline text={v} /> : placeholder ?? '글자 입력'}
+      {editing ? null : v || (placeholder ?? '글자 입력')}
     </Any>
   );
 }

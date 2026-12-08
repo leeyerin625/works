@@ -8,10 +8,12 @@ import { fmtDate, fmtPrice } from '../shared/format';
 import { safeUrl } from '../shared/href';
 import { findItemById } from '../shared/content';
 import type { Selected } from '../shared/select';
-import { AUD_LABEL, catName } from './cards';
+import { AUD_LABEL, CatTags, catNames } from './cards';
 import { Btn, IconBtn, Img, Segmented, Tag } from './ui';
 import { Icon } from './Icon';
-import { Lines, Rich } from './rich';
+import { Lines } from './rich';
+import { RichDocView } from './richtext';
+import { isEmptyDoc } from '../shared/rich';
 import { ApplyForm } from './apply';
 import { resolveRef } from '../shared/select';
 
@@ -141,7 +143,7 @@ function WorkDetail({ list, item, scope }: { list: List; item: WorkItem; scope: 
   const meta: [string, string][] = [
     ['의뢰자', item.client],
     ['작업일', fmtDate(item.date)],
-    ['카테고리', [catName(list, item.categoryId), AUD_LABEL[item.audience]].filter(Boolean).join(' · ')],
+    ['카테고리', [...catNames(list, item.categoryIds), AUD_LABEL[item.audience]].filter(Boolean).join(' · ')],
     ['작업 범위', item.scope],
   ];
   return (
@@ -151,7 +153,7 @@ function WorkDetail({ list, item, scope }: { list: List; item: WorkItem; scope: 
       </div>
       <div class="wd__info">
         <div class="tags">
-          <Tag label={catName(list, item.categoryId)} accent />
+          <CatTags list={list} ids={item.categoryIds} />
           <Tag label={AUD_LABEL[item.audience]} />
         </div>
         <h2 class="wd__t">{item.title}</h2>
@@ -165,11 +167,18 @@ function WorkDetail({ list, item, scope }: { list: List; item: WorkItem; scope: 
               </>
             ))}
         </dl>
-        {item.body && (
+        {item.link.trim() && (
+          <div class="wd__link">
+            <Btn kind="secondary" iconRight="arrowUpRight" href={item.link.trim()}>
+              작업물 확인하기
+            </Btn>
+          </div>
+        )}
+        {!isEmptyDoc(item.body) && (
           <>
             <hr />
             <div class="wd__body">
-              <Rich text={item.body} />
+              <RichDocView v={item.body} />
             </div>
           </>
         )}
@@ -194,7 +203,7 @@ function PresetDetail({ list, item, onClose }: { list: List; item: PresetItem; o
       <div class="pd__top">
         <div class="pd__title">
           <div class="tags">
-            <Tag label={catName(list, item.categoryId)} accent />
+            <CatTags list={list} ids={item.categoryIds} />
             {item.badge && <Tag label={item.badge} />}
           </div>
           <h2>{item.title}</h2>
@@ -236,10 +245,10 @@ function PresetDetail({ list, item, onClose }: { list: List; item: PresetItem; o
               />
             </div>
           )}
-          {item.body && (
+          {!isEmptyDoc(item.body) && (
             <section>
               <h3>프리셋 소개</h3>
-              <Rich text={item.body} />
+              <RichDocView v={item.body} />
             </section>
           )}
           {item.includes && (
@@ -469,13 +478,13 @@ function PostDetail({ list, item, scope }: { list: List; item: PostItem; scope: 
       )}
       <div class="nd__in">
         <div class="tags">
-          <Tag label={catName(list, item.categoryId)} accent />
+          <CatTags list={list} ids={item.categoryIds} />
           {item.pinned && <Tag label="고정" />}
         </div>
         <h2>{item.title}</h2>
         <p class="nd__d">{fmtDate(item.date)}</p>
         <hr />
-        <Rich text={item.body} />
+        <RichDocView v={item.body} />
         <PrevNext scope={scope} id={item.id} label="글" />
       </div>
     </article>

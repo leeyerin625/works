@@ -8,10 +8,11 @@
  *   content/lists/<listId>/items/<itemId>.json  항목 하나 (Item)
  *
  * 모든 파일에는 `format`(형식 버전)이 있다. 형식이 바뀌면 shared/migrate.ts가 옛 형식을 새 형식으로 고친다.
+ *   형식 3: 블록 제목·설명·본문 같은 글은 서식 글(RichLine), 항목의 긴 글은 RichDoc (아래 '서식 글').
  * 개발자용 공개 설정은 저장소 루트의 site.config.json(SiteConfig)에, 비밀 값은 .editor/keys.json에 둔다.
  */
 
-export const FORMAT_VERSION = 1;
+export const FORMAT_VERSION = 3;
 
 // ---------- 공통 ----------
 
@@ -72,6 +73,58 @@ export type Href = string;
 export interface LinkButton {
   label: string;
   href: Href;
+}
+
+// ---------- 서식 글 (형식 3부터) ----------
+// HTML은 저장하지 않는다. 정해진 서식만 담고, 화면은 components/richtext.tsx가 그린다.
+// 읽을 때 shared/rich.ts가 모르는 칸·값을 버린다.
+
+/** 글꼴. 기본(Pretendard)은 저장하지 않는다 */
+export type FontId = 'noto-serif' | 'nanum-myeongjo' | 'black-han-sans' | 'do-hyeon' | 'nanum-pen';
+/** 글자 크기 단계 (그 자리 기본 크기에 대한 비율). 보통은 저장하지 않는다 */
+export type SizeStep = 'xs' | 's' | 'l' | 'xl' | 'xxl';
+/** 사이트 색 이름표 (CSS 변수 --t1 등) */
+export type ColorToken = 't1' | 't2' | 't3' | 'ac';
+/** 정렬. 왼쪽은 저장하지 않는다 */
+export type Align = 'center' | 'right';
+
+/** 글자 서식. b 굵게, i 기울임, u 밑줄, s 취소선, hl 포인트 강조(연하늘 굵게) */
+export interface Marks {
+  b?: 1;
+  i?: 1;
+  u?: 1;
+  s?: 1;
+  hl?: 1;
+  /** 이름표(ColorToken) 또는 #rrggbb */
+  color?: string;
+  font?: FontId;
+  size?: SizeStep;
+  href?: Href;
+}
+export type Span = { t: string; m?: Marks } | { br: 1 };
+/** 페이지 글 (블록 제목·설명 등). 정렬은 글 전체에 하나 */
+export interface RichLine {
+  a?: Align;
+  c: Span[];
+}
+/** 긴 글 속 이미지. key는 R2 기본 이름 (GIF면 <key>.gif, 아니면 <key>-2400.webp) */
+export interface RichImage {
+  key?: string;
+  type?: 'gif';
+  src?: string;
+  alt?: string;
+  w?: number;
+  h?: number;
+}
+export type RichBlock =
+  | { p: Span[]; a?: Align }
+  | { h: Span[]; a?: Align }
+  | { ul: Span[][] }
+  | { ol: Span[][] }
+  | { img: RichImage };
+/** 항목의 긴 글 (작품 내용·프리셋 소개·게시글 본문) */
+export interface RichDoc {
+  blocks: RichBlock[];
 }
 
 // ---------- 사이트 설정 ----------
@@ -171,8 +224,10 @@ export type BlockType =
 /** 모든 블록 공통: 영문 작은 제목, 제목, 설명 한 줄 */
 export interface BlockHead {
   eyebrow?: string;
-  title?: string;
-  desc?: string;
+  title?: RichLine;
+  desc?: RichLine;
+  /** 작은 주의 문구 (예: 일러스트는 작업하지 않습니다.) — 모든 블록 공통 */
+  caution?: RichLine;
 }
 
 export type SourceSort = 'new' | 'old' | 'manual';
@@ -215,10 +270,10 @@ export type HeroBlock = BlockBase<
   'hero',
   'default',
   {
-    subtitle: string;
-    /** 줄바꿈 가능. **강조**는 포인트 색 */
-    title: string;
-    body: string;
+    subtitle: RichLine;
+    /** 줄바꿈 가능 */
+    title: RichLine;
+    body: RichLine;
     button: LinkButton | null;
     /** 직접 고른 작품 (자동 슬라이드) */
     slides: ItemRef[];
@@ -232,7 +287,7 @@ export type PageTitleBlock = BlockBase<'pageTitle', 'default', { listIds: string
 export type BannerBlock = BlockBase<
   'banner',
   'large' | 'normal',
-  { image: StillMedia | null; text: string; button: LinkButton | null }
+  { image: StillMedia | null; text: RichLine; button: LinkButton | null }
 >;
 
 export type TextImageBlock = BlockBase<
@@ -241,13 +296,11 @@ export type TextImageBlock = BlockBase<
   {
     image: StillMedia | null;
     /** 제목 아래 포인트 색 소제목 */
-    subtitle: string;
-    /** 본문. **강조** 사용 가능 */
-    body: string;
+    subtitle: RichLine;
+    /** 본문 */
+    body: RichLine;
     /** 작은 글씨 본문 */
-    note: string;
-    /** 작은 주의 문구 (예: 일러스트는 작업하지 않습니다.) */
-    caution: string;
+    note: RichLine;
   }
 >;
 
@@ -324,8 +377,8 @@ interface ItemBase<K extends ListKind> {
   hidden: boolean;
   /** 휴지통에 넣은 시각 (30일 뒤 편집기가 지운다) */
   deletedAt: string | null;
-  /** 카테고리 하나. 없으면 null */
-  categoryId: string | null;
+  /** 카테고리 (형식 2부터 여러 개). 없으면 빈 배열. 편집기는 협업만 여러 개 고르게 한다 */
+  categoryIds: string[];
 }
 
 export interface WorkItem extends ItemBase<'work'> {
@@ -338,11 +391,13 @@ export interface WorkItem extends ItemBase<'work'> {
   gallery: GalleryEntry[];
   /** 작업 범위 (선택) */
   scope: string;
-  body: string;
+  body: RichDoc;
   /** 영상 길이 표시 (선택, 예: 03:48) */
   duration: string;
   /** 히어로 슬라이드 배경용 짧은 영상 (선택) */
   heroVideo: VideoFileMedia | null;
+  /** 작업물 확인 링크 (선택). 상세 창에 '작업물 확인하기' 버튼으로 새 탭에서 열린다 */
+  link: string;
 }
 
 export interface PresetPrice {
@@ -357,7 +412,7 @@ export interface PresetItem extends ItemBase<'preset'> {
   badge: '' | 'NEW' | 'BEST';
   thumb: StillMedia | null;
   gallery: GalleryEntry[];
-  body: string;
+  body: RichDoc;
   /** 구성 (한 줄에 하나) */
   includes: string;
   /** 호환 프로그램 (쉼표로 구분) */
@@ -430,8 +485,8 @@ export interface PostItem extends ItemBase<'post'> {
   title: string;
   date: string;
   cover: StillMedia | null;
-  /** 본문 (간단한 서식: **굵게**, [링크](주소), ![](media:키), - 목록, ## 소제목) */
-  body: string;
+  /** 본문 (소제목·목록·이미지를 넣을 수 있는 긴 글) */
+  body: RichDoc;
   pinned: boolean;
   /** 본문에 넣은 이미지 */
   images: ImageMedia[];
@@ -441,6 +496,7 @@ export interface CareerItem extends ItemBase<'career'> {
   /** YYYY-MM */
   ym: string;
   title: string;
+  /** 제목 옆 짧은 표시. 편집기는 '단기' · 'N개월' · '現' · 직접 입력 중에서 고른다 */
   desc: string;
   tag: string;
 }

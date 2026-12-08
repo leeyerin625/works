@@ -9,6 +9,7 @@ import { store, TRASH_DAYS } from './store';
 import { useEd } from './ectx';
 import { thumbOf } from './Picker';
 import { josa } from './josa';
+import { plainLine } from '../shared/rich';
 
 export type SettingsTab = 'basic' | 'contact' | 'seo' | 'apply' | 'storage';
 
@@ -62,7 +63,7 @@ function setSite(fn: (s: SiteSettings) => void) {
 function BasicTab() {
   const s = store.site;
   const targets = store.pages.flatMap((p) =>
-    p.rows.flatMap((r) => r.cells.filter((c) => c?.type === 'contact').map((c) => ({ value: `${p.id}#${c!.id}`, label: `${p.title} · ${c!.head.title || '연락처'} 블록` }))),
+    p.rows.flatMap((r) => r.cells.filter((c) => c?.type === 'contact').map((c) => ({ value: `${p.id}#${c!.id}`, label: `${p.title} · ${plainLine(c!.head.title) || '연락처'} 블록` }))),
   );
   const cur = s.contactTarget ? `${s.contactTarget.pageId}#${s.contactTarget.blockId}` : '';
   return (

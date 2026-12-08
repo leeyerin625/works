@@ -33,6 +33,8 @@ export function resolveHref(ctx: LinkContext, href: Href | null | undefined): Re
   }
   if (/^(https?:|mailto:|tel:)/i.test(h)) return { url: h, external: !h.startsWith('mailto:') && !h.startsWith('tel:') };
   if (h.startsWith('#')) return { url: h, external: false };
+  // 같은 사이트 경로 (/about). 아래의 'https://' 붙이기에 걸리면 https:///about로 깨진다
+  if (h.startsWith('/')) return { url: h, external: false };
   if (!h) return { url: '#', external: false };
   // 프로토콜 없이 쓴 주소 (www.example.com)
   return { url: `https://${h}`, external: true };

@@ -3,6 +3,8 @@
  * - 빠진 칸은 기본값으로 채운다 (손으로 고친 파일이나 옛 형식도 읽히게).
  * - format이 지금보다 크면(더 새 편집기에서 만든 파일) 오류를 낸다.
  * 형식을 바꿀 때는 FORMAT_VERSION을 올리고 여기에 옛 형식 → 새 형식 변환을 더한다.
+ *   형식 2 → 3: 블록 글은 칸마다 정한 해석(toLine의 inline/plain)으로, 항목 긴 글은 toDoc으로 서식 글이 된다.
+ *   이미 서식 글이면 정리(sanitize)만 한다.
  */
 import { FORMAT_VERSION } from './types';
 import type {
@@ -17,6 +19,7 @@ import type {
   SiteSettings,
 } from './types';
 import { BLOCK_VARIANTS, LAYOUT_CELLS, newBlock, newItem } from './defaults';
+import { isEmptyLine, toDoc, toLine } from './rich';
 
 export class FormatError extends Error {}
 
@@ -78,16 +81,40 @@ function migrateListSettings(raw: any, fallback: ListBlockSettings): ListBlockSe
   };
 }
 
+/** 값이 없음·빈 글자·빈 서식 글 */
+const blank = (v: unknown): boolean =>
+  v == null || (typeof v === 'string' ? v === '' : typeof v === 'object' && isEmptyLine(toLine(v, 'plain')));
+
 export function migrateBlock(raw: any): Block {
   const base = newBlock(raw?.type);
   const variants = BLOCK_VARIANTS[base.type];
+  // 형식 1: 작은 주의 문구는 글+이미지 블록의 props.caution에만 있었다
+  const caution = blank(raw.head?.caution) && base.type === 'textImage' ? raw.props?.caution : raw.head?.caution;
   const b: any = {
     id: str(raw.id, base.id),
     type: base.type,
     variant: variants.includes(raw.variant) ? raw.variant : variants[0],
-    head: { eyebrow: str(raw.head?.eyebrow), title: str(raw.head?.title), desc: str(raw.head?.desc) },
+    head: {
+      eyebrow: str(raw.head?.eyebrow),
+      // 페이지 제목 블록의 큰 제목은 예전에도 글자 그대로였다
+      title: toLine(raw.head?.title, base.type === 'pageTitle' ? 'plain' : 'inline'),
+      desc: toLine(raw.head?.desc, 'inline'),
+      caution: toLine(caution, 'plain'),
+    },
     props: { ...base.props, ...(raw.props ?? {}) },
   };
+  if (b.type === 'textImage') {
+    delete b.props.caution;
+    b.props.subtitle = toLine(b.props.subtitle, 'plain');
+    b.props.body = toLine(b.props.body, 'inline');
+    b.props.note = toLine(b.props.note, 'inline');
+  }
+  if (b.type === 'hero') {
+    b.props.subtitle = toLine(b.props.subtitle, 'plain');
+    b.props.title = toLine(b.props.title, 'inline');
+    b.props.body = toLine(b.props.body, 'inline');
+  }
+  if (b.type === 'banner') b.props.text = toLine(b.props.text, 'inline');
   if (['cards', 'presets', 'circles', 'posts', 'career'].includes(b.type)) {
     b.props = { ...b.props, ...migrateListSettings(raw.props, base.props as ListBlockSettings) };
   }
@@ -139,8 +166,12 @@ export function migrateItem(raw: any, kind: ListKind): Item {
   const base: any = newItem(kind);
   const item: any = { ...base, ...raw, kind, format: FORMAT_VERSION };
   item.hidden = bool(raw.hidden);
+  if (kind === 'work' || kind === 'preset' || kind === 'post') item.body = toDoc(raw.body);
   item.deletedAt = raw.deletedAt ?? null;
-  item.categoryId = raw.categoryId ?? null;
+  // 형식 1: categoryId 하나 → 형식 2: categoryIds 여러 개
+  const cats = Array.isArray(raw.categoryIds) ? raw.categoryIds : raw.categoryId ? [raw.categoryId] : [];
+  item.categoryIds = [...new Set(cats.map((c: unknown) => str(c)).filter(Boolean))];
+  delete item.categoryId;
   for (const k of Object.keys(base)) {
     if (Array.isArray(base[k]) && !Array.isArray(item[k])) item[k] = [];
   }

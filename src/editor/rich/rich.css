@@ -1,0 +1,265 @@
+/* ---------- 서식 막대·서식 상자·페이지 위 서식 편집 (src/editor/rich) ---------- */
+
+.ertb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  padding: 6px;
+  background: var(--s2);
+  border: 1px solid var(--line2);
+  border-radius: 10px;
+  color: var(--t1);
+  font-family: Pretendard Variable, Pretendard, sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  font-style: normal;
+  line-height: 1;
+  letter-spacing: 0;
+  text-align: left;
+}
+.ertb__g {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.ertb__g + .ertb__g {
+  padding-left: 6px;
+  border-left: 1px solid var(--line2);
+}
+.ertb__b {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--t1);
+  font: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ertb__b:hover {
+  background: var(--s3);
+}
+.ertb__b--on {
+  background: var(--eos);
+  color: var(--eo);
+  box-shadow: inset 0 0 0 1px var(--eol);
+}
+.ertb__b:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.ertb__b--wide {
+  padding: 0 8px;
+}
+.ertb__hl {
+  color: var(--ac);
+  font-weight: 700;
+}
+.ertb__dd {
+  position: relative;
+}
+.ertb__pop {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 5;
+  min-width: 170px;
+  padding: 6px;
+  background: var(--s1);
+  border: 1px solid var(--line2);
+  border-radius: 10px;
+  box-shadow: 0 12px 32px #0009;
+}
+.ertb__list {
+  display: flex;
+  flex-direction: column;
+}
+.ertb__list button {
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--t1);
+  font-size: 15px;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ertb__list button:hover {
+  background: var(--s3);
+}
+.ertb__list button.on {
+  color: var(--eo);
+}
+.ertb__sw {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--line2);
+  border-radius: 50%;
+}
+.ertb__sws {
+  display: grid;
+  grid-template-columns: repeat(5, 24px);
+  gap: 8px;
+}
+.ertb__sw--b {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  cursor: pointer;
+}
+.ertb__sw--b.on {
+  outline: 2px solid var(--eo);
+  outline-offset: 2px;
+}
+.ertb__custom {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  cursor: pointer;
+}
+.ertb__custom input {
+  width: 28px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.ertb__none {
+  margin-top: 6px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--t2);
+  font: inherit;
+  cursor: pointer;
+}
+.ertb__none:hover {
+  background: var(--s3);
+  color: var(--t1);
+}
+.ertb__link {
+  width: 340px;
+}
+.ertb__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.ertb__row .ertb__none {
+  margin-top: 0;
+}
+.ertb__ok {
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--eo);
+  color: var(--eink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ertb__ok:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* 서식 상자 */
+.erbox {
+  background: var(--bg);
+  border: 1px solid var(--line2);
+  border-radius: 10px;
+}
+.erbox:focus-within {
+  border-color: var(--eo);
+}
+.erbox .ertb {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  border: 0;
+  border-bottom: 1px solid var(--line2);
+  border-radius: 10px 10px 0 0;
+}
+.erbox__ed {
+  min-height: 2.6em;
+  padding: 10px 12px;
+  color: var(--t1);
+  font-size: 14px;
+  line-height: 1.65;
+  outline: none;
+}
+.erbox--doc .erbox__ed {
+  min-height: 14em;
+}
+.erbox__ed p,
+.erbox__ed h3,
+.erbox__ed ul,
+.erbox__ed ol {
+  margin: 0;
+}
+.erbox--doc .erbox__ed > * + * {
+  margin-top: 10px;
+}
+.erbox__ed h3 {
+  font-size: 17px;
+  font-weight: 700;
+}
+.erbox__ed ul {
+  padding-left: 20px;
+  list-style: disc;
+}
+.erbox__ed ol {
+  padding-left: 22px;
+  list-style: decimal;
+}
+.erbox__ed img {
+  display: block;
+  max-width: 100%;
+  border-radius: 8px;
+}
+.erbox__ed img.ProseMirror-selectednode {
+  outline: 2px solid var(--eo);
+}
+.erbox__ed a,
+.rt-edit a {
+  color: var(--ac);
+  text-decoration: underline;
+}
+
+/* 빈 칸 안내 (Tiptap Placeholder) */
+.erbox__ed p.is-editor-empty:first-child::before,
+.rt-edit__host p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  color: var(--t3);
+  pointer-events: none;
+}
+
+/* 페이지 위 편집 */
+.rt-bar {
+  position: fixed;
+  z-index: 1000;
+}
+.rt-bar .ertb {
+  box-shadow: 0 10px 30px #000a;
+}
+.rt-edit__host {
+  outline: none;
+}
+.rt-edit__host p {
+  margin: 0;
+}
