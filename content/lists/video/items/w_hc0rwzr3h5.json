@@ -1,0 +1,26 @@
+{
+  "format": 1,
+  "id": "w_hc0rwzr3h5",
+  "createdAt": "2026-12-08T07:54:06.229Z",
+  "updatedAt": "2026-12-08T07:54:06.229Z",
+  "hidden": false,
+  "deletedAt": null,
+  "categoryId": "cat_v1",
+  "kind": "work",
+  "title": "Show（唱） _cover / KATE",
+  "client": "KATE",
+  "audience": "personal",
+  "date": "2023-12-02",
+  "thumb": null,
+  "gallery": [
+    {
+      "type": "youtube",
+      "id": "uj6awmJSe7g",
+      "url": "https://youtu.be/uj6awmJSe7g?si=kDp0emBvR8X6Kjaw"
+    }
+  ],
+  "scope": "",
+  "body": "",
+  "duration": "",
+  "heroVideo": null
+}

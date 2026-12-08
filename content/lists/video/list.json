@@ -13,6 +13,10 @@
       "name": "PV"
     },
     {
+      "id": "cat_xgvruumfwy",
+      "name": "방송편집"
+    },
+    {
       "id": "cat_v3",
       "name": "영상편집"
     },
@@ -21,6 +25,19 @@
       "name": "기타"
     }
   ],
-  "order": [],
+  "order": [
+    "w_p0sdkaf3i7",
+    "w_e89r1nuboh",
+    "w_mus6tcb2hk",
+    "w_hc0rwzr3h5",
+    "w_5hun1hgy8j",
+    "w_8aau3hakbg",
+    "w_xmcc27hu3p",
+    "w_wet0xmw58h",
+    "w_1huj5asl6k",
+    "w_5jxet1l9a3",
+    "w_4arcdctigf",
+    "w_ow5ztb4uzz"
+  ],
   "thumbRatio": "16:9"
 }

@@ -1,0 +1,26 @@
+{
+  "format": 1,
+  "id": "w_4arcdctigf",
+  "createdAt": "2026-12-08T07:42:01.908Z",
+  "updatedAt": "2026-12-08T08:10:06.636Z",
+  "hidden": false,
+  "deletedAt": null,
+  "categoryId": "cat_xgvruumfwy",
+  "kind": "work",
+  "title": "잼못타 영상편집",
+  "client": "잉여맨 유튜브",
+  "audience": "personal",
+  "date": "2026-12-08",
+  "thumb": null,
+  "gallery": [
+    {
+      "type": "youtube",
+      "id": "6Q2eSbgdHU0",
+      "url": "https://youtu.be/6Q2eSbgdHU0?si=e3rESjSS3uhWxSVr"
+    }
+  ],
+  "scope": "",
+  "body": "",
+  "duration": "",
+  "heroVideo": null
+}

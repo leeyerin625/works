@@ -1,0 +1,26 @@
+{
+  "format": 1,
+  "id": "w_p0sdkaf3i7",
+  "createdAt": "2026-12-08T08:08:56.213Z",
+  "updatedAt": "2026-12-08T08:09:38.989Z",
+  "hidden": false,
+  "deletedAt": null,
+  "categoryId": "cat_v3",
+  "kind": "work",
+  "title": "2024년 단오절기축제 릴레이이벤트",
+  "client": "송파어린이문화회관",
+  "audience": "company",
+  "date": "2024-06-07",
+  "thumb": null,
+  "gallery": [
+    {
+      "type": "youtube",
+      "id": "YcxdQRBAVO0",
+      "url": "https://youtu.be/YcxdQRBAVO0?si=gkgcSSVI7q0rLnx8"
+    }
+  ],
+  "scope": "",
+  "body": "",
+  "duration": "",
+  "heroVideo": null
+}
