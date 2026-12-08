@@ -1,6 +1,6 @@
 /** 편집기 전체: 시작 화면 → 편집 막대 + 사이트(편집 도구 얹음) + 설정 칸 + 대화 창들 */
 import { Fragment, type VNode } from 'preact';
-import { useCallback, useEffect, useMemo, useReducer, useState } from 'preact/hooks';
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'preact/hooks';
 import { App } from '../app/App';
 import type { ViewData } from '../app/ctx';
 import type { Item, List } from '../shared/types';
@@ -22,6 +22,7 @@ import { ApplyDialog } from './ApplyDialog';
 import { PhoneFrame } from './PhoneView';
 import { guideFor } from './errors';
 import { Dialog, EBtn } from './fields';
+import { noteUpdateReady, UpdateWatcher } from './Update';
 
 interface Toast {
   id: number;
@@ -33,6 +34,18 @@ let seq = 0;
 
 function slugFromPath(): string {
   return decodeURIComponent(location.pathname.replace(/^\/+|\/+$/g, ''));
+}
+
+/** 새 버전으로 바꾸며 화면을 새로 고쳐도 "사이트에 반영됐는지" 확인을 이어 간다 */
+const PUB_KEY = 'yerin-editor-pub';
+function readPub(): PubState {
+  try {
+    const p = JSON.parse(sessionStorage.getItem(PUB_KEY) ?? 'null') as PubState | null;
+    if (p && p.phase === 'publishing' && typeof p.commit === 'string' && Date.now() - p.since < 30 * 60000) return p;
+  } catch {
+    /* 없음 */
+  }
+  return { phase: 'idle' };
 }
 
 function pageIdForSlug(slug: string): string {
@@ -55,7 +68,18 @@ export function EditorApp() {
   const [guide, setGuide] = useState<{ title?: string; err: ApiError } | null>(null);
   const [panelBlockId, setPanelBlockId] = useState<string | null>(null);
   const [unread, setUnread] = useState<number | null>(null);
-  const [pub, setPub] = useState<PubState>({ phase: 'idle' });
+  const [pub, setPub] = useState<PubState>(readPub);
+  useEffect(() => {
+    try {
+      if (pub.phase === 'publishing') sessionStorage.setItem(PUB_KEY, JSON.stringify(pub));
+      else sessionStorage.removeItem(PUB_KEY);
+    } catch {
+      /* 무시 */
+    }
+  }, [pub]);
+  // 새 버전으로 바꾸기 전에: 열린 창이 있으면 미룬다
+  const openUi = useRef(false);
+  openUi.current = dialogs.length > 0 || confirmS !== null;
 
   // ---------- 시작 ----------
 
@@ -137,8 +161,16 @@ export function EditorApp() {
   }, []);
 
   // 30초마다 "아직 열려 있어요" (서버는 20분 동안 소식이 없으면 꺼진다)
+  // 답에 "새 버전이 준비됐어요"가 실려 오기도 한다
   useEffect(() => {
-    const t = setInterval(() => void api('POST', '/api/heartbeat').catch(() => {}), 30000);
+    const beat = () =>
+      void api<{ updateReady?: boolean }>('POST', '/api/heartbeat')
+        .then((r) => {
+          if (r.updateReady) noteUpdateReady();
+        })
+        .catch(() => {});
+    beat();
+    const t = setInterval(beat, 30000);
     return () => clearInterval(t);
   }, []);
 
@@ -314,6 +346,7 @@ export function EditorApp() {
 
   return (
     <EdCtx.Provider value={ui}>
+      <UpdateWatcher uiBusy={() => openUi.current} toast={toast} />
       {!started && <Startup onDone={(r) => void afterStartup(r)} />}
       {started && (
         <>

@@ -95,7 +95,10 @@ describe('guard over HTTP', () => {
 
   it('answers ping', async () => {
     const res = await api(r, 'GET', '/api/ping');
-    expect(res).toEqual({ status: 200, body: { ok: true, app: 'yerin-editor' } });
+    expect(res.status).toBe(200);
+    // 실행기가 보는 값: app(이 편집기인지), bootId(새로 켜졌는지), rev(켤 때의 커밋. git 저장소가 아니면 '')
+    expect(res.body).toMatchObject({ ok: true, app: 'yerin-editor', rev: '' });
+    expect(typeof res.body.bootId).toBe('string');
   });
 
   it('403 for a guarded POST without X-Editor', async () => {

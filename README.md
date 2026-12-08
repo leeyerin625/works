@@ -17,13 +17,14 @@
 | `src/shared/` | 내용 형식·읽기·검사·옛 형식 변환(`migrate.ts`). 빌드·편집기·방문자 화면이 함께 쓴다 |
 | `src/app`, `src/blocks`, `src/components` | 방문자 화면 |
 | `src/editor/` | 편집 화면 (편집 바, 블록 패널, 대화상자, 휴대폰 미리 보기) |
-| `editor/` | 편집기 서버(`server.ts`, `lib/`), 실행기(`launch.mjs`), 바로가기 만들기(`make-shortcut.mjs`), API 약속(`API.md`) |
+| `editor/` | 편집기 서버(`server.ts`, `lib/`), 실행기(`launch.mjs`), 바로가기 만들기(`make-shortcut.mjs`), 설치 도우미(`setup/`), API 약속(`API.md`) |
 | `scripts/` | `build.tsx`(사이트 만들기), `check-content.ts`(내용 검사), `preview.ts`(dist 미리 보기) |
 | `worker/` | 패키지 신청 Worker. 따로 설치·배포한다 → [`worker/README.md`](worker/README.md) |
 | `test/` | 사이트·편집기 단위 테스트 (Worker 테스트는 `worker/test/`) |
 | `.github/workflows/` | `deploy.yml`(사이트 올리기), `check.yml`(코드 검사) |
 | `site.config.json` | 공개 설정 (아래 표). 저장소에 들어간다 |
 | `.editor/` | 편집기 열쇠·기록·임시 파일. **저장소에서 빠진다** (`.gitignore`) |
+| `dist-setup/` | 설치 도우미 실행 파일(`npm run editor:setup-exe`). 저장소에서 빠진다 |
 
 ## 명령
 
@@ -34,6 +35,7 @@ npm ci
 npm run editor:dev        # 편집기 서버만 띄우기 → http://127.0.0.1:5179
 npm run editor            # 담당자용 실행기: 최신 내용 받기 → (필요하면 npm ci) → 서버 → 브라우저
 npm run editor:shortcut   # 바탕화면에 "Yerin 편집기" 바로가기 만들기 (Windows .lnk / macOS .app)
+npm run editor:setup-exe  # 새 PC용 설치 도우미 → dist-setup/Yerin 편집기 설치.exe (Windows에서)
 npm run build             # content/ → dist/
 npm run preview           # dist/를 GitHub Pages처럼 띄우기 → http://127.0.0.1:4173
 npm run check:content     # content/ 검사 (빌드 전에 CI가 돌린다)
@@ -79,6 +81,13 @@ npm test                  # test/ 만. Worker는 cd worker && npm test
 - 게시: `content/`만 스테이징 → `.editor/keys.json`의 값이 섞였으면 멈춤(`E_SECRET`) → 커밋 → `pull --rebase` → 푸시. 남아 있던 게시 안 된 커밋도 함께 푸시한다. 푸시는 담당자 본인의 GitHub 로그인(Git Credential Manager)으로 하고, 편집기는 토큰을 만들지 않는다.
 - 게시 반영 확인: `siteUrl/version.json`의 커밋을 10초마다 본다. 10분이 지나면 "오래 걸려요", 30분이면 "막혔어요".
 - 시작할 때(E01): 최신 내용 받기 → R2 연결 → 신청 목록 연결. 신청 목록만 실패하면 편집은 그대로 된다.
+- 새 코드로 다시 켜기(`lib/code-update.mjs`, `src/editor/Update.tsx`):
+  - 서버는 켤 때의 커밋을 `/api/ping`의 `rev`로 알려 준다.
+  - 실행기는 아이콘을 누를 때 서버가 떠 있으면 `git fetch` 뒤 `rev...origin/<branch>`와 `rev...HEAD`를 본다. 코드 파일(`content/`·`worker/`·`docs/`·`.github/`·`*.md`·`site.config.json`·`CNAME` 밖)이 바뀌었으면 `POST /api/restart`를 보낸다.
+  - 서버는 게시·내려받기 중이면 거절한다(`E_BUSY_RESTART`).
+  - 편집 탭이 열려 있으면 서버가 HMR로 묻는다(`yerin:restart`). 탭은 저장을 마친 뒤 `ready`라고 답하고, 대화 창이 열려 있으면 `later`라고 답한다(`E_RESTART_LATER`, 탭에 "새 버전이 준비됐어요" 띠).
+  - 서버가 꺼지면 실행기가 최신 내용 받기부터 다시 하고, 탭은 새 서버의 `bootId`를 보고 새로 고친다.
+  - 실행기가 띄운 서버(`YERIN_LAUNCHED=1`)는 게시나 최신 내용 받기로 코드가 들어와도 `launch.mjs --restart`를 띄우고 스스로 꺼진다.
 - 기록: `.editor/editor.log` (1MB 넘으면 뒤쪽 256KB만 남긴다). 담당자가 "내용 복사"로 보내 주는 오류 보고에도 코드가 들어 있다.
 - 화면 문구는 쉬운 한국어로 쓰고 커밋·푸시·브랜치 같은 말을 쓰지 않는다. 오류 문구는 `editor/lib/messages.ts`.
 
@@ -97,16 +106,22 @@ npm test                  # test/ 만. Worker는 cd worker && npm test
 
 ### 담당자 PC에 설치
 
-순서와 그림은 `docs/deploy-guide.html`의 "편집기 설치하기"에 있다. 요약:
+순서와 그림은 `docs/deploy-guide.html`의 "편집기 설치하기"에 있다.
 
-1. Git for Windows(Git Credential Manager 포함), Node.js LTS 설치.
-2. `git config --global user.name "…"`, `git config --global user.email "<id>+<user>@users.noreply.github.com"` (없으면 게시가 `E_GIT_IDENTITY`로 멈춘다).
-3. `git clone https://github.com/<user>/<repo>.git "%USERPROFILE%\yerin-site"` → `npm ci`. OneDrive가 동기화하는 문서·바탕화면 폴더는 피한다.
-4. `.editor/keys.json` 만들기.
-5. `git credential-manager github login`으로 담당자 본인이 브라우저에서 로그인.
-6. `npm run editor:shortcut` → 바탕화면 "Yerin 편집기"를 두 번 눌러 확인.
+**설치 도우미 (권장):** `npm run editor:setup-exe`로 만든 `dist-setup/Yerin 편집기 설치.exe`(Node 단일 실행 파일, 약 90MB)를 담당자에게 주고, `keys.json`은 따로 안전하게 전한다. 도우미(`editor/setup/setup.cjs`)가 하는 일:
 
-편집기·사이트 코드를 고치면 `main`에 푸시만 하면 된다. 담당자가 편집기를 열 때 최신 내용과 함께 받고, `package-lock.json`이 바뀌었으면 실행기가 `npm ci`를 다시 돌린다. 단, 편집기 서버가 이미 떠 있으면 실행기는 브라우저만 열고 새 코드를 받지 않는다. 담당자가 편집기 탭을 닫고 20분이 지나 서버가 저절로 꺼진 뒤(또는 PC를 다시 켠 뒤) 아이콘으로 열어야 새 코드가 들어온다.
+1. Git·Node.js(20.19 이상)가 없으면 `winget`으로 설치한다. winget이 없으면 설치 페이지를 연다.
+2. `%USERPROFILE%\yerin-site`에 clone한다. 저장소·브랜치는 exe를 만들 때 `site.config.json`의 `githubRepo`·`branch`로 넣는다. OneDrive가 동기화하는 문서·바탕화면 폴더는 피한다.
+3. `.editor/keys.json`을 넣는다. 다운로드 폴더의 `keys.json`을 쓰거나 파일 고르기 창을 연다. BOM을 떼고 다시 쓰며 값 모양(accountId 32자리 등)을 점검한다.
+4. **이 폴더에만** `user.name`·`user.email`(`<id>+<owner>@users.noreply.github.com`)을 적는다. 없으면 게시가 `E_GIT_IDENTITY`로 멈춘다. PC 전체 설정은 공개 기록에 개인 메일이 남을 수 있어 쓰지 않는다.
+5. `git push --dry-run`으로 로그인·쓰기 권한을 확인한다. 안 되면 GCM 로그인 창을 띄운다(담당자 본인 로그인, 토큰을 만들지 않는다).
+6. `npm ci` → `make-shortcut.mjs` → `launch.mjs`.
+
+다시 실행하면 된 단계는 건너뛰므로 고칠 때도 쓴다. 시험: `node editor/setup/setup.cjs --dir <폴더> --keys <파일> --yes --no-shortcut --no-launch`. 기록은 `%TEMP%\yerin-setup.log`. 서명하지 않은 exe라 처음 실행할 때 SmartScreen 경고가 뜬다. 빌드가 node.exe의 서명을 떼어 "깨진 서명"이 아니라 "서명 없음"이 되게 한다.
+
+도우미 없이 설치할 때는 위 순서를 손으로 한다: `winget install --id Git.Git -e`, `winget install --id OpenJS.NodeJS.LTS -e` → `git clone … "%USERPROFILE%\yerin-site"` → `npm ci` → 폴더 안에서 `git config user.name/user.email` → `.editor/keys.json` → `git credential-manager github login` → `npm run editor:shortcut`.
+
+**새 버전:** 편집기·사이트 코드를 고치면 `main`에 푸시만 하면 된다. 담당자가 아이콘을 누르면 편집기가 떠 있어도 새 코드를 보고 다시 켠다(위 "새 코드로 다시 켜기"). `package-lock.json`이 바뀌었으면 실행기가 `npm ci`를 다시 돌린다. 이 기능이 없던 옛 서버가 떠 있으면 한 번은 꺼져야 한다(20분 뒤 자동, 또는 `Get-NetTCPConnection -LocalPort 5179`의 프로세스를 끝낸다).
 
 ### 내용 형식 바꾸기
 

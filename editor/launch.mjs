@@ -2,10 +2,15 @@
 // @ts-check
 /**
  * 편집기 실행기 (의존성 없는 순수 Node — npm ci 전에 돈다).
- * 1. 이미 떠 있으면(/api/ping) 브라우저만 연다.
+ * 1. 이미 떠 있으면(/api/ping): GitHub에 새 코드가 있는지 본다.
+ *    없으면 브라우저만 연다. 있으면 서버에 다시 켜 달라고 하고(/api/restart), 꺼지면 2로 간다.
+ *    게시 중이거나 열린 창이 있어 서버가 미루면 브라우저만 연다.
  * 2. 최신 내용 받기 (git pull --rebase --autostash) → .editor/last-sync.json
  * 3. package-lock.json이 바뀌었거나 node_modules가 없으면 npm ci
  * 4. 서버를 띄우고 준비되면 브라우저로 http://127.0.0.1:5179/ 를 연다.
+ *    편집 탭이 열려 있던 채로 다시 켠 경우에는 열지 않는다 (그 탭이 스스로 새로 고친다).
+ *
+ * --restart: 편집기 서버가 새 코드를 받고 띄운 경우. 그 서버가 꺼질 때까지 기다렸다가 2부터 한다.
  * 기록은 .editor/editor.log.
  */
 import { spawn } from 'node:child_process';
@@ -13,7 +18,8 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { syncRepo } from './lib/sync-core.mjs';
+import { codeChangesBetween, mergeChanges } from './lib/code-update.mjs';
+import { runGit, syncRepo } from './lib/sync-core.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const EDITOR_DIR = path.join(ROOT, '.editor');
@@ -21,6 +27,7 @@ const LOG_FILE = path.join(EDITOR_DIR, 'editor.log');
 const ORIGIN = 'http://127.0.0.1:5179';
 const APP_URL = `${ORIGIN}/`;
 const IS_WIN = process.platform === 'win32';
+const RESTART = process.argv.includes('--restart');
 
 // 바탕화면 바로가기로 켜면 PATH가 짧을 수 있다: 이 node가 있는 폴더를 앞에 둔다 (npm이 node를 찾게)
 process.env.PATH = `${path.dirname(process.execPath)}${path.delimiter}${process.env.PATH ?? ''}`;
@@ -54,15 +61,81 @@ function trimLog() {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function ping() {
+/** @returns {Promise<{ bootId: string, rev: string } | null>} 떠 있는 편집기 서버 */
+async function pingInfo() {
   try {
     const res = await fetch(`${ORIGIN}/api/ping`, { signal: AbortSignal.timeout(1500) });
-    if (!res.ok) return false;
+    if (!res.ok) return null;
     const j = await res.json();
-    return j && j.app === 'yerin-editor';
+    if (!j || j.app !== 'yerin-editor') return null;
+    return { bootId: String(j.bootId ?? ''), rev: String(j.rev ?? '') };
   } catch {
-    return false;
+    return null;
   }
+}
+
+async function ping() {
+  return (await pingInfo()) !== null;
+}
+
+/** 서버가 꺼질 때까지 기다린다 */
+async function waitDown(ms) {
+  const deadline = Date.now() + ms;
+  while (Date.now() < deadline) {
+    if (!(await ping())) return true;
+    await sleep(300);
+  }
+  return false;
+}
+
+/**
+ * 떠 있는 서버(rev에서 켠)보다 새 코드가 있나. 이 PC에서 이미 받은 것(HEAD)과 GitHub(origin)을 함께 본다.
+ * @param {string} rev
+ * @param {string} branch
+ */
+async function newCodeSince(rev, branch) {
+  if (!rev) return null;
+  const f = await runGit(ROOT, ['fetch', '--quiet', 'origin', branch], { timeout: 30_000 });
+  if (f.code !== 0) log(`새 코드 확인: GitHub에서 받지 못함 (${(f.stderr || f.stdout).trim().split(/\r?\n/).pop() ?? f.code})`);
+  return mergeChanges([
+    await codeChangesBetween(ROOT, rev, 'HEAD'),
+    f.code === 0 ? await codeChangesBetween(ROOT, rev, `origin/${branch}`) : null,
+  ]);
+}
+
+/**
+ * 이미 떠 있는 서버를 새 코드로 다시 켤지 정한다.
+ * @param {{ bootId: string, rev: string }} info
+ * @returns {Promise<'keep' | { tabs: boolean }>} keep: 그대로 둔다. 아니면 꺼졌다.
+ */
+async function restartIfNewCode(info) {
+  const changed = await newCodeSince(info.rev, readBranch());
+  if (!changed || !changed.length) return 'keep';
+  const list = changed.slice(0, 5).join(', ') + (changed.length > 5 ? ` 외 ${changed.length - 5}개` : '');
+  log(`새 코드가 있어요 (${list}) → 편집기를 다시 켠다`);
+  /** @type {Response} */
+  let res;
+  try {
+    res = await fetch(`${ORIGIN}/api/restart`, {
+      method: 'POST',
+      headers: { 'X-Editor': '1', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from: 'launcher' }),
+      signal: AbortSignal.timeout(30_000),
+    });
+  } catch (e) {
+    log(`다시 켜기 요청 실패: ${/** @type {Error} */ (e).message}`);
+    return 'keep';
+  }
+  const j = await res.json().catch(() => ({}));
+  if (!res.ok || !j.ok) {
+    log(`다시 켜기 미룸: ${j.code ?? res.status}`);
+    return 'keep';
+  }
+  if (!(await waitDown(20_000))) {
+    log('다시 켜기: 이전 서버가 꺼지지 않았다');
+    return 'keep';
+  }
+  return { tabs: Boolean(j.tabs) };
 }
 
 /** 기본 브라우저로 연다 */
@@ -162,17 +235,32 @@ function startServer() {
     detached: true,
     stdio: ['ignore', fd, fd],
     windowsHide: true,
-    env: process.env,
+    // 실행기가 띄운 서버만 새 코드를 받으면 스스로 다시 켠다
+    env: { ...process.env, YERIN_LAUNCHED: '1' },
   });
   fs.closeSync(fd);
   return child;
 }
 
 async function main() {
-  if (await ping()) {
-    log('이미 켜져 있음 → 브라우저만 연다');
-    openBrowser(APP_URL);
-    return;
+  let openAfter = !RESTART;
+  if (RESTART) {
+    if (!(await waitDown(30_000))) {
+      log('다시 켜기: 이전 서버가 30초 안에 꺼지지 않아서 그만둔다');
+      return;
+    }
+    log('다시 켜기: 최신 내용을 받고 새로 켠다');
+  } else {
+    const info = await pingInfo();
+    if (info) {
+      const r = await restartIfNewCode(info);
+      if (r === 'keep') {
+        log('이미 켜져 있음 → 브라우저만 연다');
+        openBrowser(APP_URL);
+        return;
+      }
+      openAfter = !r.tabs;
+    }
   }
 
   // 1. 최신 내용 받기
@@ -211,14 +299,18 @@ async function main() {
   const deadline = Date.now() + 60_000;
   while (Date.now() < deadline) {
     if (await ping()) {
-      openBrowser(APP_URL);
-      log('준비됨 → 브라우저를 열었다');
+      if (openAfter) {
+        openBrowser(APP_URL);
+        log('준비됨 → 브라우저를 열었다');
+      } else {
+        log('준비됨 → 열려 있던 편집 화면이 새로 고친다');
+      }
       return;
     }
     if (exited !== null) {
       // 다른 실행기가 먼저 띄웠을 수도 있다
       if (await ping()) {
-        openBrowser(APP_URL);
+        if (openAfter) openBrowser(APP_URL);
         return;
       }
       showError(`편집기 서버가 바로 꺼졌어요 (code ${exited}).`);

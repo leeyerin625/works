@@ -37,9 +37,21 @@
 
 ### 상태·시작
 
-`GET /api/ping` → `{ ok: true, app: "yerin-editor" }` (실행기가 이미 떠 있는지 볼 때)
+`GET /api/ping` → `{ ok: true, app: "yerin-editor", bootId, rev }` (실행기가 이미 떠 있는지 볼 때). `bootId`는 서버를 켤 때마다 새로 만드는 값(편집 화면이 "다시 켜졌는지" 알아볼 때), `rev`는 켤 때의 커밋(git 저장소가 아니면 `""`).
 
-`POST /api/heartbeat` → `{ ok: true }`. 화면이 30초마다 보낸다. 20분 동안 아무 화면도 없으면 서버가 스스로 꺼진다.
+`POST /api/heartbeat` → `{ ok: true, updateReady }`. 화면이 켜질 때 한 번, 그 뒤 30초마다 보낸다. 20분 동안 아무 화면도 없으면 서버가 스스로 꺼진다. `updateReady: true`면 새 코드가 들어왔는데 "나중에"로 미뤄 둔 상태다 (화면이 "새 버전이 준비됐어요"를 띄운다).
+
+### 새 코드로 다시 켜기
+
+`POST /api/restart` 요청 `{ "from": "launcher" | "tab" }` → `{ ok: true, tabs }`. 다시 켜기를 부탁한다.
+- 열린 편집 화면이 있으면(마지막 요청이 90초 안) HMR로 `yerin:restart { id }`를 보내고 8초까지 답을 기다린다. 답이 없으면(화면이 이미 닫힘) 그대로 다시 켠다.
+- 모두 "준비됐어요"면 응답을 보낸 뒤 서버가 꺼진다. `from: "tab"`이면 꺼지기 전에 `launch.mjs --restart`를 새로 띄운다 (실행기가 없으니). 실행기가 부른 경우는 실행기가 그대로 이어서 켠다.
+- 실패: `E_RESTART_LATER`(화면이 "나중에": 저장 안 된 고침·열린 창·저장 실패. 서버는 `yerin:update-ready`를 보내고 `updateReady`를 켠다), `E_BUSY_RESTART`(게시·받기 중), `E_RESTART_OFF`(실행기로 켜지 않아 다시 켤 쪽이 없음).
+- 다시 켜기로 한 뒤에는 `/api/restart*`가 아닌 바꾸는 요청(GET 말고)을 모두 `503 E_RESTARTING`으로 막는다.
+
+`POST /api/restart/answer` 요청 `{ id, answer: "ready" | "later" }` → `{ ok: true }`. 편집 화면의 답. "ready"는 고친 내용을 모두 저장한 뒤에만 보낸다.
+
+실행기로 켠 서버(`YERIN_LAUNCHED=1`)는 최신 내용 받기(`/api/sync`)나 게시 뒤에 받아 온 것에 코드 파일이 있으면 스스로 위 순서로 다시 켠다 (`from: "tab"`처럼 실행기를 새로 띄운다). 코드 파일은 `editor/lib/code-update.mjs`의 `isCodePath`: `content/`, `worker/`, `.github/`, `docs/`, `*.md`, `CNAME`, `site.config.json`, `.gitignore`, `.gitattributes` 밖의 모든 파일. 비교는 `켤 때의 커밋...받은 커밋`(세 점: 이 PC에만 있는 커밋은 빼고)이다. 게시·받기가 겹치면 15초마다 20번까지 다시 해 본다.
 
 `GET /api/state` →
 
@@ -188,5 +200,7 @@
 
 ## 실행기
 
-- `editor/launch.mjs` (의존성 없는 순수 Node): 이미 떠 있으면(`/api/ping`) 브라우저만 연다. 아니면 `git pull --rebase --autostash`(결과를 `.editor/last-sync.json`에), `package-lock.json`이 바뀌었거나 `node_modules`가 없으면 `npm ci`, 그다음 서버를 띄우고 준비되면 브라우저로 `http://127.0.0.1:5179/`를 연다. 로그는 `.editor/editor.log`.
+- `editor/launch.mjs` (의존성 없는 순수 Node): 이미 떠 있으면(`/api/ping`) `git fetch` 뒤 그 서버를 켤 때의 커밋(`rev`)과 비교해 새 코드가 있으면 `/api/restart {from:"launcher"}`로 다시 켜고, 없으면(또는 화면이 "나중에") 브라우저만 연다. 떠 있지 않으면 `git pull --rebase --autostash`(결과를 `.editor/last-sync.json`에), `package-lock.json`이 바뀌었거나 `node_modules`가 없으면 `npm ci`, 그다음 서버를 `YERIN_LAUNCHED=1`로 띄우고 준비되면 브라우저로 `http://127.0.0.1:5179/`를 연다. 다시 켤 때 열린 편집 화면이 있었으면 브라우저를 새로 열지 않는다 (화면이 스스로 새로 고친다). 로그는 `.editor/editor.log`.
+- `launch.mjs --restart`: 서버가 스스로 다시 켤 때 띄운다. 옛 서버가 꺼지기를 30초까지 기다린 뒤 위 순서(받기 → `npm ci` → 서버)를 그대로 한다.
+- `editor/setup/`: 담당자 PC 설치 도우미(`npm run editor:setup-exe` → `dist-setup/Yerin 편집기 설치.exe`, Windows 전용, Node SEA). `setup.cjs`는 기본 모듈만 쓰는 CommonJS이고 `build.mjs`가 node.exe에 넣는다. 열쇠는 exe에 넣지 않는다.
 - `editor/make-shortcut.mjs`: 바탕화면 바로가기. Windows는 `.editor/start.vbs`(창 없이 `node editor/launch.mjs`)를 만들고 바탕화면에 `Yerin 편집기.lnk`. macOS는 `osacompile`로 `~/Desktop/Yerin 편집기.app`. node 경로는 `process.execPath`를 그대로 적는다.

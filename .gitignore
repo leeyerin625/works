@@ -1,5 +1,7 @@
 node_modules/
 dist/
+# 설치 도우미 실행 파일 (npm run editor:setup-exe). 저장소에 넣지 않고 따로 전한다
+dist-setup/
 .vite/
 # 편집기 열쇠·로그·임시 파일 (절대 올리지 않음)
 .editor/

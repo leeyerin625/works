@@ -3,6 +3,7 @@
  * server.ts는 이것을 실제 폴더·Vite와 이어 붙이기만 한다. 시험은 임시 폴더로 돌린다.
  */
 import { spawn } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import type { IncomingMessage, ServerResponse } from 'node:http';
@@ -39,17 +40,24 @@ import {
 } from './media';
 import { messageFor } from './messages';
 import { normalizeOpenUrl, openFolder, openUrl } from './open';
+import { codeChangesBetween, headRev } from './code-update.mjs';
 import { describeR2Check, R2Client, r2CheckResult } from './r2';
 import { gitEnv, runGit, syncRepo } from './sync-core.mjs';
 
 export const APP_ID = 'yerin-editor';
 export const R2_LIMIT_BYTES = 10737418240;
 const IDLE_MS = 20 * 60 * 1000;
+/** 이 시간 안에 편집 화면의 요청이 있었으면 탭이 열려 있다고 본다 (숨은 탭은 1분에 한 번만 깨어난다) */
+const TAB_MS = 90_000;
+/** 다시 켜기 전에 열린 탭의 답을 기다리는 시간 */
+const ASK_MS = 8_000;
 
 /** Vite 개발 서버에서 쓰는 부분 */
 export interface ViteLike {
   middlewares: (req: IncomingMessage, res: ServerResponse, next: (err?: unknown) => void) => void;
   transformIndexHtml(url: string, html: string): Promise<string>;
+  /** HMR 연결로 편집 화면에 알린다 */
+  ws?: { send(event: string, payload?: unknown): void };
 }
 
 export interface EditorAppOptions {
@@ -61,6 +69,15 @@ export interface EditorAppOptions {
   /** 이 시간 동안 /api 요청이 없으면 onIdle (0이면 끔) */
   idleMs?: number;
   onIdle?: () => void;
+  /**
+   * 새 코드로 다시 켠다. spawnLauncher면 꺼지기 전에 실행기(launch.mjs --restart)를 띄워야 한다.
+   * 실행기가 직접 요청한 경우(아이콘을 눌렀을 때)는 실행기가 이어서 켜므로 false.
+   */
+  onRestart?: (o: { spawnLauncher: boolean }) => void;
+  /** 최신 내용을 받은 뒤 새 코드가 들어왔으면 스스로 다시 켠다 (실행기가 띄운 서버에서만 켠다) */
+  autoRestart?: boolean;
+  /** 다시 켜기 전에 탭의 답을 기다리는 시간 (시험용) */
+  restartAskMs?: number;
 }
 
 export type EditorApp = ((req: IncomingMessage, res: ServerResponse) => void) & {
@@ -95,6 +112,23 @@ interface Ctx {
   log: Logger;
   lock: ReturnType<typeof createLock>;
   jobs: Map<string, DownloadJob>;
+  updates: Updates;
+}
+
+/** 새 코드로 다시 켜기 */
+interface Updates {
+  /** 서버가 켜질 때마다 새로 정한다. 편집 화면은 이것이 바뀌면 새 서버가 뜬 것으로 안다 */
+  bootId: string;
+  /** 서버를 켤 때의 커밋 */
+  bootRev: Promise<string>;
+  /** 다시 켜는 중이면 바꾸는 요청을 받지 않는다 */
+  readonly restarting: boolean;
+  /** 새 코드가 들어왔지만 아직 다시 켜지 못했다 */
+  readonly updateReady: boolean;
+  request(spawnLauncher: boolean, from: string): Promise<{ ok: true; tabs: boolean }>;
+  answer(id: string, answer: string): void;
+  /** 최신 내용을 받은 뒤 부른다 */
+  afterSync(): void;
 }
 
 interface Step {
@@ -113,6 +147,7 @@ async function runSync(ctx: Ctx): Promise<Step> {
   const branch = readSiteConfig(ctx.root).branch;
   const r = await ctx.lock.run(() => syncRepo(ctx.root, { branch }));
   ctx.log(`sync ${r.ok ? 'ok' : r.code}`);
+  ctx.updates.afterSync();
   const step: Step = { id: 'sync', ok: r.ok, message: r.message };
   if (r.code) step.code = r.code;
   if (r.detail) step.detail = r.detail;
@@ -333,8 +368,32 @@ interface Route {
 const str = (v: unknown, max = 2000): string => (typeof v === 'string' ? v.slice(0, max) : '');
 
 const routes: Route[] = [
-  { method: 'GET', re: /^\/api\/ping$/, run: async () => ({ ok: true, app: APP_ID }) },
-  { method: 'POST', re: /^\/api\/heartbeat$/, run: async () => ({ ok: true }) },
+  {
+    method: 'GET',
+    re: /^\/api\/ping$/,
+    run: async (ctx) => ({ ok: true, app: APP_ID, bootId: ctx.updates.bootId, rev: await ctx.updates.bootRev }),
+  },
+  { method: 'POST', re: /^\/api\/heartbeat$/, run: async (ctx) => ({ ok: true, updateReady: ctx.updates.updateReady }) },
+  {
+    // 새 코드로 다시 켜기. from: 'launcher'(아이콘을 눌렀을 때 실행기가) | 'tab'(편집 화면의 '지금 바꾸기')
+    method: 'POST',
+    re: /^\/api\/restart$/,
+    run: async (ctx, req) => {
+      const body = await readJson(req, 4 * 1024);
+      const from = isObject(body) && body.from === 'tab' ? 'tab' : 'launcher';
+      return ctx.updates.request(from === 'tab', from);
+    },
+  },
+  {
+    method: 'POST',
+    re: /^\/api\/restart\/answer$/,
+    run: async (ctx, req) => {
+      const body = await readJson(req, 4 * 1024);
+      if (!isObject(body)) throw new ApiError(400, 'E_BAD_REQUEST');
+      ctx.updates.answer(str(body.id, 100), str(body.answer, 20));
+      return { ok: true };
+    },
+  },
   {
     method: 'GET',
     re: /^\/api\/state$/,
@@ -432,6 +491,8 @@ const routes: Route[] = [
         }),
       );
       ctx.log('nothing' in result ? 'publish: nothing to publish' : `publish ok ${result.commit.slice(0, 12)}`);
+      // 게시하면서 받은 최신 내용에 새 코드가 섞였을 수 있다
+      ctx.updates.afterSync();
       return result;
     },
   },
@@ -655,14 +716,145 @@ async function handleApi(ctx: Ctx, req: IncomingMessage, res: ServerResponse, ur
 
 const HIDDEN_PATH = /(^|\/)\.(editor|git)(\/|$)/i;
 
+const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
+/**
+ * 새 코드로 다시 켜기.
+ * - 게시·이미지 작업 중이면 하지 않는다 (E_BUSY_RESTART).
+ * - 편집 탭이 열려 있으면 먼저 묻는다: 탭은 PC에 저장을 마치고 'ready', 대화 창이 열려 있으면 'later'.
+ *   답이 없으면(탭이 이미 닫힘) 그대로 진행한다.
+ * - 'later'이면 "새 버전이 준비됐어요" 띠를 띄우게 하고, 탭에서 '지금 바꾸기'를 누를 때 다시 한다.
+ */
+function createUpdates(o: {
+  root: string;
+  log: Logger;
+  opts: EditorAppOptions;
+  isBusy: () => boolean;
+  tabOpen: () => boolean;
+  vite: () => Promise<ViteLike> | null;
+}): Updates {
+  const { root, log, opts } = o;
+  const askMs = opts.restartAskMs ?? ASK_MS;
+  const bootRev = headRev(root).catch(() => '');
+  const waiting = new Map<string, (a: 'ready' | 'later') => void>();
+  let restarting = false;
+  let updateReady = false;
+  let checking = false;
+
+  async function ws() {
+    const p = o.vite();
+    const v = p ? await p.catch(() => null) : null;
+    return v?.ws ?? null;
+  }
+
+  function markReady() {
+    updateReady = true;
+    void ws().then((w) => w?.send('yerin:update-ready', {}));
+  }
+
+  async function askTabs(): Promise<'ready' | 'later' | 'none'> {
+    const w = await ws();
+    if (!w) return 'none';
+    const id = randomUUID();
+    return new Promise((resolve) => {
+      const t = setTimeout(() => {
+        waiting.delete(id);
+        resolve('none');
+      }, askMs);
+      waiting.set(id, (a) => {
+        clearTimeout(t);
+        waiting.delete(id);
+        resolve(a);
+      });
+      w.send('yerin:restart', { id });
+    });
+  }
+
+  async function request(spawnLauncher: boolean, from: string): Promise<{ ok: true; tabs: boolean }> {
+    const tabs = o.tabOpen();
+    if (restarting) return { ok: true, tabs };
+    if (!opts.onRestart) throw new ApiError(409, 'E_RESTART_OFF');
+    if (o.isBusy()) throw new ApiError(409, 'E_BUSY_RESTART');
+    if (tabs) {
+      const a = await askTabs();
+      if (a === 'later') {
+        log(`restart 미룸 (${from}): 편집 화면에서 아직 쓰는 중`);
+        markReady();
+        throw new ApiError(409, 'E_RESTART_LATER');
+      }
+      if (o.isBusy()) throw new ApiError(409, 'E_BUSY_RESTART');
+      if (restarting) return { ok: true, tabs };
+    }
+    restarting = true;
+    log(`restart (${from}${tabs ? ', 편집 화면 열려 있음' : ''})`);
+    const onRestart = opts.onRestart;
+    // 응답을 먼저 보낸다
+    setTimeout(() => onRestart({ spawnLauncher }), 300).unref?.();
+    return { ok: true, tabs };
+  }
+
+  function afterSync() {
+    if (!opts.autoRestart || restarting || checking) return;
+    checking = true;
+    void (async () => {
+      try {
+        const now = await headRev(root);
+        const changed = await codeChangesBetween(root, await bootRev, now);
+        if (!changed?.length) return;
+        const list = changed.slice(0, 5).join(', ') + (changed.length > 5 ? ` 외 ${changed.length - 5}개` : '');
+        log(`새 코드가 들어왔어요: ${list}`);
+        await sleep(1_000);
+        for (let i = 0; i < 20 && !restarting; i++) {
+          try {
+            await request(true, 'sync');
+            return;
+          } catch (e) {
+            if (e instanceof ApiError && e.code === 'E_BUSY_RESTART') {
+              await sleep(15_000);
+              continue;
+            }
+            if (!(e instanceof ApiError && e.code === 'E_RESTART_LATER')) log(`restart 못 함: ${(e as Error)?.message ?? String(e)}`);
+            return;
+          }
+        }
+        markReady();
+      } catch (e) {
+        log(`새 코드 확인 실패: ${(e as Error)?.message ?? String(e)}`);
+      } finally {
+        checking = false;
+      }
+    })();
+  }
+
+  return {
+    bootId: randomUUID(),
+    bootRev,
+    get restarting() {
+      return restarting;
+    },
+    get updateReady() {
+      return updateReady;
+    },
+    request,
+    answer(id, answer) {
+      const f = waiting.get(id);
+      if (f) f(answer === 'later' ? 'later' : 'ready');
+    },
+    afterSync,
+  };
+}
+
 export function createEditorApp(opts: EditorAppOptions): EditorApp {
   const root = path.resolve(opts.root);
   const log = opts.log ?? createLogger(root);
-  const ctx: Ctx = { root, port: opts.port, log, lock: createLock(), jobs: new Map() };
   let vite: Promise<ViteLike> | null = null;
   let lastApi = Date.now();
-
-  const isBusy = () => ctx.lock.busy || [...ctx.jobs.values()].some((j) => !j.finished);
+  let lastTab = 0;
+  const lock = createLock();
+  const jobs = new Map<string, DownloadJob>();
+  const isBusy = () => lock.busy || [...jobs.values()].some((j) => !j.finished);
+  const updates = createUpdates({ root, log, opts, isBusy, tabOpen: () => Date.now() - lastTab < TAB_MS, vite: () => vite });
+  const ctx: Ctx = { root, port: opts.port, log, lock, jobs, updates };
 
   const idleMs = opts.idleMs ?? IDLE_MS;
   let timer: NodeJS.Timeout | null = null;
@@ -695,6 +887,13 @@ export function createEditorApp(opts: EditorAppOptions): EditorApp {
 
     if (url.pathname === '/api' || url.pathname.startsWith('/api/')) {
       lastApi = Date.now();
+      const launcherCall = /^\/api\/(ping|restart)$/.test(url.pathname);
+      if (!launcherCall) lastTab = lastApi;
+      const method = String(req.method ?? 'GET').toUpperCase();
+      if (updates.restarting && method !== 'GET' && method !== 'HEAD' && !url.pathname.startsWith('/api/restart')) {
+        sendJson(res, 503, { ok: false, code: 'E_RESTARTING', message: messageFor('E_RESTARTING') });
+        return;
+      }
       await handleApi(ctx, req, res, url);
       return;
     }

@@ -2812,3 +2812,68 @@ html.editor .mmenu {
 html.editor .mwrap {
   top: var(--ebar);
 }
+
+/* ---------- 새 버전으로 바꾸기 (Update.tsx) ---------- */
+
+.eupd {
+  position: fixed;
+  top: calc(var(--ebar) + 10px);
+  left: 50%;
+  z-index: 950;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100vw - 32px);
+  padding: 8px 8px 8px 14px;
+  border: 1px solid var(--eol);
+  border-radius: 12px;
+  background: var(--s2);
+  color: var(--t1);
+  font-size: 13px;
+  box-shadow: 0 10px 30px #000a;
+}
+.eupd__dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--eo);
+}
+.eupd-cover {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #05070ae6;
+  backdrop-filter: blur(4px);
+}
+.eupd-cover__box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  max-width: 420px;
+  padding: 28px 28px 24px;
+  border: 1px solid var(--eol);
+  border-radius: 16px;
+  background: var(--s2);
+  color: var(--t1);
+  text-align: center;
+}
+.eupd-cover__box .espin {
+  width: 26px;
+  height: 26px;
+  color: var(--eo);
+}
+.eupd-cover__box b {
+  font-size: 17px;
+}
+.eupd-cover__box p {
+  margin: 0;
+  color: var(--t2);
+  font-size: 14px;
+  line-height: 1.6;
+}

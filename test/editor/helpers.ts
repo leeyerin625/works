@@ -5,7 +5,7 @@ import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
-import { createEditorApp, type EditorApp } from '../../editor/lib/app';
+import { createEditorApp, type EditorApp, type EditorAppOptions } from '../../editor/lib/app';
 
 export function tempDir(prefix: string): string {
   return fs.mkdtempSync(path.join(os.tmpdir(), `yerin-editor-${prefix}-`));
@@ -32,12 +32,12 @@ export interface Running {
 }
 
 /** root로 편집기 앱을 띄운다 (임의 포트, Host 검사도 그 포트로) */
-export async function startApp(root: string): Promise<Running> {
+export async function startApp(root: string, extra: Partial<EditorAppOptions> = {}): Promise<Running> {
   let app: EditorApp | null = null;
   const server = http.createServer((req, res) => app!(req, res));
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
   const port = (server.address() as AddressInfo).port;
-  app = createEditorApp({ root, port, idleMs: 0, log: () => {} });
+  app = createEditorApp({ root, port, idleMs: 0, log: () => {}, ...extra });
   return {
     base: `http://127.0.0.1:${port}`,
     port,

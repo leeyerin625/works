@@ -3,7 +3,10 @@
  * - http://127.0.0.1:5179 에서만 듣는다.
  * - /api/*, /__media/* 는 lib/app.ts, 나머지는 Vite(미들웨어 모드)가 editor.html과 소스 파일을 준다.
  * - 20분 동안 /api 요청이 없으면 스스로 꺼진다.
+ * - 새 코드가 들어오면 실행기(launch.mjs --restart)를 띄우고 꺼진다. 실행기가 최신 내용을 받아 다시 켠다.
  */
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -42,7 +45,34 @@ const app = createEditorApp({
   port: PORT,
   log,
   onIdle: () => void shutdown('20분 동안 편집 화면이 없어서 꺼요'),
+  // 실행기가 띄운 서버만 스스로 다시 켠다 (개발 중 npm run editor:dev는 그대로 둔다)
+  autoRestart: process.env.YERIN_LAUNCHED === '1',
+  onRestart: ({ spawnLauncher }) => {
+    if (spawnLauncher) startLauncherForRestart();
+    void shutdown('새 코드로 다시 켜요');
+  },
 });
+
+/** 이 서버가 꺼진 뒤 실행기가 최신 내용을 받고 다시 켠다 (브라우저는 열지 않는다: 열린 탭이 스스로 새로 고친다) */
+function startLauncherForRestart(): void {
+  try {
+    const logFile = path.join(root, '.editor', 'editor.log');
+    const fd = fs.openSync(logFile, 'a');
+    const child = spawn(process.execPath, [path.join(root, 'editor', 'launch.mjs'), '--restart'], {
+      cwd: root,
+      detached: true,
+      stdio: ['ignore', fd, fd],
+      windowsHide: true,
+      env: process.env,
+    });
+    fs.closeSync(fd);
+    child.on('error', (e) => log(`실행기를 띄우지 못했어요: ${e.message}`));
+    child.unref();
+    log(`실행기 다시 띄움 (pid ${child.pid})`);
+  } catch (e) {
+    log(`실행기를 띄우지 못했어요: ${(e as Error).message}`);
+  }
+}
 
 const server = http.createServer(app);
 
