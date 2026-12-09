@@ -4,7 +4,14 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { validateContentPath } from '../../editor/lib/content-files';
 import { checkGuard } from '../../editor/lib/http';
 import { normalizeOpenUrl } from '../../editor/lib/open';
-import { classifyGitError, deniedAccount, deniedMessage, gitDetail, type GitResult } from '../../editor/lib/sync-core.mjs';
+import {
+  classifyGitError,
+  deniedAccount,
+  deniedMessage,
+  gitDetail,
+  parseGithubAccounts,
+  type GitResult,
+} from '../../editor/lib/sync-core.mjs';
 import { api, rawRequest, removeDir, startApp, tempDir, writeJson, type Running } from './helpers';
 
 describe('validateContentPath', () => {
@@ -209,6 +216,19 @@ describe('classifyGitError', () => {
     expect(deniedMessage('someone-else', 'leeyerin625')).toContain('leeyerin625 계정으로');
     expect(deniedMessage()).toContain('사이트 주인 계정으로');
     expect(deniedMessage()).not.toMatch(/커밋|푸시|브랜치/);
+  });
+
+  it('GCM 계정 목록은 stdout(2.x)이든 stderr(3.x)든 읽는다', () => {
+    // GCM 2.9: 계정 이름을 stdout에
+    expect(parseGithubAccounts(r('', { code: 0, stdout: 'NullD4201\n' }))).toEqual(['NullD4201']);
+    // GCM 3.1: 같은 내용을 stderr에 (2026-12-09 노트북에서 이 때문에 계정 고르기가 통째로 건너뛰어졌다)
+    expect(parseGithubAccounts(r('leeyl625\r\nleeyerin625\r\n', { code: 0 }))).toEqual(['leeyl625', 'leeyerin625']);
+    // 둘 다 같은 이름을 내도 한 번만
+    expect(parseGithubAccounts(r('a-b\n', { code: 0, stdout: 'a-b\n' }))).toEqual(['a-b']);
+    // 계정 이름 꼴이 아닌 줄은 버린다
+    expect(parseGithubAccounts(r('warning: something odd\n\n', { code: 0, stdout: 'yerin\n' }))).toEqual(['yerin']);
+    // 실패했으면 없음
+    expect(parseGithubAccounts(r('leeyl625\n', { code: 1 }))).toEqual([]);
   });
 
   it('does not treat local file permission errors as login problems', () => {

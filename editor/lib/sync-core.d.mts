@@ -52,6 +52,7 @@ export function deniedAccount(r: GitResult | string): string;
 export function remoteOwner(root: string): Promise<string>;
 export function deniedMessage(account?: string, owner?: string): string;
 export function githubAccounts(root: string): Promise<string[]>;
+export function parseGithubAccounts(r: GitResult): string[];
 export function pinWorkingAccount(root: string, branch: string, accounts?: string[]): Promise<string>;
 export function isLoginProblem(code: string | null | undefined): boolean;
 export function checkRepo(root: string): Promise<SyncResult | null>;

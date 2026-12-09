@@ -171,9 +171,18 @@ export async function githubAccounts(root) {
   const helper = await runGit(root, ['config', '--get-all', 'credential.helper'], { timeout: 20_000 });
   const scoped = await runGit(root, ['config', '--get-urlmatch', 'credential.helper', 'https://github.com'], { timeout: 20_000 });
   if (!/manager/i.test(`${helper.stdout}\n${scoped.stdout}`)) return [];
-  const r = await runGit(root, ['credential-manager', 'github', 'list'], { timeout: 30_000 });
+  return parseGithubAccounts(await runGit(root, ['credential-manager', 'github', 'list'], { timeout: 30_000 }));
+}
+
+/**
+ * `git credential-manager github list`의 출력 → 계정 이름들.
+ * GCM 2.x는 stdout에, 3.x는 stderr에 쓴다. 계정 이름 꼴(영문·숫자·하이픈)인 줄만 남긴다.
+ * @param {import('./sync-core.d.mts').GitResult} r
+ * @returns {string[]}
+ */
+export function parseGithubAccounts(r) {
   if (r.code !== 0) return [];
-  const names = r.stdout
+  const names = `${r.stdout}\n${r.stderr}`
     .split(/\r?\n/)
     .map((s) => s.trim())
     .filter((s) => /^[A-Za-z0-9][A-Za-z0-9-]*$/.test(s));
