@@ -1,0 +1,41 @@
+{
+  "format": 3,
+  "id": "w_rsc3ll5157",
+  "createdAt": "2026-12-09T11:54:09.493Z",
+  "updatedAt": "2026-12-09T11:54:56.148Z",
+  "hidden": false,
+  "deletedAt": null,
+  "categoryIds": [
+    "cat_jnxdzhkzau"
+  ],
+  "kind": "work",
+  "title": "2024년 놀이광장 절기축제 소개 유튜브 프로젝트",
+  "client": "송파어린이문화회관",
+  "audience": "company",
+  "date": "2024-05-21",
+  "thumb": null,
+  "gallery": [
+    {
+      "type": "youtube",
+      "id": "22p6SZCrQpY",
+      "url": "https://youtu.be/22p6SZCrQpY?si=9ydyC8j_BqkQqLus"
+    },
+    {
+      "type": "youtube",
+      "id": "YcxdQRBAVO0",
+      "url": "https://youtu.be/YcxdQRBAVO0?si=HALzzb1JRjgEFGKf"
+    },
+    {
+      "type": "youtube",
+      "id": "s5S9GnqNUcc",
+      "url": "https://youtu.be/s5S9GnqNUcc?si=tIrryhb7QQwrTkjI"
+    }
+  ],
+  "scope": "영상 기획, 편집",
+  "body": {
+    "blocks": []
+  },
+  "duration": "",
+  "heroVideo": null,
+  "link": "https://www.youtube.com/@%EC%86%A1%ED%8C%8C%EC%96%B4%EB%A6%B0%EC%9D%B4%EB%AC%B8%ED%99%94%ED%9A%8C%EA%B4%80%EB%86%80"
+}

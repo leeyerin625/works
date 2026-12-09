@@ -1,5 +1,5 @@
 {
-  "format": 1,
+  "format": 3,
   "id": "design",
   "slug": "design",
   "title": "Design",
@@ -19,8 +19,23 @@
           "variant": "default",
           "head": {
             "eyebrow": "DESIGN",
-            "title": "Works",
-            "desc": ""
+            "title": {
+              "c": [
+                {
+                  "t": "Portfolio"
+                }
+              ]
+            },
+            "desc": {
+              "c": [
+                {
+                  "t": "디자인 포트폴리오"
+                }
+              ]
+            },
+            "caution": {
+              "c": []
+            }
           },
           "props": {
             "listIds": [
@@ -38,11 +53,18 @@
         {
           "id": "b_design_list",
           "type": "cards",
-          "variant": "grid3",
+          "variant": "grid4",
           "head": {
             "eyebrow": "",
-            "title": "",
-            "desc": ""
+            "title": {
+              "c": []
+            },
+            "desc": {
+              "c": []
+            },
+            "caution": {
+              "c": []
+            }
           },
           "props": {
             "source": {

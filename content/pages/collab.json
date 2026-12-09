@@ -1,9 +1,12 @@
 {
-  "format": 1,
+  "format": 3,
   "id": "collab",
   "slug": "collab",
   "title": "Collab",
   "showInMenu": true,
+  "seo": {
+    "image": null
+  },
   "rows": [
     {
       "id": "row_collab_title",
@@ -16,8 +19,19 @@
           "variant": "default",
           "head": {
             "eyebrow": "COLLAB",
-            "title": "Collab",
-            "desc": ""
+            "title": {
+              "c": [
+                {
+                  "t": "Collab"
+                }
+              ]
+            },
+            "desc": {
+              "c": []
+            },
+            "caution": {
+              "c": []
+            }
           },
           "props": {
             "listIds": [
@@ -39,8 +53,15 @@
           "variant": "grid5",
           "head": {
             "eyebrow": "",
-            "title": "",
-            "desc": ""
+            "title": {
+              "c": []
+            },
+            "desc": {
+              "c": []
+            },
+            "caution": {
+              "c": []
+            }
           },
           "props": {
             "source": {
@@ -58,39 +79,47 @@
           }
         }
       ]
-    },
-    {
-      "id": "row_collab_packages",
-      "layout": "1",
-      "band": false,
-      "cells": [
-        {
-          "id": "b_collab_packages",
-          "type": "circles",
-          "variant": "grid5",
-          "head": {
-            "eyebrow": "PACKAGE",
-            "title": "패키지",
-            "desc": "여러 작가님과 함께 한 번에 진행하는 구성이에요. 눌러서 구성·가격·작업 기간을 확인하고 신청할 수 있어요."
-          },
-          "props": {
-            "source": {
-              "mode": "auto",
-              "listIds": [
-                "packages"
-              ],
-              "categoryId": null,
-              "sort": "manual"
-            },
-            "filterBar": true,
-            "limit": 10,
-            "more": "loadMore",
-            "open": "detail"
-          }
-        }
-      ]
     }
   ],
-  "seo": {},
-  "shelf": []
+  "shelf": [
+    {
+      "id": "b_collab_packages",
+      "type": "circles",
+      "variant": "grid5",
+      "head": {
+        "eyebrow": "PACKAGE",
+        "title": {
+          "c": [
+            {
+              "t": "패키지"
+            }
+          ]
+        },
+        "desc": {
+          "c": [
+            {
+              "t": "여러 작가님과 함께 한 번에 진행하는 구성이에요. 눌러서 구성·가격·작업 기간을 확인하고 신청할 수 있어요."
+            }
+          ]
+        },
+        "caution": {
+          "c": []
+        }
+      },
+      "props": {
+        "source": {
+          "mode": "auto",
+          "listIds": [
+            "packages"
+          ],
+          "categoryId": null,
+          "sort": "manual"
+        },
+        "filterBar": true,
+        "limit": 10,
+        "more": "loadMore",
+        "open": "detail"
+      }
+    }
+  ]
 }

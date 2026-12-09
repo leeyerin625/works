@@ -1,5 +1,5 @@
 {
-  "format": 1,
+  "format": 3,
   "id": "video",
   "slug": "video",
   "title": "Video",
@@ -19,8 +19,23 @@
           "variant": "default",
           "head": {
             "eyebrow": "VIDEO",
-            "title": "Works",
-            "desc": ""
+            "title": {
+              "c": [
+                {
+                  "t": "Portfolio"
+                }
+              ]
+            },
+            "desc": {
+              "c": [
+                {
+                  "t": "영상 포트폴리오"
+                }
+              ]
+            },
+            "caution": {
+              "c": []
+            }
           },
           "props": {
             "listIds": [
@@ -41,8 +56,15 @@
           "variant": "grid3",
           "head": {
             "eyebrow": "",
-            "title": "",
-            "desc": ""
+            "title": {
+              "c": []
+            },
+            "desc": {
+              "c": []
+            },
+            "caution": {
+              "c": []
+            }
           },
           "props": {
             "source": {

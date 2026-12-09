@@ -1,14 +1,14 @@
 {
-  "format": 1,
+  "format": 3,
   "id": "r_pc23wuq9ch",
   "createdAt": "2026-12-07T18:17:53.739Z",
-  "updatedAt": "2026-12-07T18:18:23.660Z",
+  "updatedAt": "2026-12-09T11:46:29.058Z",
   "hidden": false,
   "deletedAt": null,
-  "categoryId": null,
+  "categoryIds": [],
   "kind": "career",
   "ym": "2025-03",
   "title": "(주)비노디자인",
-  "desc": "",
+  "desc": "3개월",
   "tag": "디자인 인턴"
 }

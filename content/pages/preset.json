@@ -1,8 +1,8 @@
 {
-  "format": 1,
+  "format": 3,
   "id": "preset",
-  "slug": "preset",
-  "title": "Preset",
+  "slug": "menu",
+  "title": "Menu",
   "showInMenu": true,
   "seo": {
     "image": null
@@ -18,9 +18,24 @@
           "type": "pageTitle",
           "variant": "default",
           "head": {
-            "eyebrow": "PRESET STORE",
-            "title": "Purchase",
-            "desc": ""
+            "eyebrow": "PROJECT MENU",
+            "title": {
+              "c": [
+                {
+                  "t": "Menu"
+                }
+              ]
+            },
+            "desc": {
+              "c": [
+                {
+                  "t": "신청 가능한 프로젝트 메뉴판"
+                }
+              ]
+            },
+            "caution": {
+              "c": []
+            }
           },
           "props": {
             "listIds": [
@@ -41,8 +56,15 @@
           "variant": "grid4",
           "head": {
             "eyebrow": "",
-            "title": "",
-            "desc": ""
+            "title": {
+              "c": []
+            },
+            "desc": {
+              "c": []
+            },
+            "caution": {
+              "c": []
+            }
           },
           "props": {
             "source": {
@@ -60,7 +82,163 @@
           }
         }
       ]
+    },
+    {
+      "id": "row_qie0qfc5m0",
+      "layout": "1",
+      "band": false,
+      "cells": [
+        {
+          "id": "b_l0w4azlysa",
+          "type": "circles",
+          "variant": "grid5",
+          "head": {
+            "eyebrow": "PAKAGE",
+            "title": {
+              "c": [
+                {
+                  "t": "패키지"
+                }
+              ]
+            },
+            "desc": {
+              "c": [
+                {
+                  "t": "협업 작가님·업체와 함께하는 패키지 신청"
+                }
+              ]
+            },
+            "caution": {
+              "c": []
+            }
+          },
+          "props": {
+            "source": {
+              "mode": "auto",
+              "listIds": [
+                "packages"
+              ],
+              "categoryId": null,
+              "sort": "manual"
+            },
+            "filterBar": true,
+            "limit": 10,
+            "more": "loadMore",
+            "open": "detail"
+          }
+        }
+      ]
     }
   ],
-  "shelf": []
+  "shelf": [
+    {
+      "id": "b_lt3vvhve39",
+      "type": "textImage",
+      "variant": "textOnly",
+      "head": {
+        "eyebrow": "",
+        "title": {
+          "c": [
+            {
+              "t": "제목"
+            }
+          ]
+        },
+        "desc": {
+          "c": []
+        },
+        "caution": {
+          "c": []
+        }
+      },
+      "props": {
+        "image": null,
+        "subtitle": {
+          "c": []
+        },
+        "body": {
+          "c": [
+            {
+              "t": "내용을 입력하세요."
+            }
+          ]
+        },
+        "note": {
+          "c": []
+        }
+      }
+    },
+    {
+      "id": "b_6n78h3i4pe",
+      "type": "textImage",
+      "variant": "textOnly",
+      "head": {
+        "eyebrow": "",
+        "title": {
+          "c": [
+            {
+              "t": "제목"
+            }
+          ]
+        },
+        "desc": {
+          "c": []
+        },
+        "caution": {
+          "c": []
+        }
+      },
+      "props": {
+        "image": null,
+        "subtitle": {
+          "c": []
+        },
+        "body": {
+          "c": [
+            {
+              "t": "내용을 입력하세요."
+            }
+          ]
+        },
+        "note": {
+          "c": []
+        }
+      }
+    },
+    {
+      "id": "b_601kgag76z",
+      "type": "presets",
+      "variant": "grid4",
+      "head": {
+        "eyebrow": "",
+        "title": {
+          "c": [
+            {
+              "t": "패키지"
+            }
+          ]
+        },
+        "desc": {
+          "c": []
+        },
+        "caution": {
+          "c": []
+        }
+      },
+      "props": {
+        "source": {
+          "mode": "auto",
+          "listIds": [
+            "presets"
+          ],
+          "categoryId": null,
+          "sort": "manual"
+        },
+        "filterBar": true,
+        "limit": 8,
+        "more": "loadMore",
+        "open": "detail"
+      }
+    }
+  ]
 }

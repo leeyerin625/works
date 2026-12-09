@@ -1,5 +1,5 @@
 {
-  "format": 1,
+  "format": 3,
   "id": "home",
   "slug": "",
   "title": "Home",
@@ -19,13 +19,59 @@
           "variant": "default",
           "head": {
             "eyebrow": "",
-            "title": "",
-            "desc": ""
+            "title": {
+              "c": []
+            },
+            "desc": {
+              "c": []
+            },
+            "caution": {
+              "c": []
+            }
           },
           "props": {
-            "subtitle": "Graphic Designer · Video Editor · Product Manager",
-            "title": "성장을 위한 \n**진심을 다한 작업**",
-            "body": "**그래픽 디자인, 영상 편집, 모션그래픽, 콘텐츠 기획, 맞춤 컨설팅**까지\n다양한 작업들을 편하게 받으실 수 있게 의도와 목표에 맞춰 제작해드리고 있습니다.",
+            "subtitle": {
+              "c": [
+                {
+                  "t": "Graphic Designer · Video Editor · Product Manager"
+                }
+              ]
+            },
+            "title": {
+              "c": [
+                {
+                  "t": "성장을 위한 "
+                },
+                {
+                  "br": 1
+                },
+                {
+                  "t": "진심을 다한 작업",
+                  "m": {
+                    "hl": 1
+                  }
+                }
+              ]
+            },
+            "body": {
+              "c": [
+                {
+                  "t": "그래픽 디자인, 영상 편집, 모션그래픽, 콘텐츠 기획, 맞춤 컨설팅",
+                  "m": {
+                    "hl": 1
+                  }
+                },
+                {
+                  "t": "까지"
+                },
+                {
+                  "br": 1
+                },
+                {
+                  "t": "다양한 작업들을 편하게 받으실 수 있게 의도와 목표에 맞춰 제작해드리고 있습니다."
+                }
+              ]
+            },
             "button": {
               "label": "작가 소개",
               "href": "page:about"
@@ -47,8 +93,19 @@
           "variant": "list",
           "head": {
             "eyebrow": "NOTICE",
-            "title": "공지",
-            "desc": ""
+            "title": {
+              "c": [
+                {
+                  "t": "공지"
+                }
+              ]
+            },
+            "desc": {
+              "c": []
+            },
+            "caution": {
+              "c": []
+            }
           },
           "props": {
             "source": {
@@ -78,9 +135,20 @@
           "type": "presets",
           "variant": "grid4",
           "head": {
-            "eyebrow": "PRESET STORE",
-            "title": "프리셋 구매",
-            "desc": ""
+            "eyebrow": "PURCHASE MENU",
+            "title": {
+              "c": [
+                {
+                  "t": "프로젝트 메뉴판"
+                }
+              ]
+            },
+            "desc": {
+              "c": []
+            },
+            "caution": {
+              "c": []
+            }
           },
           "props": {
             "source": {
@@ -91,7 +159,7 @@
               "categoryId": null,
               "sort": "manual"
             },
-            "filterBar": true,
+            "filterBar": false,
             "limit": 4,
             "more": "link",
             "open": "link",
@@ -102,25 +170,62 @@
     },
     {
       "id": "row_home_shortcuts",
-      "layout": "1-1",
+      "layout": "1-1-1",
       "band": true,
       "cells": [
+        {
+          "id": "b_46qfes9r1v",
+          "type": "shortcuts",
+          "variant": "bigCards",
+          "head": {
+            "eyebrow": "",
+            "title": {
+              "c": []
+            },
+            "desc": {
+              "c": []
+            },
+            "caution": {
+              "c": []
+            }
+          },
+          "props": {
+            "buttons": [
+              {
+                "id": "sc_1ad3lstk3a",
+                "eyebrow": "Project",
+                "label": "프로젝트 포트폴리오",
+                "desc": "주요 프로젝트",
+                "href": "page:project",
+                "image": null,
+                "listId": "l_8bxqcym8pp"
+              }
+            ]
+          }
+        },
         {
           "id": "b_home_sc_design",
           "type": "shortcuts",
           "variant": "bigCards",
           "head": {
             "eyebrow": "",
-            "title": "",
-            "desc": ""
+            "title": {
+              "c": []
+            },
+            "desc": {
+              "c": []
+            },
+            "caution": {
+              "c": []
+            }
           },
           "props": {
             "buttons": [
               {
                 "id": "sc_design",
                 "eyebrow": "DESIGN",
-                "label": "디자인 작업물 보러가기",
-                "desc": "브랜딩 · 마케팅 · 오프라인 · 로고 · 유튜브 · 방송",
+                "label": "디자인 포트폴리오",
+                "desc": "브랜딩 · 오프라인 · 로고 · 유튜브 · 방송",
                 "href": "page:design",
                 "image": null,
                 "listId": "design"
@@ -134,15 +239,22 @@
           "variant": "bigCards",
           "head": {
             "eyebrow": "",
-            "title": "",
-            "desc": ""
+            "title": {
+              "c": []
+            },
+            "desc": {
+              "c": []
+            },
+            "caution": {
+              "c": []
+            }
           },
           "props": {
             "buttons": [
               {
                 "id": "sc_video",
                 "eyebrow": "VIDEO",
-                "label": "영상 작업물 보러가기",
+                "label": "영상 포트폴리오",
                 "desc": "MV · PV · 영상편집",
                 "href": "page:video",
                 "image": null,
@@ -164,13 +276,33 @@
           "variant": "grid5",
           "head": {
             "eyebrow": "COLLAB",
-            "title": "협업",
-            "desc": "함께하는 작가님·업체를 소개합니다."
+            "title": {
+              "c": [
+                {
+                  "t": "협업"
+                }
+              ]
+            },
+            "desc": {
+              "c": [
+                {
+                  "t": "함께하는 작가님·업체를 소개합니다."
+                }
+              ]
+            },
+            "caution": {
+              "c": []
+            }
           },
           "props": {
             "source": {
               "mode": "manual",
-              "refs": []
+              "refs": [
+                {
+                  "listId": "collabs",
+                  "itemId": "c_6y6m68bml8"
+                }
+              ]
             },
             "filterBar": false,
             "limit": 5,
@@ -192,8 +324,29 @@
           "variant": "panel",
           "head": {
             "eyebrow": "CONTACT",
-            "title": "작업 의뢰는 언제든\n편하게 연락주세요",
-            "desc": "작업 의뢰 · 견적 문의 · 협업 제안 모두 환영합니다."
+            "title": {
+              "c": [
+                {
+                  "t": "작업 의뢰는 언제든"
+                },
+                {
+                  "br": 1
+                },
+                {
+                  "t": "편하게 연락주세요"
+                }
+              ]
+            },
+            "desc": {
+              "c": [
+                {
+                  "t": "작업 의뢰 · 견적 문의 · 협업 제안 모두 환영합니다."
+                }
+              ]
+            },
+            "caution": {
+              "c": []
+            }
           },
           "props": {
             "contactIds": []
@@ -205,17 +358,41 @@
           "variant": "default",
           "head": {
             "eyebrow": "CAREER",
-            "title": "경력",
-            "desc": ""
+            "title": {
+              "c": [
+                {
+                  "t": "경력"
+                }
+              ]
+            },
+            "desc": {
+              "c": []
+            },
+            "caution": {
+              "c": []
+            }
           },
           "props": {
             "source": {
-              "mode": "auto",
-              "listIds": [
-                "career"
-              ],
-              "categoryId": null,
-              "sort": "new"
+              "mode": "manual",
+              "refs": [
+                {
+                  "listId": "career",
+                  "itemId": "r_f90iod4x9r"
+                },
+                {
+                  "listId": "career",
+                  "itemId": "r_bh3w5yzgtm"
+                },
+                {
+                  "listId": "career",
+                  "itemId": "r_02ilso8zh7"
+                },
+                {
+                  "listId": "career",
+                  "itemId": "r_8wklo802zq"
+                }
+              ]
             },
             "filterBar": false,
             "limit": 4,

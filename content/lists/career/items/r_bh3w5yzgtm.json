@@ -1,14 +1,14 @@
 {
-  "format": 1,
+  "format": 3,
   "id": "r_bh3w5yzgtm",
   "createdAt": "2026-12-07T18:20:22.915Z",
-  "updatedAt": "2026-12-07T18:20:22.915Z",
+  "updatedAt": "2026-12-09T11:47:06.886Z",
   "hidden": false,
   "deletedAt": null,
-  "categoryId": null,
+  "categoryIds": [],
   "kind": "career",
   "ym": "2025-09",
   "title": "골드제이의원",
-  "desc": "",
+  "desc": "8개월",
   "tag": "콘텐츠 마케팅"
 }

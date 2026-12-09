@@ -1,0 +1,88 @@
+{
+  "format": 3,
+  "id": "project",
+  "slug": "project",
+  "title": "Project",
+  "showInMenu": true,
+  "seo": {
+    "image": null
+  },
+  "rows": [
+    {
+      "id": "row_q3u4soeooe",
+      "layout": "1",
+      "band": false,
+      "cells": [
+        {
+          "id": "b_ak6igvw8uv",
+          "type": "pageTitle",
+          "variant": "default",
+          "head": {
+            "eyebrow": "PROJECT",
+            "title": {
+              "c": [
+                {
+                  "t": "Portfolio"
+                }
+              ]
+            },
+            "desc": {
+              "c": [
+                {
+                  "t": "주요 프로젝트 포트폴리오"
+                }
+              ]
+            },
+            "caution": {
+              "c": []
+            }
+          },
+          "props": {
+            "listIds": [
+              "design"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "row_97lujrim2o",
+      "layout": "1",
+      "band": false,
+      "cells": [
+        {
+          "id": "b_0o8ma1rjl7",
+          "type": "cards",
+          "variant": "grid2",
+          "head": {
+            "eyebrow": "",
+            "title": {
+              "c": []
+            },
+            "desc": {
+              "c": []
+            },
+            "caution": {
+              "c": []
+            }
+          },
+          "props": {
+            "source": {
+              "mode": "auto",
+              "listIds": [
+                "l_8bxqcym8pp"
+              ],
+              "categoryId": null,
+              "sort": "new"
+            },
+            "filterBar": false,
+            "limit": 4,
+            "more": "loadMore",
+            "open": "detail"
+          }
+        }
+      ]
+    }
+  ],
+  "shelf": []
+}

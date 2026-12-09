@@ -1,14 +1,14 @@
 {
-  "format": 1,
+  "format": 3,
   "id": "r_8wklo802zq",
   "createdAt": "2026-12-07T18:30:25.699Z",
-  "updatedAt": "2026-12-07T18:30:25.699Z",
+  "updatedAt": "2026-12-09T11:47:39.027Z",
   "hidden": false,
   "deletedAt": null,
-  "categoryId": null,
+  "categoryIds": [],
   "kind": "career",
   "ym": "2026-06",
   "title": "한국경제TV 교육사업부",
-  "desc": "",
+  "desc": "3개월",
   "tag": "운영·마케팅"
 }

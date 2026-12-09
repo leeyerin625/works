@@ -1,14 +1,14 @@
 {
-  "format": 1,
+  "format": 3,
   "id": "r_f90iod4x9r",
   "createdAt": "2026-12-07T18:19:31.075Z",
-  "updatedAt": "2026-12-07T18:34:39.467Z",
+  "updatedAt": "2026-12-09T11:47:11.114Z",
   "hidden": false,
   "deletedAt": null,
-  "categoryId": null,
+  "categoryIds": [],
   "kind": "career",
   "ym": "2025-05",
   "title": "'마일드무무' 오징어게임3 더현대 서울 팝업스토어",
-  "desc": "",
+  "desc": "단기",
   "tag": "굿즈 디자인"
 }

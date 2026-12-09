@@ -1,11 +1,13 @@
 {
-  "format": 1,
+  "format": 3,
   "id": "w_mus6tcb2hk",
   "createdAt": "2026-12-08T08:05:51.053Z",
-  "updatedAt": "2026-12-08T08:09:45.676Z",
+  "updatedAt": "2026-12-09T11:50:38.083Z",
   "hidden": false,
-  "deletedAt": null,
-  "categoryId": "cat_v3",
+  "deletedAt": "2026-12-09T11:50:38.083Z",
+  "categoryIds": [
+    "cat_v3"
+  ],
   "kind": "work",
   "title": "2024년 미리어린이날행사 이야기",
   "client": "송파어린이문화회관",
@@ -20,7 +22,10 @@
     }
   ],
   "scope": "",
-  "body": "",
+  "body": {
+    "blocks": []
+  },
   "duration": "",
-  "heroVideo": null
+  "heroVideo": null,
+  "link": ""
 }

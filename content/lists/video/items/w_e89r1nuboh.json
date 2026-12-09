@@ -1,11 +1,13 @@
 {
-  "format": 1,
+  "format": 3,
   "id": "w_e89r1nuboh",
   "createdAt": "2026-12-08T08:07:45.772Z",
-  "updatedAt": "2026-12-08T08:09:42.684Z",
+  "updatedAt": "2026-12-09T11:50:39.680Z",
   "hidden": false,
-  "deletedAt": null,
-  "categoryId": "cat_v3",
+  "deletedAt": "2026-12-09T11:50:39.680Z",
+  "categoryIds": [
+    "cat_v3"
+  ],
   "kind": "work",
   "title": " 2024년 착한 엄마아빠 서약내용",
   "client": "송파어린이문화회관",
@@ -20,7 +22,10 @@
     }
   ],
   "scope": "",
-  "body": "",
+  "body": {
+    "blocks": []
+  },
   "duration": "",
-  "heroVideo": null
+  "heroVideo": null,
+  "link": ""
 }
