@@ -19,7 +19,7 @@
     {
       "binding": "DB",
       "database_name": "yerin-apply",
-      "database_id": "REPLACE_WITH_D1_ID",
+      "database_id": "407337e2-1b1a-46b0-ba00-02e0fe1af722",
       "migrations_dir": "migrations"
     }
   ],
@@ -40,11 +40,11 @@
   // 공개 설정값 (예시 값입니다. 실제 값으로 바꾸세요)
   "vars": {
     // 신청을 받아 줄 사이트 주소. 쉼표로 구분, 끝에 / 없이 정확히 적기
-    "ALLOWED_ORIGINS": "https://www.yerin-studio.com,https://yerin-studio.github.io,http://127.0.0.1:5179",
+    "ALLOWED_ORIGINS": "https://www.leeyl625.com,https://leeyerin625.github.io,http://127.0.0.1:5179",
     // 보내는 주소 (Email Routing 을 켠 도메인의 주소)
-    "MAIL_FROM": "noreply@yerin-studio.com",
+    "MAIL_FROM": "noreply@leeyl625.com",
     // 알림 받을 기본 주소 (편집기에서 바꾸면 그쪽이 우선)
-    "NOTIFY_TO": "owner@example.com",
+    "NOTIFY_TO": "leeyl625@gmail.com",
     // 신청서 보관 기간(일)
     "RETENTION_DAYS": "365",
     // 운영에서는 반드시 "0". 로컬 개발 때만 .dev.vars 에서 "1" 로 바꿈
