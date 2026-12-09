@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { validateContentPath } from '../../editor/lib/content-files';
 import { checkGuard } from '../../editor/lib/http';
 import { normalizeOpenUrl } from '../../editor/lib/open';
-import { classifyGitError, gitDetail, type GitResult } from '../../editor/lib/sync-core.mjs';
+import { classifyGitError, deniedAccount, deniedMessage, gitDetail, type GitResult } from '../../editor/lib/sync-core.mjs';
 import { api, rawRequest, removeDir, startApp, tempDir, writeJson, type Running } from './helpers';
 
 describe('validateContentPath', () => {
@@ -173,7 +173,7 @@ describe('classifyGitError', () => {
     expect(classifyGitError(r('fatal: not a git repository (or any of the parent directories): .git'))).toBe('E_NOT_REPO');
     expect(classifyGitError(r("fatal: Authentication failed for 'https://github.com/a/b.git/'"))).toBe('E_AUTH');
     expect(classifyGitError(r("fatal: could not read Username for 'https://github.com': terminal prompts disabled"))).toBe('E_AUTH');
-    expect(classifyGitError(r("fatal: unable to access 'https://github.com/a/b.git/': The requested URL returned error: 403"))).toBe(
+    expect(classifyGitError(r("fatal: unable to access 'https://github.com/a/b.git/': The requested URL returned error: 401"))).toBe(
       'E_AUTH',
     );
     expect(classifyGitError(r('git@github.com: Permission denied (publickey).'))).toBe('E_AUTH');
@@ -184,6 +184,31 @@ describe('classifyGitError', () => {
     expect(classifyGitError(r('', { timedOut: true }))).toBe('E_OFFLINE');
     expect(classifyGitError(r('CONFLICT (content): Merge conflict in content/pages/403.json'))).toBe('E_CONFLICT');
     expect(classifyGitError(r('something else entirely'))).toBeNull();
+  });
+
+  it('권한 없는 계정(E_DENIED)은 로그인 필요(E_AUTH)와 가른다', () => {
+    const push403 =
+      "remote: Permission to leeyerin625/works.git denied to someone-else.\nfatal: unable to access 'https://github.com/leeyerin625/works.git/': The requested URL returned error: 403";
+    expect(classifyGitError(r(push403))).toBe('E_DENIED');
+    expect(classifyGitError(r("fatal: unable to access 'https://github.com/a/b.git/': The requested URL returned error: 403"))).toBe(
+      'E_DENIED',
+    );
+    // 비공개 저장소를 볼 수 없는 계정
+    expect(classifyGitError(r("remote: Repository not found.\nfatal: repository 'https://github.com/a/b.git/' not found"))).toBe('E_DENIED');
+    expect(classifyGitError(r('remote: Write access to repository not granted.'))).toBe('E_DENIED');
+    // GCM에 계정이 여럿이라 고르지 못함 → 로그인 문제
+    expect(
+      classifyGitError(
+        r("fatal: Cannot prompt because user interactivity has been disabled.\nfatal: could not read Username for 'https://github.com': terminal prompts disabled"),
+      ),
+    ).toBe('E_AUTH');
+
+    expect(deniedAccount(push403)).toBe('someone-else');
+    expect(deniedAccount('remote: Repository not found.')).toBe('');
+    expect(deniedMessage('someone-else', 'leeyerin625')).toContain('(someone-else)');
+    expect(deniedMessage('someone-else', 'leeyerin625')).toContain('leeyerin625 계정으로');
+    expect(deniedMessage()).toContain('사이트 주인 계정으로');
+    expect(deniedMessage()).not.toMatch(/커밋|푸시|브랜치/);
   });
 
   it('does not treat local file permission errors as login problems', () => {

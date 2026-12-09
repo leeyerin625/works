@@ -6,9 +6,14 @@ import {
   checkRepo,
   classifyGitError,
   cleanupStaleState,
+  deniedAccount,
+  deniedMessage,
   gitDetail,
+  isLoginProblem,
   keepLocalVersions,
+  pinWorkingAccount,
   rebaseInProgress,
+  remoteOwner,
   runGit,
   unmergedPaths,
   type GitResult,
@@ -23,14 +28,21 @@ export function gitFail(code: string, r?: GitResult | null, extra: Record<string
   const status =
     code === 'E_NO_GIT' || code === 'E_NOT_REPO'
       ? 500
-      : code === 'E_OFFLINE' || code === 'E_AUTH' || code === 'E_PUSH'
+      : code === 'E_OFFLINE' || code === 'E_AUTH' || code === 'E_DENIED' || code === 'E_PUSH'
         ? 502
         : code === 'E_MERGE' || code === 'E_CONFLICT'
           ? 409
           : code === 'E_SECRET' || code === 'E_GIT_IDENTITY'
             ? 422
             : 500;
-  return new ApiError(status, code, undefined, { ...(r ? { detail: gitDetail(r) } : {}), ...extra });
+  const account = code === 'E_DENIED' && r ? deniedAccount(r) : '';
+  return new ApiError(status, code, undefined, { ...(r ? { detail: gitDetail(r) } : {}), ...(account ? { account } : {}), ...extra });
+}
+
+/** 권한 없음(E_DENIED) 안내에 로그인한 계정과 저장소 주인 이름을 넣는다 */
+async function withDeniedMessage(root: string, e: ApiError): Promise<ApiError> {
+  const account = typeof e.extra.account === 'string' ? e.extra.account : '';
+  return new ApiError(e.status, e.code, deniedMessage(account, await remoteOwner(root)), e.extra);
 }
 
 async function git(root: string, args: string[], opts?: Parameters<typeof runGit>[2]): Promise<GitResult> {
@@ -160,6 +172,31 @@ export async function aheadCount(root: string, branch: string): Promise<number> 
   const range = remote.code === 0 ? [`refs/remotes/origin/${branch}..HEAD`] : ['HEAD'];
   const r = await git(root, ['rev-list', '--count', ...range]);
   return r.code === 0 ? Number(r.stdout.trim()) || 0 : 0;
+}
+
+export interface Unpublished {
+  /** 이 PC에서 게시했지만 아직 사이트(GitHub)에 올라가지 않은 게시 수 */
+  count: number;
+  /** 그 게시 메모 (최근 것부터 5개) */
+  messages: string[];
+}
+
+/**
+ * 게시하다 올리기에서 실패하면 커밋만 PC에 남는다. 그러면 content/는 마지막 커밋과 같아서
+ * "바뀐 곳"(contentChanges)에는 안 보이므로 따로 센다: 받아 둔 origin/<branch> 이후의 content/ 커밋.
+ */
+export async function unpublished(root: string, branch: string): Promise<Unpublished> {
+  const none: Unpublished = { count: 0, messages: [] };
+  if (!(await hasHead(root))) return none;
+  const remote = await git(root, ['rev-parse', '--verify', '-q', `refs/remotes/origin/${branch}`]);
+  if (remote.code !== 0) return none;
+  const r = await git(root, ['log', '--format=%s', `refs/remotes/origin/${branch}..HEAD`, '--', CONTENT_DIR]);
+  if (r.code !== 0) return none;
+  const messages = r.stdout
+    .split('\n')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  return { count: messages.length, messages: messages.slice(0, 5) };
 }
 
 export interface RepoState {
@@ -345,15 +382,32 @@ export async function publish(root: string, opts: PublishOptions): Promise<Publi
     }
   }
 
-  // 4·5. 최신 내용 받기 → 올리기 (그사이 누가 먼저 올렸으면 한 번 더)
-  for (let attempt = 0; ; attempt++) {
-    await pullBeforePush(root, branch);
-    const push = await git(root, ['push', 'origin', `HEAD:${branch}`], { timeout: 120_000 });
-    if (push.code === 0) break;
-    const rejected = /\[rejected\]|non-fast-forward|fetch first|failed to update ref/i.test(push.stderr);
-    if (rejected && attempt === 0) continue;
-    const code = classifyGitError(push);
-    throw gitFail(code === 'E_AUTH' || code === 'E_OFFLINE' || code === 'E_NOT_REPO' ? code : 'E_PUSH', push);
+  // 4·5. 최신 내용 받기 → 올리기
+  //  - 그사이 누가 먼저 올렸으면 한 번 더
+  //  - 로그인·권한 문제면 저장된 계정 중 되는 계정을 골라 한 번 더 (pinWorkingAccount)
+  // 여기서 실패해도 커밋은 PC에 남고, 다음 게시 때 같이 올라간다 (unpublished()가 알려 준다).
+  let retriedReject = false;
+  let triedAccounts = false;
+  for (;;) {
+    try {
+      await pullBeforePush(root, branch);
+      const push = await git(root, ['push', 'origin', `HEAD:${branch}`], { timeout: 120_000 });
+      if (push.code === 0) break;
+      const rejected = /\[rejected\]|non-fast-forward|fetch first|failed to update ref/i.test(push.stderr);
+      if (rejected && !retriedReject) {
+        retriedReject = true;
+        continue;
+      }
+      const code = classifyGitError(push);
+      throw gitFail(code === 'E_AUTH' || code === 'E_DENIED' || code === 'E_OFFLINE' || code === 'E_NOT_REPO' ? code : 'E_PUSH', push);
+    } catch (e) {
+      if (!(e instanceof ApiError) || !isLoginProblem(e.code)) throw e;
+      if (!triedAccounts) {
+        triedAccounts = true;
+        if (await pinWorkingAccount(root, branch)) continue;
+      }
+      throw e.code === 'E_DENIED' ? await withDeniedMessage(root, e) : e;
+    }
   }
   const head = await git(root, ['rev-parse', 'HEAD']);
   return { ok: true, commit: head.stdout.trim() };

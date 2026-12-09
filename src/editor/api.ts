@@ -62,6 +62,12 @@ export interface StartupStep {
   detail?: string;
 }
 
+/** 이 PC에서 게시했지만 아직 사이트에 올라가지 않은 게시 (올리기가 실패했을 때 남는다) */
+export interface Unpublished {
+  count: number;
+  messages: string[];
+}
+
 export interface ChangeFile {
   path: string;
   status: 'added' | 'modified' | 'deleted';

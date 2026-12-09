@@ -15,6 +15,7 @@ export const SYNC_MESSAGES = {
   E_NOT_REPO: '사이트 폴더가 GitHub와 연결되어 있지 않아요. 개발자에게 알려 주세요.',
   E_OFFLINE: '인터넷에 연결할 수 없어서 최신 내용을 받지 못했어요. 편집은 그대로 할 수 있어요.',
   E_AUTH: 'GitHub 로그인이 필요해요. GitHub 로그인을 누른 뒤 다시 시도해 주세요.',
+  E_DENIED: '로그인한 GitHub 계정에는 이 사이트를 고칠 권한이 없어요. 사이트 주인 계정으로 다시 로그인해 주세요. 고친 내용은 PC에 그대로 있어요.',
   E_CONFLICT:
     '다른 곳에서 바뀐 내용과 이 PC에서 게시하지 않은 수정이 겹쳐서 최신 내용을 받지 못했어요. 이 PC의 수정은 그대로 있어요. 개발자에게 알려 주세요.',
   E_CONFLICT_KEPT:
@@ -100,8 +101,14 @@ export function gitDetail(r, lines = 20) {
 const NOT_REPO_RE =
   /not a git repository|does not appear to be a git repository|no such remote|no remote repository specified|no configured push destination/i;
 const CONFLICT_RE = /\bCONFLICT\b|could not apply|would be overwritten by|resolve all conflicts|needs merge|unmerged/i;
+/**
+ * 로그인은 됐지만 그 계정에 권한이 없다. GitHub는 쓰기 권한이 없으면 403 "Permission to … denied to <계정>"을,
+ * 비공개 저장소를 볼 수 없는 계정에는 "Repository not found"를 돌려준다.
+ * (로그인이 안 된 경우는 여기까지 오지 않고 "could not read Username"으로 끝난다.)
+ */
+const DENIED_RE = /permission to \S+ denied|write access to repository not granted|repository not found|\b403\b/i;
 const AUTH_RE =
-  /authentication failed|could not read username|could not read password|terminal prompts disabled|permission denied \(|permission to \S+ denied|\b40[13]\b|repository not found|invalid username or password|invalid credentials|bad credentials/i;
+  /authentication failed|could not read username|could not read password|terminal prompts disabled|permission denied \(|\b401\b|invalid username or password|invalid credentials|bad credentials/i;
 const OFFLINE_RE =
   /could not resolve host|unable to access|failed to connect|timed out|connection refused|network is unreachable|could not connect|connection reset|remote end hung up|ssl_|tls connection|proxy/i;
 
@@ -116,9 +123,90 @@ export function classifyGitError(r) {
   const text = `${r.stderr}\n${r.stdout}`;
   if (NOT_REPO_RE.test(text)) return 'E_NOT_REPO';
   if (CONFLICT_RE.test(text)) return 'E_CONFLICT';
+  if (DENIED_RE.test(text)) return 'E_DENIED';
   if (AUTH_RE.test(text)) return 'E_AUTH';
   if (OFFLINE_RE.test(text)) return 'E_OFFLINE';
   return null;
+}
+
+/**
+ * "Permission to owner/repo.git denied to someone." → 'someone' (모르면 '')
+ * @param {import('./sync-core.d.mts').GitResult | string} r
+ */
+export function deniedAccount(r) {
+  const text = typeof r === 'string' ? r : `${r.stderr}\n${r.stdout}`;
+  const m = /permission to \S+ denied to ([A-Za-z0-9][A-Za-z0-9-]*)/i.exec(text);
+  return m ? m[1] : '';
+}
+
+/**
+ * origin 주소에서 GitHub 저장소 주인 이름 (모르면 '')
+ * @param {string} root
+ */
+export async function remoteOwner(root) {
+  const r = await runGit(root, ['remote', 'get-url', 'origin'], { timeout: 20_000 });
+  const m = r.code === 0 ? /github\.com[/:]([A-Za-z0-9-]+)\//i.exec(r.stdout.trim()) : null;
+  return m ? m[1] : '';
+}
+
+/**
+ * 권한 없는 계정으로 로그인했을 때의 안내
+ * @param {string} [account] 로그인한 계정
+ * @param {string} [owner] 저장소 주인
+ */
+export function deniedMessage(account = '', owner = '') {
+  const who = account ? `(${account})` : '';
+  const to = owner ? `${owner} 계정` : '사이트 주인 계정';
+  return `로그인한 GitHub 계정${who}에는 이 사이트를 고칠 권한이 없어요. ${to}으로 다시 로그인해 주세요. 고친 내용은 PC에 그대로 있어요.`;
+}
+
+const GITHUB_USER_KEY = 'credential.https://github.com.username';
+
+/**
+ * Git Credential Manager에 저장된 GitHub 계정들. GCM을 쓰지 않으면 []
+ * @param {string} root
+ * @returns {Promise<string[]>}
+ */
+export async function githubAccounts(root) {
+  const helper = await runGit(root, ['config', '--get-all', 'credential.helper'], { timeout: 20_000 });
+  const scoped = await runGit(root, ['config', '--get-urlmatch', 'credential.helper', 'https://github.com'], { timeout: 20_000 });
+  if (!/manager/i.test(`${helper.stdout}\n${scoped.stdout}`)) return [];
+  const r = await runGit(root, ['credential-manager', 'github', 'list'], { timeout: 30_000 });
+  if (r.code !== 0) return [];
+  const names = r.stdout
+    .split(/\r?\n/)
+    .map((s) => s.trim())
+    .filter((s) => /^[A-Za-z0-9][A-Za-z0-9-]*$/.test(s));
+  return [...new Set(names)];
+}
+
+/**
+ * GCM에 GitHub 계정이 둘 이상 저장돼 있으면, 화면 없이 도는 git은 어느 계정을 쓸지 묻지 못해 로그인 실패로 끝난다.
+ * (권한 없는 계정으로 먼저 로그인한 뒤 맞는 계정으로 다시 로그인하면 이렇게 된다.)
+ * 저장된 계정마다 올리기 권한을 확인해(git push --dry-run) 되는 계정을 이 사이트 폴더 설정에 적어 둔다.
+ * 새로 적었으면 그 계정 이름을, 바꾼 것이 없으면 ''를 돌려준다.
+ * @param {string} root
+ * @param {string} branch
+ * @param {string[]} [accounts] 확인할 계정 (기본: GCM에 저장된 계정)
+ */
+export async function pinWorkingAccount(root, branch, accounts) {
+  const list = accounts ?? (await githubAccounts(root));
+  if (!list.length) return '';
+  const current = (await runGit(root, ['config', '--local', '--get', GITHUB_USER_KEY])).stdout.trim();
+  for (const name of list) {
+    const r = await runGit(
+      root,
+      ['-c', `${GITHUB_USER_KEY}=${name}`, 'push', '--dry-run', '--porcelain', 'origin', `HEAD:refs/heads/${branch}`],
+      { timeout: 60_000 },
+    );
+    // 올릴 내용이 어긋났다는 거절은 로그인·권한이 통과했다는 뜻이다
+    const allowed = r.code === 0 || /\[rejected\]|non-fast-forward|fetch first/i.test(`${r.stderr}\n${r.stdout}`);
+    if (!allowed) continue;
+    if (name === current) return '';
+    const set = await runGit(root, ['config', '--local', GITHUB_USER_KEY, name]);
+    return set.code === 0 ? name : '';
+  }
+  return '';
 }
 
 /**
@@ -198,6 +286,26 @@ function failure(code, r, extra = {}) {
 }
 
 /**
+ * failure()와 같지만 권한 없음(E_DENIED)이면 계정·주인 이름을 넣은 안내를 쓴다
+ * @param {string} root
+ * @param {string} code
+ * @param {import('./sync-core.d.mts').GitResult} r
+ */
+async function gitFailure(root, code, r) {
+  if (code !== 'E_DENIED') return failure(code, r);
+  const account = deniedAccount(r);
+  return failure(code, r, { message: deniedMessage(account, await remoteOwner(root)), ...(account ? { account } : {}) });
+}
+
+/**
+ * 로그인·계정 문제라서 계정을 다시 골라 볼 만한 실패인지
+ * @param {string | null | undefined} code
+ */
+export function isLoginProblem(code) {
+  return code === 'E_AUTH' || code === 'E_DENIED';
+}
+
+/**
  * 최신 내용 받기: git fetch 후 git pull --rebase --autostash. 게시 안 한 수정은 그대로 남는다.
  * @param {string} root
  * @param {{ branch?: string }} [opts]
@@ -209,10 +317,15 @@ export async function syncRepo(root, opts = {}) {
   if (pre) return pre;
   await cleanupStaleState(root);
 
-  const fetch = await runGit(root, ['fetch', '--prune', 'origin'], { timeout: 90_000 });
+  const fetchOnce = () => runGit(root, ['fetch', '--prune', 'origin'], { timeout: 90_000 });
+  let fetch = await fetchOnce();
+  // 계정이 여럿 저장돼 고르지 못했거나 다른 계정이 쓰였으면, 되는 계정을 적어 두고 한 번 더
+  if (fetch.code !== 0 && isLoginProblem(classifyGitError(fetch)) && (await pinWorkingAccount(root, branch))) {
+    fetch = await fetchOnce();
+  }
   if (fetch.code !== 0) {
     const code = classifyGitError(fetch);
-    return failure(code === 'E_CONFLICT' ? 'E_SYNC' : (code ?? 'E_SYNC'), fetch);
+    return gitFailure(root, code === 'E_CONFLICT' ? 'E_SYNC' : (code ?? 'E_SYNC'), fetch);
   }
   // 온라인에 아직 아무것도 없으면 받을 것도 없다
   const remote = await runGit(root, ['rev-parse', '--verify', '-q', `refs/remotes/origin/${branch}`]);
@@ -230,7 +343,7 @@ export async function syncRepo(root, opts = {}) {
       await keepLocalVersions(root, left);
       return failure('E_CONFLICT', pull, { conflicts: left, message: SYNC_MESSAGES.E_CONFLICT_KEPT });
     }
-    return failure(classifyGitError(pull) ?? 'E_SYNC', pull);
+    return gitFailure(root, classifyGitError(pull) ?? 'E_SYNC', pull);
   }
   // 받기는 됐지만 보관해 둔 수정을 다시 꺼내다 겹친 경우
   const left = await unmergedPaths(root);

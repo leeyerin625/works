@@ -21,6 +21,7 @@ export function EditBar({
   pageId,
   goPage,
   dirty,
+  unpublished,
   saving,
   saveFailed,
   pub,
@@ -36,6 +37,8 @@ export function EditBar({
   pageId: string;
   goPage: (id: string) => void;
   dirty: number;
+  /** 올리기에 실패해 PC에만 남은 게시 수 */
+  unpublished: number;
   saving: boolean;
   saveFailed: boolean;
   pub: PubState;
@@ -49,6 +52,7 @@ export function EditBar({
   else if (pub.phase === 'stuck') status = { cls: 'warn', text: '반영을 확인하지 못했어요' };
   else if (saving) status = { cls: 'run', text: '저장 중…', spin: true };
   else if (dirty > 0) status = { cls: 'dirty', text: `게시 안 한 수정 ${dirty}군데`, act: 'publish' };
+  else if (unpublished > 0) status = { cls: 'warn', text: '사이트에 아직 안 올라갔어요 · 다시 게시', act: 'publish' };
   else if (pub.phase === 'done') status = { cls: 'ok', text: '사이트에 반영됐어요' };
   else if (pub.phase === 'sent') status = { cls: 'ok', text: '올렸어요 · 잠시 뒤 반영돼요' };
 

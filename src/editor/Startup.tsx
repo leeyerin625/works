@@ -88,7 +88,7 @@ export function Startup({ onDone }: { onDone: (r: StartupResult) => void }) {
             <div class="estart__act">
               {g.actions.includes('login') && (
                 <EBtn icon="external" onClick={() => run(true)} disabled={busy}>
-                  GitHub 로그인
+                  {g.loginLabel ?? 'GitHub 로그인'}
                 </EBtn>
               )}
               {g.actions.includes('retry') && (

@@ -3,7 +3,7 @@
  *  - 화면에서 고치면 바로 여기 반영하고(그래서 화면이 바로 바뀐다), 잠시 뒤 PC의 content/ 파일로 저장한다.
  *  - 저장할 때 파일마다 rev를 같이 보내 다른 창·다른 PC에서 바뀐 파일을 덮어쓰지 않는다.
  */
-import { api, ApiError } from './api';
+import { api, ApiError, type Unpublished } from './api';
 import { itemPath, listPath, pagePath, parseContent, SITE_PATH, type ParsedContent } from '../shared/content';
 import type { Block, Item, List, ListKind, ListWithItems, Page, Row, RowLayout, SiteSettings } from '../shared/types';
 import { blockFitMessage, blockFitsCell, cellWidths, LAYOUT_CELLS, newList, newRow } from '../shared/defaults';
@@ -22,6 +22,8 @@ export class EditorStore {
   saving = false;
   saveError: ApiError | null = null;
   dirty = 0;
+  /** 올리기에 실패해 PC에만 남은 게시 */
+  unpublished: Unpublished = { count: 0, messages: [] };
   private pending = new Map<string, unknown | null>();
   private timer: ReturnType<typeof setTimeout> | null = null;
   private flushing: Promise<void> | null = null;
@@ -55,8 +57,9 @@ export class EditorStore {
 
   async refreshChanges() {
     try {
-      const r = await api<{ files: unknown[] }>('GET', '/api/changes');
+      const r = await api<{ files: unknown[]; unpublished?: Unpublished }>('GET', '/api/changes');
       this.dirty = r.files.length;
+      this.unpublished = r.unpublished ?? { count: 0, messages: [] };
       this.emit();
     } catch {
       /* 게시 정보는 다음 기회에 */

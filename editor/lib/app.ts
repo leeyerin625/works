@@ -22,6 +22,7 @@ import {
   repoBytes,
   repoState,
   restore,
+  unpublished,
 } from './git';
 import { ApiError, JsonResponse, checkGuard, isObject, readBody, readJson, sendError, sendJson } from './http';
 import { createLogger, editorDir, type Logger } from './log';
@@ -466,7 +467,14 @@ const routes: Route[] = [
   {
     method: 'GET',
     re: /^\/api\/changes$/,
-    run: async (ctx) => ({ ok: true, files: await ctx.lock.run(() => contentChanges(ctx.root)) }),
+    run: async (ctx) => {
+      const branch = readSiteConfig(ctx.root).branch;
+      return await ctx.lock.run(async () => ({
+        ok: true,
+        files: await contentChanges(ctx.root),
+        unpublished: await unpublished(ctx.root, branch),
+      }));
+    },
   },
   {
     method: 'POST',

@@ -23,6 +23,7 @@ export const MESSAGES: Record<string, string> = {
   E_NOT_REPO: SYNC_MESSAGES.E_NOT_REPO,
   E_OFFLINE: '인터넷에 연결할 수 없어요. 연결을 확인한 뒤 다시 시도해 주세요.',
   E_AUTH: SYNC_MESSAGES.E_AUTH,
+  E_DENIED: SYNC_MESSAGES.E_DENIED,
   E_CONFLICT: SYNC_MESSAGES.E_CONFLICT,
   E_SYNC: SYNC_MESSAGES.E_SYNC,
 

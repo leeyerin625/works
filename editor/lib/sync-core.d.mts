@@ -18,7 +18,7 @@ export interface GitRunOptions {
   env?: Record<string, string>;
 }
 
-export type GitErrorCode = 'E_NO_GIT' | 'E_NOT_REPO' | 'E_AUTH' | 'E_OFFLINE' | 'E_CONFLICT';
+export type GitErrorCode = 'E_NO_GIT' | 'E_NOT_REPO' | 'E_AUTH' | 'E_DENIED' | 'E_OFFLINE' | 'E_CONFLICT';
 
 export interface SyncResult {
   ok: boolean;
@@ -27,6 +27,8 @@ export interface SyncResult {
   detail?: string;
   /** 겹친 파일 (저장소 기준 경로) */
   conflicts?: string[];
+  /** 권한 없음(E_DENIED)일 때 로그인돼 있던 계정 */
+  account?: string;
 }
 
 export const SYNC_MESSAGES: {
@@ -35,6 +37,7 @@ export const SYNC_MESSAGES: {
   E_NOT_REPO: string;
   E_OFFLINE: string;
   E_AUTH: string;
+  E_DENIED: string;
   E_CONFLICT: string;
   E_CONFLICT_KEPT: string;
   E_SYNC: string;
@@ -45,6 +48,12 @@ export function runGit(cwd: string, args: string[], opts?: GitRunOptions): Promi
 export function maskSecrets(text: string): string;
 export function gitDetail(r: GitResult | string, lines?: number): string;
 export function classifyGitError(r: GitResult): GitErrorCode | null;
+export function deniedAccount(r: GitResult | string): string;
+export function remoteOwner(root: string): Promise<string>;
+export function deniedMessage(account?: string, owner?: string): string;
+export function githubAccounts(root: string): Promise<string[]>;
+export function pinWorkingAccount(root: string, branch: string, accounts?: string[]): Promise<string>;
+export function isLoginProblem(code: string | null | undefined): boolean;
 export function checkRepo(root: string): Promise<SyncResult | null>;
 export function rebaseInProgress(root: string): Promise<boolean>;
 export function unmergedPaths(root: string): Promise<string[]>;

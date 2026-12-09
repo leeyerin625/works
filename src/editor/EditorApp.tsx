@@ -362,6 +362,7 @@ export function EditorApp() {
             pageId={pageId}
             goPage={goPage}
             dirty={store.dirty}
+            unpublished={store.unpublished.count}
             saving={store.saving}
             saveFailed={!!store.saveError && store.saveError.code !== 'E_CONFLICT_FILE'}
             pub={pub}
@@ -467,7 +468,7 @@ function GuideDialog({ title, err, onClose, toast }: { title?: string; err: ApiE
         <>
           {g.actions.includes('login') && (
             <EBtn kind="secondary" icon="external" onClick={() => void api('POST', '/api/login').catch(() => {})}>
-              GitHub 로그인
+              {g.loginLabel ?? 'GitHub 로그인'}
             </EBtn>
           )}
           <EBtn onClick={onClose}>확인</EBtn>

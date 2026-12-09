@@ -6,6 +6,10 @@ export interface Guide {
   title: string;
   body: string;
   actions: GuideAction[];
+  /** 로그인 버튼 글자 (기본: GitHub 로그인) */
+  loginLabel?: string;
+  /** 서버가 보낸 안내(계정 이름 등이 들어 있음)를 본문 앞에 쓴다 */
+  useMessage?: boolean;
 }
 
 const G: Record<string, Guide> = {
@@ -33,6 +37,13 @@ const G: Record<string, Guide> = {
     title: 'GitHub에 로그인해 주세요',
     body: '아래 버튼을 누르면 브라우저에서 GitHub 로그인이 열려요. 로그인한 뒤 "다시 시도"를 눌러 주세요.',
     actions: ['login', 'retry', 'continue'],
+  },
+  E_DENIED: {
+    title: '다른 GitHub 계정으로 로그인해 주세요',
+    body: '로그인 창이 열리면 브라우저에 그 계정으로 로그인돼 있는지 먼저 확인해 주세요. 다른 계정으로 로그인돼 있으면 github.com에서 로그아웃한 뒤 다시 눌러 주세요.',
+    actions: ['login', 'retry', 'continue'],
+    loginLabel: '다른 계정으로 로그인',
+    useMessage: true,
   },
   E_CONFLICT: {
     title: '최신 내용을 합치지 못했어요',
@@ -95,6 +106,8 @@ const G: Record<string, Guide> = {
 };
 
 export function guideFor(code: string | undefined, fallbackMessage = ''): Guide {
-  if (code && G[code]) return G[code];
+  const g = code ? G[code] : undefined;
+  if (g?.useMessage && fallbackMessage) return { ...g, body: `${fallbackMessage} ${g.body}` };
+  if (g) return g;
   return { title: '문제가 생겼어요', body: fallbackMessage || '잠시 뒤 다시 시도해 주세요.', actions: ['retry', 'report'] };
 }

@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { revOf } from '../../editor/lib/content-files';
+import { githubAccounts, pinWorkingAccount } from '../../editor/lib/sync-core.mjs';
 import {
   api,
   git,
@@ -152,6 +153,41 @@ describe('publish', () => {
 
       const state = await api(r, 'GET', '/api/state');
       expect(state.body.repo.ahead).toBe(1);
+      expect((await api(r, 'GET', '/api/changes')).body.unpublished).toEqual({ count: 1, messages: ['my edit'] });
+    },
+    T,
+  );
+
+  it(
+    'E_DENIED: 권한 없는 계정이면 로그인 대신 권한 안내. 수정은 "아직 안 올라간 게시"로 남고 다음 게시에 올라간다',
+    async () => {
+      const { fx, r } = await setup();
+      // GitHub가 쓰기 권한 없는 계정에 돌려주는 거절을 흉내 낸다
+      const hook = path.join(fx.remote, 'hooks', 'pre-receive');
+      fs.writeFileSync(hook, '#!/bin/sh\necho "Permission to leeyerin625/works.git denied to someone-else." >&2\nexit 1\n', { mode: 0o755 });
+      const before = remoteHead(fx);
+      await save(r, fx.pc, 'site.json', { format: 1, logoText: 'laptop edit' });
+
+      const pub = await api(r, 'POST', '/api/publish', { message: '로고 글자 바꿈' });
+      expect(pub.status, JSON.stringify(pub.body)).toBe(502);
+      expect(pub.body).toMatchObject({ ok: false, code: 'E_DENIED', account: 'someone-else' });
+      expect(pub.body.message).toContain('(someone-else)');
+      expect(pub.body.message).not.toMatch(/커밋|푸시|브랜치/);
+      expect(remoteHead(fx)).toBe(before);
+
+      // 바뀐 곳(마지막 커밋과의 차이)에는 없지만 '아직 안 올라간 게시'로 보인다
+      const changes = await api(r, 'GET', '/api/changes');
+      expect(changes.body.files).toEqual([]);
+      expect(changes.body.unpublished).toEqual({ count: 1, messages: ['로고 글자 바꿈'] });
+      expect(readJsonFile(cpath(fx.pc, 'site.json'))).toMatchObject({ logoText: 'laptop edit' });
+
+      // 권한이 생기면 새 수정 없이도 다시 게시해서 올릴 수 있다
+      fs.rmSync(hook);
+      const again = await api(r, 'POST', '/api/publish', { message: 'unused' });
+      expect(again.status, JSON.stringify(again.body)).toBe(200);
+      expect(again.body.commit).toBe(git(fx.pc, 'rev-parse', 'HEAD'));
+      expect(remoteHead(fx)).toBe(again.body.commit);
+      expect((await api(r, 'GET', '/api/changes')).body.unpublished).toEqual({ count: 0, messages: [] });
     },
     T,
   );
@@ -202,6 +238,31 @@ describe('publish', () => {
       expect(pub.body.code).toBe('E_GIT_IDENTITY');
       // 이 저장소에 이름을 몰래 넣지 않았다
       expect(() => git(fx.pc, 'config', '--get', 'user.name')).toThrow();
+    },
+    T,
+  );
+});
+
+describe('GitHub 계정 고르기 (pinWorkingAccount)', () => {
+  it(
+    '올리기 권한이 확인된 계정을 이 사이트 폴더 설정에만 적는다',
+    async () => {
+      fx = makeGitFixture();
+      const key = 'credential.https://github.com.username';
+      // 시험 환경에는 Git Credential Manager 설정이 없다 → 고를 계정도 없다
+      expect(await githubAccounts(fx.pc)).toEqual([]);
+      expect(await pinWorkingAccount(fx.pc, 'main')).toBe('');
+      expect(() => git(fx!.pc, 'config', '--local', '--get', key)).toThrow();
+
+      expect(await pinWorkingAccount(fx.pc, 'main', ['yerin'])).toBe('yerin');
+      expect(git(fx.pc, 'config', '--local', '--get', key)).toBe('yerin');
+      // 이미 적힌 계정이면 바꾼 것이 없다
+      expect(await pinWorkingAccount(fx.pc, 'main', ['yerin'])).toBe('');
+
+      // 온라인이 앞서 있어 올릴 내용이 어긋나도 권한은 통과한 것으로 본다
+      publishFromOther(fx, 'pages/home.json', { format: 1, id: 'home', title: 'newer', rows: [] });
+      expect(await pinWorkingAccount(fx.pc, 'main', ['other-account'])).toBe('other-account');
+      expect(git(fx.pc, 'config', '--local', '--get', key)).toBe('other-account');
     },
     T,
   );
