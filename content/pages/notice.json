@@ -1,5 +1,5 @@
 {
-  "format": 1,
+  "format": 3,
   "id": "notice",
   "slug": "notice",
   "title": "Notice",
@@ -19,8 +19,23 @@
           "variant": "list",
           "head": {
             "eyebrow": "NOTICE",
-            "title": "공지",
-            "desc": ""
+            "title": {
+              "c": [
+                {
+                  "t": "게시글"
+                }
+              ]
+            },
+            "desc": {
+              "c": [
+                {
+                  "t": "공지·카드뉴스·뉴스기사"
+                }
+              ]
+            },
+            "caution": {
+              "c": []
+            }
           },
           "props": {
             "source": {

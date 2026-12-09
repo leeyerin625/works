@@ -1,5 +1,5 @@
 {
-  "format": 1,
+  "format": 3,
   "id": "collabs",
   "kind": "collab",
   "name": "협업 작가·업체",
@@ -7,6 +7,10 @@
     {
       "id": "cat_c1",
       "name": "개발"
+    },
+    {
+      "id": "cat_c5",
+      "name": "디자인"
     },
     {
       "id": "cat_c2",
@@ -21,10 +25,6 @@
       "name": "3D"
     },
     {
-      "id": "cat_c5",
-      "name": "디자인"
-    },
-    {
       "id": "cat_c6",
       "name": "기획"
     },
@@ -35,6 +35,10 @@
     {
       "id": "cat_18c0bao82d",
       "name": "음향"
+    },
+    {
+      "id": "cat_shgi0iypmv",
+      "name": "기타"
     }
   ],
   "order": [

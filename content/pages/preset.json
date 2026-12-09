@@ -18,28 +18,33 @@
           "type": "pageTitle",
           "variant": "default",
           "head": {
-            "eyebrow": "PROJECT MENU",
+            "eyebrow": "MENU",
             "title": {
               "c": [
                 {
-                  "t": "Menu"
+                  "t": "의뢰 메뉴판"
                 }
               ]
             },
             "desc": {
               "c": [
                 {
-                  "t": "신청 가능한 프로젝트 메뉴판"
+                  "t": "의뢰 신청을 위한 메뉴 목록"
                 }
               ]
             },
             "caution": {
-              "c": []
+              "c": [
+                {
+                  "t": "메뉴판에 없는 의뢰 내용은 문의주세요."
+                }
+              ]
             }
           },
           "props": {
             "listIds": [
-              "presets"
+              "presets",
+              "packages"
             ]
           }
         }
@@ -57,10 +62,18 @@
           "head": {
             "eyebrow": "",
             "title": {
-              "c": []
+              "c": [
+                {
+                  "t": "Project Menu"
+                }
+              ]
             },
             "desc": {
-              "c": []
+              "c": [
+                {
+                  "t": "프로젝트 단위 신청"
+                }
+              ]
             },
             "caution": {
               "c": []
@@ -93,11 +106,11 @@
           "type": "circles",
           "variant": "grid5",
           "head": {
-            "eyebrow": "PAKAGE",
+            "eyebrow": "",
             "title": {
               "c": [
                 {
-                  "t": "패키지"
+                  "t": "Package Menu"
                 }
               ]
             },

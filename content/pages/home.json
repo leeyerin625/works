@@ -96,7 +96,7 @@
             "title": {
               "c": [
                 {
-                  "t": "공지"
+                  "t": "게시글"
                 }
               ]
             },
@@ -117,7 +117,7 @@
               "sort": "new"
             },
             "filterBar": true,
-            "limit": 5,
+            "limit": 3,
             "more": "link",
             "open": "detail",
             "morePageId": "about"
@@ -135,7 +135,7 @@
           "type": "presets",
           "variant": "grid4",
           "head": {
-            "eyebrow": "PURCHASE MENU",
+            "eyebrow": "PROJECT MENU",
             "title": {
               "c": [
                 {
@@ -163,6 +163,45 @@
             "limit": 4,
             "more": "link",
             "open": "link",
+            "morePageId": "preset"
+          }
+        }
+      ]
+    },
+    {
+      "id": "row_58os8tp83n",
+      "layout": "1",
+      "band": false,
+      "cells": [
+        {
+          "id": "b_bdykiwwq89",
+          "type": "circles",
+          "variant": "grid4",
+          "head": {
+            "eyebrow": "PAKAGE MENU",
+            "title": {
+              "c": [
+                {
+                  "t": "패키지 메뉴판"
+                }
+              ]
+            },
+            "desc": {
+              "c": []
+            },
+            "caution": {
+              "c": []
+            }
+          },
+          "props": {
+            "source": {
+              "mode": "manual",
+              "refs": []
+            },
+            "filterBar": false,
+            "limit": 4,
+            "more": "link",
+            "open": "detail",
             "morePageId": "preset"
           }
         }

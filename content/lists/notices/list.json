@@ -1,5 +1,5 @@
 {
-  "format": 1,
+  "format": 3,
   "id": "notices",
   "kind": "post",
   "name": "공지",
@@ -15,6 +15,10 @@
     {
       "id": "cat_rjhakyv83j",
       "name": "카드뉴스"
+    },
+    {
+      "id": "cat_of8motuusz",
+      "name": "뉴스기사"
     }
   ],
   "order": []
