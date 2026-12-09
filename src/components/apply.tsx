@@ -1,7 +1,7 @@
 /** 패키지 신청 폼 (06-2) + 신청 서버에 닿지 않을 때 메일로 보내기 (06-3) */
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useSite } from '../app/ctx';
-import type { PackageItem, PackageTier } from '../shared/types';
+import type { ApplyTarget } from '../shared/types';
 import { Btn, IconBtn, Img } from './ui';
 import { Icon } from './Icon';
 import { copyText } from '../blocks/basic';
@@ -40,7 +40,7 @@ const PRIVACY = '수집 항목: 이름, 이메일, 디스코드 · 목적: 신�
 
 type Phase = 'form' | 'sending' | 'done' | 'fallback';
 
-export function ApplyForm({ pkg, tier, onClose }: { pkg: PackageItem; tier: PackageTier | null; onClose: () => void }) {
+export function ApplyForm({ target, onClose }: { target: ApplyTarget; onClose: () => void }) {
   const { data, edit } = useSite();
   const { applyUrl, turnstileSiteKey } = data.config;
   const ownerEmail = data.site.contacts.find((c) => c.type === 'email')?.value ?? '';
@@ -53,7 +53,22 @@ export function ApplyForm({ pkg, tier, onClose }: { pkg: PackageItem; tier: Pack
   const [copied, setCopied] = useState(false);
   const tsRef = useRef<HTMLDivElement>(null);
   const widget = useRef<string | null>(null);
+  const dlg = useRef<HTMLDivElement>(null);
   useEscape(onClose);
+
+  // 가격표에서는 Modal 없이 App 맨 위에서 열리므로 화면 잠금·포커스를 직접 맡는다.
+  // 패키지 상세 창(Modal) 위에서 열렸다면 이미 잠겨 있으니, 닫을 때 그 잠금은 풀지 않는다.
+  useEffect(() => {
+    const html = document.documentElement;
+    const wasLocked = html.classList.contains('locked');
+    const prev = document.activeElement as HTMLElement | null;
+    html.classList.add('locked');
+    dlg.current?.focus();
+    return () => {
+      if (!wasLocked) html.classList.remove('locked');
+      prev?.focus?.();
+    };
+  }, []);
 
   useEffect(() => {
     if (!online || phase !== 'form') return;
@@ -94,9 +109,8 @@ export function ApplyForm({ pkg, tier, onClose }: { pkg: PackageItem; tier: Pack
     return !Object.keys(e).length;
   };
 
-  const tierLabel = tier ? `${tier.name} · ${tier.price}` : pkg.priceFrom;
   const mailBody = [
-    `패키지: ${pkg.name}${tier ? ` (${tier.name} · ${tier.price})` : ''}`,
+    `패키지: ${target.name}${target.tier ? ` (${target.tier})` : ''}`,
     `이름: ${v.name}`,
     `이메일: ${v.email}`,
     v.discord ? `디스코드: ${v.discord}` : '',
@@ -106,7 +120,7 @@ export function ApplyForm({ pkg, tier, onClose }: { pkg: PackageItem; tier: Pack
   ]
     .filter((l, i) => l !== '' || i === 4)
     .join('\n');
-  const mailto = `mailto:${ownerEmail}?subject=${encodeURIComponent(`[패키지 신청] ${pkg.name} · ${v.name || '이름'}`)}&body=${encodeURIComponent(mailBody)}`;
+  const mailto = `mailto:${ownerEmail}?subject=${encodeURIComponent(`[패키지 신청] ${target.name} · ${v.name || '이름'}`)}&body=${encodeURIComponent(mailBody)}`;
 
   const submit = async (e: Event) => {
     e.preventDefault();
@@ -126,9 +140,9 @@ export function ApplyForm({ pkg, tier, onClose }: { pkg: PackageItem; tier: Pack
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          packageId: pkg.id,
-          packageName: pkg.name,
-          tier: tier ? `${tier.name} · ${tier.price}` : '',
+          packageId: target.id,
+          packageName: target.name,
+          tier: target.tier,
           name: v.name.trim(),
           email: v.email.trim(),
           discord: v.discord.trim(),
@@ -157,7 +171,7 @@ export function ApplyForm({ pkg, tier, onClose }: { pkg: PackageItem; tier: Pack
 
   return (
     <div class="mwrap mwrap--apply" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div class="modal modal--apply" role="dialog" aria-modal="true" aria-label="패키지 신청하기">
+      <div class="modal modal--apply" role="dialog" aria-modal="true" aria-label="패키지 신청하기" tabIndex={-1} ref={dlg}>
         <span class="sheet-grip" aria-hidden="true" />
         <div class="ap__head">
           <h2>{phase === 'fallback' ? '메일로 신청하기' : phase === 'done' ? '신청을 보냈어요' : '패키지 신청하기'}</h2>
@@ -204,11 +218,11 @@ export function ApplyForm({ pkg, tier, onClose }: { pkg: PackageItem; tier: Pack
             <p class="ap__sub">연락처를 남겨주시면 담당자가 확인 후 연락드려요.</p>
             <div class="ap__sum">
               <span class="ap__th">
-                <Img media={pkg.avatar} alt="" />
+                <Img media={target.avatar} alt="" />
               </span>
               <span>
-                <strong>{pkg.name}</strong>
-                <span>{tierLabel}</span>
+                <strong>{target.name}</strong>
+                {target.tier && <span>{target.tier}</span>}
               </span>
             </div>
             <Field label="이름 또는 닉네임" req err={errs.name}>

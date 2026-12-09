@@ -1,7 +1,7 @@
 import type { Block } from '../shared/types';
 import { Hero } from './Hero';
 import { Banner, Contact, PageTitle, Shortcuts, TextImage } from './basic';
-import { Cards, Career, Circles, Posts, Presets } from './lists';
+import { Cards, Career, Circles, Posts, Presets, Pricing } from './lists';
 import { blockAnchor } from '../shared/href';
 
 export function BlockView({ block }: { block: Block }) {
@@ -39,6 +39,9 @@ export function BlockView({ block }: { block: Block }) {
       break;
     case 'contact':
       inner = <Contact block={block} />;
+      break;
+    case 'pricing':
+      inner = <Pricing block={block} />;
       break;
     default:
       return null;

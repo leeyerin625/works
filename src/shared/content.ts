@@ -2,7 +2,7 @@
  * content/ 파일 묶음 ↔ 사이트 내용(SiteData). 브라우저(편집기)와 Node(빌드·편집기 서버)에서 함께 쓴다.
  */
 import type { Item, List, ListWithItems, Page, SiteConfig, SiteData, SiteSettings } from './types';
-import { migrateItem, migrateList, migratePage, migrateSite } from './migrate';
+import { fixPackageBlocks, migrateItem, migrateList, migratePage, migrateSite } from './migrate';
 
 export const SITE_PATH = 'site.json';
 export const pagePath = (id: string) => `pages/${id}.json`;
@@ -82,6 +82,8 @@ export function parseContent(files: Record<string, unknown>): ParsedContent {
       problems.push({ path: f.path, message: (e as Error).message });
     }
   }
+  // 패키지를 연결한 원형 블록은 목록 종류를 알아야 고칠 수 있어서 목록을 다 읽은 뒤에 바꾼다
+  for (const page of pages) fixPackageBlocks(page, (id) => lists[id]?.list.kind);
   for (const entry of Object.values(lists)) entry.items.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
   const order = new Map(site.pageOrder.map((id, i) => [id, i]));
   pages.sort((a, b) => (order.get(a.id) ?? 999) - (order.get(b.id) ?? 999) || a.id.localeCompare(b.id));

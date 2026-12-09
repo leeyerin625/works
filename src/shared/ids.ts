@@ -16,6 +16,7 @@ export const ID_PREFIX = {
   package: 'k',
   post: 'n',
   career: 'r',
+  pricingRow: 'pr',
   row: 'row',
   block: 'b',
   category: 'cat',

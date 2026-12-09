@@ -2,6 +2,7 @@
 import { expect, it } from 'vitest';
 import { FormatError, migrateBlock, migrateItem, migratePage } from '../../src/shared/migrate';
 import { newBlock } from '../../src/shared/defaults';
+import { FORMAT_VERSION } from '../../src/shared/types';
 import type { BannerBlock, HeroBlock, PostItem, PresetItem, TextImageBlock, WorkItem } from '../../src/shared/types';
 
 it('형식 2 블록 글을 칸마다 바꾼다', () => {
@@ -38,7 +39,7 @@ it('손으로 고친 이상한 값도 읽힌다', () => {
 it('항목 긴 글', () => {
   const w = migrateItem({ format: 2, id: 'w1', body: '**굵게**' }, 'work') as WorkItem;
   expect(w.body).toEqual({ blocks: [{ p: [{ t: '굵게', m: { b: 1 } }] }] });
-  expect(w.format).toBe(3);
+  expect(w.format).toBe(FORMAT_VERSION);
   expect((migrateItem({ id: 'p1', body: null }, 'post') as PostItem).body).toEqual({ blocks: [] });
   expect((migrateItem({ id: 'p2' }, 'preset') as PresetItem).body).toEqual({ blocks: [] });
 });
@@ -50,5 +51,5 @@ it('새 블록 기본값도 서식 글', () => {
 });
 
 it('더 새 형식은 거절', () => {
-  expect(() => migratePage({ format: 4, id: 'x' })).toThrow(FormatError);
+  expect(() => migratePage({ format: FORMAT_VERSION + 1, id: 'x' })).toThrow(FormatError);
 });

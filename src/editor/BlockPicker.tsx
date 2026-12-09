@@ -1,4 +1,4 @@
-/** E03 블록 넣기: 11종 중 고르기 → (목록 블록이면) 목록 고르기·새 목록 만들기 */
+/** E03 블록 넣기: 12종 중 고르기 → (목록 블록이면) 목록 고르기·새 목록 만들기 */
 import { useState } from 'preact/hooks';
 import type { BlockType, ListKind } from '../shared/types';
 import { BLOCK_DESC, BLOCK_LABEL, BLOCK_LIST_KINDS, blockFitMessage, blockFitsCell, isListBlockType, LIST_KIND_LABEL, newBlock, type CellWidth } from '../shared/defaults';
@@ -8,7 +8,7 @@ import { store } from './store';
 import { useEd } from './ectx';
 import { emptyLine, isEmptyLine, lineFromText } from '../shared/rich';
 
-const ORDER: BlockType[] = ['hero', 'pageTitle', 'banner', 'textImage', 'cards', 'presets', 'circles', 'posts', 'career', 'shortcuts', 'contact'];
+const ORDER: BlockType[] = ['hero', 'pageTitle', 'banner', 'textImage', 'cards', 'presets', 'pricing', 'circles', 'posts', 'career', 'shortcuts', 'contact'];
 const ICON: Record<BlockType, IconName> = {
   hero: 'sparkle',
   pageTitle: 'file',
@@ -21,6 +21,7 @@ const ICON: Record<BlockType, IconName> = {
   career: 'clock',
   shortcuts: 'arrowUpRight',
   contact: 'mail',
+  pricing: 'tag',
 };
 
 export function BlockPicker({ pageId, rowIndex, cellIndex, width, onClose }: { pageId: string; rowIndex: number; cellIndex: number; width: CellWidth; onClose: () => void }) {

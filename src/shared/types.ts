@@ -9,10 +9,12 @@
  *
  * 모든 파일에는 `format`(형식 버전)이 있다. 형식이 바뀌면 shared/migrate.ts가 옛 형식을 새 형식으로 고친다.
  *   형식 3: 블록 제목·설명·본문 같은 글은 서식 글(RichLine), 항목의 긴 글은 RichDoc (아래 '서식 글').
+ *   형식 4: 가격표 목록(pricing)과 가격표 목록 블록(pricing)을 더했다. 옛 형식에서 바꿀 것은 없다.
+ *   형식 5: 가격표 목록을 패키지로 합쳤다(가격표 항목·등급 포함 내용·패키지 원형 블록을 읽을 때 바꾼다).
  * 개발자용 공개 설정은 저장소 루트의 site.config.json(SiteConfig)에, 비밀 값은 .editor/keys.json에 둔다.
  */
 
-export const FORMAT_VERSION = 3;
+export const FORMAT_VERSION = 5;
 
 // ---------- 공통 ----------
 
@@ -219,7 +221,8 @@ export type BlockType =
   | 'posts'
   | 'career'
   | 'shortcuts'
-  | 'contact';
+  | 'contact'
+  | 'pricing';
 
 /** 모든 블록 공통: 영문 작은 제목, 제목, 설명 한 줄 */
 export interface BlockHead {
@@ -309,6 +312,7 @@ export type PresetsBlock = BlockBase<'presets', 'grid4' | 'grid3', ListBlockSett
 export type CirclesBlock = BlockBase<'circles', 'grid5' | 'grid4' | 'carousel', ListBlockSettings>;
 export type PostsBlock = BlockBase<'posts', 'list' | 'cards', ListBlockSettings>;
 export type CareerBlock = BlockBase<'career', 'default', ListBlockSettings>;
+export type PricingBlock = BlockBase<'pricing', 'default', ListBlockSettings>;
 
 export interface ShortcutButton {
   id: string;
@@ -343,9 +347,10 @@ export type Block =
   | PostsBlock
   | CareerBlock
   | ShortcutsBlock
-  | ContactBlock;
+  | ContactBlock
+  | PricingBlock;
 
-export type ListBlock = CardsBlock | PresetsBlock | CirclesBlock | PostsBlock | CareerBlock;
+export type ListBlock = CardsBlock | PresetsBlock | CirclesBlock | PostsBlock | CareerBlock | PricingBlock;
 
 // ---------- 목록 · 카테고리 · 항목 ----------
 
@@ -451,7 +456,10 @@ export interface PackageTier {
   price: string;
   /** 가격 아래 작은 글씨 (예: VAT 별도) */
   note: string;
-  features: string[];
+  /** 표의 설명 칸 첫 줄, 굵게 (예: 배너 디자인) */
+  headline: string;
+  /** 표의 설명 칸 나머지, 줄바꿈 그대로 */
+  desc: string;
   recommended: boolean;
 }
 
@@ -467,11 +475,15 @@ export interface PackageItem extends ItemBase<'package'> {
   summary: string;
   avatar: StillMedia | null;
   banner: StillMedia | null;
-  /** 시작 가격 표기 (예: ₩650,000~) */
-  priceFrom: string;
   members: PackageMember[];
-  /** 최대 3단 */
+  /** 표의 열. 최대 4개 */
   tiers: PackageTier[];
+  /** 설명 행의 왼쪽 이름. 모든 등급의 headline·desc가 비면 이 행은 안 보인다 */
+  descLabel: string;
+  /** 표의 행: 등급끼리 비교할 내용 */
+  rows: PackageRow[];
+  /** 신청 버튼 글자 */
+  buttonLabel: string;
   steps: PackageStep[];
   /** 과정 아래 안내 (예: 총 소요 기간 약 8~10주) */
   stepsNote: string;
@@ -501,7 +513,25 @@ export interface CareerItem extends ItemBase<'career'> {
   tag: string;
 }
 
+export interface PackageRow {
+  id: string;
+  /** 왼쪽 이름 (예: 상업적 이용 가능, 작업일) */
+  label: string;
+  /** check: 값이 있으면 ✓, 없으면 — / text: 글자 그대로(줄바꿈 가능) */
+  type: 'check' | 'text';
+  /** 등급 id → 값. check는 '1' 또는 '' */
+  cells: Record<string, string>;
+}
+
 export type Item = WorkItem | PresetItem | CollabItem | PackageItem | PostItem | CareerItem;
+
+/** 신청서에 넘기는 값 (패키지 표·상세 창). tier는 신청 서버로 가는 등급 글자, 없으면 '' */
+export interface ApplyTarget {
+  id: string;
+  name: string;
+  tier: string;
+  avatar: StillMedia | null;
+}
 
 export type ItemOfKind<K extends ListKind> = Extract<Item, { kind: K }>;
 

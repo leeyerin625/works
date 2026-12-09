@@ -330,6 +330,7 @@ function ListSettings({ block, setProps }: { block: ListBlock; setProps: (p: Par
               <Select value={s.morePageId ?? ''} onChange={(morePageId) => setProps({ morePageId })} options={[{ value: '', label: '페이지 고르기' }, ...store.pages.map((p) => ({ value: p.id, label: p.title }))]} />
             )}
           </Field>
+          {block.type !== 'pricing' && (
           <Field label="항목을 누르면">
             <Radio
               value={s.open}
@@ -349,6 +350,7 @@ function ListSettings({ block, setProps }: { block: ListBlock; setProps: (p: Par
               }
             />
           </Field>
+          )}
         </>
       )}
     </>

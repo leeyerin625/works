@@ -115,6 +115,8 @@ export function validateContent(c: Pick<ParsedContent, 'site' | 'pages' | 'lists
     for (const it of lw.items) {
       if (it.categoryIds.some((c) => !cats.has(c)))
         warnings.push({ path: `lists/${id}/items/${it.id}.json`, message: '지워진 카테고리에 들어 있어요 (그 카테고리는 안 보여요)' });
+      if (it.kind === 'package' && !it.hidden && !it.deletedAt && !it.tiers.length)
+        warnings.push({ path: `lists/${id}/items/${it.id}.json`, message: '등급이 없는 패키지예요 (표 대신 신청하기 버튼만 보여요)' });
     }
   }
 

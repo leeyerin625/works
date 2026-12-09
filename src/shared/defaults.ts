@@ -18,6 +18,10 @@ import { emptyDoc, emptyLine, lineFromLegacy } from './rich';
 const inl = (s: string) => lineFromLegacy(s, 'inline');
 const txt = (s: string) => lineFromLegacy(s, 'plain');
 
+/** 패키지 표 기본 글자 */
+export const PRICING_DESC_LABEL = '패키지 설명';
+export const PRICING_BUTTON_LABEL = '구매하기';
+
 export const LIST_KIND_LABEL: Record<ListKind, string> = {
   work: '작품',
   preset: '프리셋',
@@ -39,6 +43,7 @@ export const BLOCK_LABEL: Record<BlockType, string> = {
   career: '경력',
   shortcuts: '바로가기 버튼',
   contact: '연락처',
+  pricing: '메뉴판 목록',
 };
 
 export const BLOCK_DESC: Record<BlockType, string> = {
@@ -48,11 +53,12 @@ export const BLOCK_DESC: Record<BlockType, string> = {
   textImage: '소개 글과 이미지를 나란히',
   cards: '작품 카드를 격자나 가로 넘기기로',
   presets: '프리셋 썸네일·가격 카드',
-  circles: '협업 작가·패키지를 원형 이미지로',
+  circles: '협업 작가를 원형 이미지로',
   posts: '공지·작업 일지 같은 게시글',
   career: '년·월 최신순 경력 줄',
   shortcuts: '다른 페이지로 가는 큰 카드·버튼',
   contact: '이메일 복사·디스코드·유튜브·X',
+  pricing: '패키지 등급·가격 비교표 + 신청 버튼',
 };
 
 export const VARIANT_LABEL: Record<string, string> = {
@@ -86,6 +92,7 @@ export const BLOCK_VARIANTS: Record<BlockType, string[]> = {
   career: ['default'],
   shortcuts: ['bigCards', 'buttons'],
   contact: ['cards', 'panel'],
+  pricing: ['default'],
 };
 
 /** 목록을 보여 주는 블록이 쓸 수 있는 목록 종류 */
@@ -93,12 +100,13 @@ export const BLOCK_LIST_KINDS: Partial<Record<BlockType, ListKind[]>> = {
   hero: ['work'],
   cards: ['work'],
   presets: ['preset'],
-  circles: ['collab', 'package'],
+  circles: ['collab'],
   posts: ['post'],
   career: ['career'],
+  pricing: ['package'],
 };
 
-export const LIST_BLOCK_TYPES: BlockType[] = ['cards', 'presets', 'circles', 'posts', 'career'];
+export const LIST_BLOCK_TYPES: BlockType[] = ['cards', 'presets', 'circles', 'posts', 'career', 'pricing'];
 
 export function isListBlockType(t: BlockType): boolean {
   return LIST_BLOCK_TYPES.includes(t);
@@ -140,6 +148,7 @@ export function blockFitsCell(type: BlockType, width: CellWidth): boolean {
       return width === 'full';
     case 'cards':
     case 'presets':
+    case 'pricing':
       return width !== 'third';
     default:
       return true;
@@ -148,7 +157,7 @@ export function blockFitsCell(type: BlockType, width: CellWidth): boolean {
 
 export function blockFitMessage(type: BlockType): string {
   if (type === 'hero' || type === 'pageTitle') return '이 블록은 한 칸 줄에만 넣을 수 있어요';
-  if (type === 'cards' || type === 'presets') return '이 블록은 넓은 칸이나 반 칸에만 넣을 수 있어요';
+  if (type === 'cards' || type === 'presets' || type === 'pricing') return '이 블록은 넓은 칸이나 반 칸에만 넣을 수 있어요';
   return '';
 }
 
@@ -234,6 +243,8 @@ export function newBlock(type: BlockType, listIds: string[] = [], kind: ListKind
         head: { eyebrow: 'CONTACT', title: inl('Contact'), desc: emptyLine() },
         props: { contactIds: [] },
       };
+    case 'pricing':
+      return { id, type, variant: 'default', head, props: { ...defaultListSettings(listIds, kind), limit: 0, more: 'none' } };
   }
 }
 
@@ -332,9 +343,11 @@ export function newItem<K extends ListKind>(kind: K): ItemOfKind<K> {
         summary: '',
         avatar: null,
         banner: null,
-        priceFrom: '',
         members: [],
         tiers: [],
+        descLabel: PRICING_DESC_LABEL,
+        rows: [],
+        buttonLabel: PRICING_BUTTON_LABEL,
         steps: [],
         stepsNote: '',
         examples: [],

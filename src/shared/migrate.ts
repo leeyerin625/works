@@ -5,6 +5,7 @@
  * 형식을 바꿀 때는 FORMAT_VERSION을 올리고 여기에 옛 형식 → 새 형식 변환을 더한다.
  *   형식 2 → 3: 블록 글은 칸마다 정한 해석(toLine의 inline/plain)으로, 항목 긴 글은 toDoc으로 서식 글이 된다.
  *   이미 서식 글이면 정리(sanitize)만 한다.
+ *   형식 4 → 5: 가격표 목록·항목(pricing)은 패키지로, 등급의 포함 내용(features)은 설명(desc)으로 읽는다. 시작 가격(priceFrom)은 지운다.
  */
 import { FORMAT_VERSION } from './types';
 import type {
@@ -18,7 +19,8 @@ import type {
   Row,
   SiteSettings,
 } from './types';
-import { BLOCK_VARIANTS, LAYOUT_CELLS, newBlock, newItem } from './defaults';
+import { BLOCK_VARIANTS, LAYOUT_CELLS, LIST_BLOCK_TYPES, newBlock, newItem, PRICING_BUTTON_LABEL, PRICING_DESC_LABEL } from './defaults';
+import { cleanRows, PRICING_MAX_COLUMNS } from './pricing';
 import { isEmptyLine, toDoc, toLine } from './rich';
 
 export class FormatError extends Error {}
@@ -115,7 +117,7 @@ export function migrateBlock(raw: any): Block {
     b.props.body = toLine(b.props.body, 'inline');
   }
   if (b.type === 'banner') b.props.text = toLine(b.props.text, 'inline');
-  if (['cards', 'presets', 'circles', 'posts', 'career'].includes(b.type)) {
+  if (LIST_BLOCK_TYPES.includes(b.type)) {
     b.props = { ...b.props, ...migrateListSettings(raw.props, base.props as ListBlockSettings) };
   }
   if (b.type === 'hero') b.props.slides = arr(b.props.slides);
@@ -149,7 +151,8 @@ export function migratePage(raw: any): Page {
 
 export function migrateList(raw: any): List {
   checkFormat(raw, `목록 ${raw?.id ?? ''}`);
-  const kind = raw.kind as ListKind;
+  // 형식 4의 가격표 목록은 패키지 목록으로 읽는다
+  const kind = (raw.kind === 'pricing' ? 'package' : raw.kind) as ListKind;
   return {
     format: FORMAT_VERSION,
     id: str(raw.id),
@@ -164,6 +167,17 @@ export function migrateList(raw: any): List {
 export function migrateItem(raw: any, kind: ListKind): Item {
   checkFormat(raw, `항목 ${raw?.id ?? ''}`);
   const base: any = newItem(kind);
+  // 형식 4의 가격표 항목은 패키지로: 제목 → 이름, 열 → 등급 (열 id가 등급 id가 되어 행 값이 그대로 맞는다)
+  if (kind === 'package' && (raw.kind === 'pricing' || Array.isArray(raw.columns))) {
+    const { title, columns, ...rest } = raw;
+    raw = {
+      ...rest,
+      name: str(rest.name || title),
+      tiers: Array.isArray(columns)
+        ? columns.map((c: any) => ({ id: c?.id, name: c?.name, price: c?.price, headline: c?.headline, desc: c?.desc, note: '', recommended: false }))
+        : rest.tiers,
+    };
+  }
   const item: any = { ...base, ...raw, kind, format: FORMAT_VERSION };
   item.hidden = bool(raw.hidden);
   if (kind === 'work' || kind === 'preset' || kind === 'post') item.body = toDoc(raw.body);
@@ -182,16 +196,26 @@ export function migrateItem(raw: any, kind: ListKind): Item {
     };
   }
   if (kind === 'package') {
-    const lines = (v: unknown) =>
-      Array.isArray(v) ? v.map((x) => str(x)).filter(Boolean) : str(v).split('\n').map((s) => s.trim()).filter(Boolean);
-    item.tiers = item.tiers.map((t: any) => ({
-      id: str(t?.id),
-      name: str(t?.name),
-      price: str(t?.price),
-      note: str(t?.note),
-      features: lines(t?.features),
-      recommended: bool(t?.recommended),
-    }));
+    item.name = str(item.name);
+    item.summary = str(item.summary);
+    item.tiers = item.tiers.slice(0, PRICING_MAX_COLUMNS).map((t: any) => {
+      // 옛 등급의 포함 내용은 설명 칸으로 (설명이 이미 있으면 그대로 둔다)
+      const features = Array.isArray(t?.features) ? t.features.map((x: unknown) => str(x)).filter(Boolean).join('\n') : str(t?.features);
+      const desc = str(t?.desc);
+      return {
+        id: str(t?.id),
+        name: str(t?.name),
+        price: str(t?.price),
+        note: str(t?.note),
+        headline: str(t?.headline),
+        desc: desc.trim() ? desc : features,
+        recommended: bool(t?.recommended),
+      };
+    });
+    item.rows = cleanRows(raw.rows, item.tiers.map((t: { id: string }) => t.id));
+    item.descLabel = str(raw.descLabel).trim() ? str(raw.descLabel) : PRICING_DESC_LABEL;
+    item.buttonLabel = str(raw.buttonLabel).trim() ? str(raw.buttonLabel) : PRICING_BUTTON_LABEL;
+    delete item.priceFrom;
     item.steps = item.steps.map((s: any) => ({ id: str(s?.id), title: str(s?.title), duration: str(s?.duration) }));
     item.members = item.members.map((m: any) => ({
       ref: m?.ref?.listId && m?.ref?.itemId ? { listId: str(m.ref.listId), itemId: str(m.ref.itemId) } : null,
@@ -203,4 +227,38 @@ export function migrateItem(raw: any, kind: ListKind): Item {
     item.applyOpen = raw.applyOpen !== false;
   }
   return item as Item;
+}
+
+// ---------- 패키지를 연결한 원형 블록 → 메뉴판 목록 ----------
+
+/**
+ * 원형 블록은 협업 목록용이고 패키지는 메뉴판 목록으로 보여 준다.
+ * 목록 종류는 블록 하나만 봐서는 알 수 없어서, 목록을 다 읽은 뒤 페이지마다 불러 그 자리에서 고친다.
+ * 패키지만 연결했으면 메뉴판 블록으로 바꾸고, 섞여 있으면 패키지 연결만 뺀다. 칸 폭은 보지 않는다.
+ */
+export function fixPackageBlocks(page: Page, kindOf: (listId: string) => ListKind | undefined): void {
+  const fix = (b: Block): Block => {
+    if (b.type !== 'circles') return b;
+    const props = b.props as ListBlockSettings;
+    const source = props.source;
+    const toMenu = (): Block => ({ id: b.id, type: 'pricing', variant: 'default', head: b.head, props: b.props }) as unknown as Block;
+    if (source.mode === 'auto') {
+      const known = source.listIds.filter((id) => kindOf(id) !== undefined);
+      if (known.length === 0) return b;
+      if (known.every((id) => kindOf(id) === 'package')) return toMenu();
+      if (known.some((id) => kindOf(id) === 'package')) {
+        source.listIds = source.listIds.filter((id) => kindOf(id) !== 'package');
+        if (source.listIds.length !== 1) props.filterBar = false;
+        source.categoryId = null; // 분류가 패키지 목록 것일 수 있다
+      }
+      return b;
+    }
+    const known = source.refs.filter((r) => kindOf(r.listId) !== undefined);
+    if (known.length === 0) return b;
+    if (known.every((r) => kindOf(r.listId) === 'package')) return toMenu();
+    source.refs = source.refs.filter((r) => kindOf(r.listId) !== 'package');
+    return b;
+  };
+  for (const row of page.rows) row.cells = row.cells.map((c) => (c ? fix(c) : c));
+  page.shelf = page.shelf.map(fix);
 }

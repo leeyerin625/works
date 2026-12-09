@@ -1,8 +1,8 @@
-/** 목록 항목 카드: 작품 카드, 프리셋 카드, 원형(협업·패키지), 게시글, 경력 */
+/** 목록 항목 카드: 작품 카드, 프리셋 카드, 원형(협업), 게시글, 경력 */
 import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import { useSite } from '../app/ctx';
-import type { Block, CareerItem, CollabItem, Item, List, PackageItem, PostItem, PresetItem, WorkItem } from '../shared/types';
+import type { Block, CareerItem, CollabItem, Item, List, PostItem, PresetItem, WorkItem } from '../shared/types';
 import { coverOf, isVideoLink } from '../shared/media';
 import { fmtDate, fmtPrice, fmtYm } from '../shared/format';
 import { safeUrl } from '../shared/href';
@@ -150,15 +150,12 @@ export function PresetCard({
   );
 }
 
-/** 원형 이미지 + 이름 + 보조 글씨. 협업은 링크, 패키지는 상세 창 */
-export function CircleItem({ list, item, onOpen }: { list: List; item: CollabItem | PackageItem; onOpen: () => void }) {
+/** 원형 이미지 + 이름 + 보조 글씨. 링크가 있으면 링크, 없으면 상세 창 */
+export function CircleItem({ list, item, onOpen }: { list: List; item: CollabItem; onOpen: () => void }) {
   const { edit } = useSite();
   const [revealed, setRevealed] = useState(false);
-  const isCollab = item.kind === 'collab';
-  const sub = isCollab
-    ? [...catNames(list, item.categoryIds), AUD_LABEL[item.audience]].filter(Boolean).join(' · ')
-    : [...catNames(list, item.categoryIds), item.priceFrom].filter(Boolean).join(' · ');
-  const benefit = isCollab ? item.benefit : '';
+  const sub = [...catNames(list, item.categoryIds), AUD_LABEL[item.audience]].filter(Boolean).join(' · ');
+  const benefit = item.benefit;
   const inner = (
     <>
       <span class="circ__av">
@@ -174,7 +171,7 @@ export function CircleItem({ list, item, onOpen }: { list: List; item: CollabIte
       )}
     </>
   );
-  if (isCollab && item.url && !edit) {
+  if (item.url && !edit) {
     return (
       <a
         class={`circ${revealed ? ' circ--rev' : ''}`}

@@ -1,7 +1,7 @@
 import { createContext } from 'preact';
 import { useContext } from 'preact/hooks';
 import type { ComponentChildren, FunctionComponent } from 'preact';
-import type { Block, Item, List, ListBlock, ListWithItems, Page, RichLine, Row, SiteConfig, SiteSettings } from '../shared/types';
+import type { ApplyTarget, Block, Item, List, ListBlock, ListWithItems, Page, RichLine, Row, SiteConfig, SiteSettings } from '../shared/types';
 import type { TagName } from '../components/ui';
 import type { LinkContext } from '../shared/href';
 import type { Selected } from '../shared/select';
@@ -20,6 +20,8 @@ export interface UiApi {
   openItem(itemId: string, scope?: string[]): void;
   /** 이미지만 크게 보기 */
   openLightbox(entries: Selected[], index: number): void;
+  /** 신청서 열기 (가격표의 '구매하기'). 블록 칸 안에 갇히지 않게 App 맨 위에 그린다 */
+  openApply(target: ApplyTarget): void;
   toast(message: string): void;
 }
 
@@ -42,7 +44,7 @@ export interface EditApi {
   /** 항목 위에 얹는 수정·숨기기·삭제 */
   ItemTools: FunctionComponent<{ list: List; item: Item; block: Block }>;
   /** 목록 끝의 '+ 추가' 칸 */
-  AddTile: FunctionComponent<{ block: ListBlock; variant: 'card' | 'preset' | 'circle' | 'row' }>;
+  AddTile: FunctionComponent<{ block: ListBlock; variant: 'card' | 'preset' | 'circle' | 'row' | 'table' }>;
   /** 필터 막대의 카테고리 고치기 */
   CategoryTools: FunctionComponent<{ list: List; block: Block }>;
   /** 히어로·직접 고르기 블록이 비어 있을 때 */

@@ -2,7 +2,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useSite } from '../app/ctx';
-import type { GalleryEntry, Item, List, PackageItem, PostItem, PresetItem, WorkItem } from '../shared/types';
+import type { GalleryEntry, Item, List, PackageItem, PackageTier, PostItem, PresetItem, WorkItem } from '../shared/types';
 import { isVideoLink, mediaUrl, videoEmbedUrl, videoThumbUrl } from '../shared/media';
 import { fmtDate, fmtPrice } from '../shared/format';
 import { safeUrl } from '../shared/href';
@@ -15,18 +15,28 @@ import { Lines } from './rich';
 import { RichDocView } from './richtext';
 import { isEmptyDoc } from '../shared/rich';
 import { ApplyForm } from './apply';
+import { PricingTable } from './pricing';
+import { pricingApplyTarget } from '../shared/pricing';
 import { resolveRef } from '../shared/select';
 
 // ---------- 창 껍데기 ----------
 
+// 창이 겹치면 Esc는 가장 나중에 연 창만 닫는다 (예: 패키지 상세 창 위의 신청서)
+const escStack: { current: () => void }[] = [];
+function onEscKey(e: KeyboardEvent) {
+  if (e.key === 'Escape') escStack[escStack.length - 1]?.current();
+}
 export function useEscape(onClose: () => void) {
+  const ref = useRef(onClose);
+  ref.current = onClose;
   useEffect(() => {
-    const h = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+    if (!escStack.length) window.addEventListener('keydown', onEscKey);
+    escStack.push(ref);
+    return () => {
+      escStack.splice(escStack.indexOf(ref), 1);
+      if (!escStack.length) window.removeEventListener('keydown', onEscKey);
     };
-    window.addEventListener('keydown', h);
-    return () => window.removeEventListener('keydown', h);
-  }, [onClose]);
+  }, []);
 }
 
 export function Modal({
@@ -298,9 +308,7 @@ function PresetDetail({ list, item, onClose }: { list: List; item: PresetItem; o
 
 function PackageDetail({ list, item }: { list: List; item: PackageItem }) {
   const { data, mediaBase, ui } = useSite();
-  const [tierId, setTier] = useState(item.tiers.find((t) => t.recommended)?.id ?? item.tiers[0]?.id ?? '');
-  const [applying, setApplying] = useState(false);
-  const tier = item.tiers.find((t) => t.id === tierId);
+  const [applying, setApplying] = useState<PackageTier | null | false>(false);
   const examples = item.examples;
   const email = data.site.contacts.find((c) => c.type === 'email')?.value ?? '';
   return (
@@ -347,36 +355,17 @@ function PackageDetail({ list, item }: { list: List; item: PackageItem }) {
           </div>
         </section>
       )}
-      {item.tiers.length > 0 && (
-        <section class="kd__sec">
-          <h3>패키지 구성 및 가격</h3>
-          <div class="kd__tiers" role="radiogroup" aria-label="구성 고르기">
-            {item.tiers.map((t) => (
-              <button
-                type="button"
-                role="radio"
-                aria-checked={t.id === tierId}
-                class={`tier${t.id === tierId ? ' tier--on' : ''}${t.recommended ? ' tier--rec' : ''}`}
-                onClick={() => setTier(t.id)}
-              >
-                <span class="tier__n">{t.name}</span>
-                {t.recommended && <span class="tier__rec">추천</span>}
-                <strong class="tier__p">{t.price}</strong>
-                {t.note && <span class="tier__note">{t.note}</span>}
-                <hr />
-                <ul>
-                  {t.features.filter(Boolean).map((f) => (
-                    <li>
-                      <Icon name="check" size={16} stroke={2.2} />
-                      {f}
-                    </li>
-                  ))}
-                </ul>
-              </button>
-            ))}
-          </div>
-        </section>
-      )}
+      <section class="kd__sec">
+        <h3>패키지 구성 및 가격</h3>
+        <div class="kd__menu">
+          <PricingTable item={item} head={false} onBuy={(t) => setApplying(t)} />
+        </div>
+        {email && (
+          <a class="kd__ask" href={`mailto:${email}?subject=${encodeURIComponent(`[패키지 문의] ${item.name}`)}`}>
+            메일로 문의하기
+          </a>
+        )}
+      </section>
       {item.steps.length > 0 && (
         <section class="kd__sec">
           <h3>작업 과정 및 기간</h3>
@@ -445,23 +434,7 @@ function PackageDetail({ list, item }: { list: List; item: PackageItem }) {
           )}
         </section>
       )}
-      <div class="kd__bar">
-        <div class="kd__sel">
-          <small>{tier ? '선택한 구성' : '시작 가격'}</small>
-          <strong>{tier ? `${tier.name} · ${tier.price}` : item.priceFrom}</strong>
-        </div>
-        <div class="kd__act">
-          {email && (
-            <Btn kind="ghost" size="lg" href={`mailto:${email}?subject=${encodeURIComponent(`[패키지 문의] ${item.name}`)}`} class="hide-m">
-              문의하기
-            </Btn>
-          )}
-          <Btn size="lg" iconRight="arrowRight" onClick={() => setApplying(true)} disabled={!item.applyOpen}>
-            {item.applyOpen ? '신청하기' : '지금은 신청을 받지 않아요'}
-          </Btn>
-        </div>
-      </div>
-      {applying && <ApplyForm pkg={item} tier={tier ?? null} onClose={() => setApplying(false)} />}
+      {applying !== false && <ApplyForm target={pricingApplyTarget(item, applying)} onClose={() => setApplying(false)} />}
     </div>
   );
 }

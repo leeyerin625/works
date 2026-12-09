@@ -17,15 +17,15 @@ function career(id: string, ym: string): CareerItem {
 }
 
 describe('migrateItem: 여러 카테고리', () => {
-  it('형식 버전은 3', () => {
-    expect(FORMAT_VERSION).toBe(3);
+  it('형식 버전은 5', () => {
+    expect(FORMAT_VERSION).toBe(5);
   });
 
   it('옛 categoryId 하나를 배열로 바꾼다', () => {
     const it = migrateItem({ format: 1, id: 'c1', categoryId: 'cat_a' }, 'collab');
     expect(it.categoryIds).toEqual(['cat_a']);
     expect('categoryId' in it).toBe(false);
-    expect(it.format).toBe(3);
+    expect(it.format).toBe(FORMAT_VERSION);
   });
 
   it('옛 categoryId가 null이면 빈 배열', () => {

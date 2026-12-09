@@ -2,13 +2,14 @@
 import type { ComponentChildren } from 'preact';
 import { useCallback, useEffect, useMemo, useState } from 'preact/hooks';
 import { SiteContext, useSite, type EditApi, type SiteContextValue, type UiApi, type ViewData } from './ctx';
-import type { Page, Row } from '../shared/types';
+import type { ApplyTarget, Page, Row } from '../shared/types';
 import { cellWidths } from '../shared/defaults';
 import type { Selected } from '../shared/select';
 import { BlockView } from '../blocks';
 import { A, IconBtn, Img } from '../components/ui';
 import { CONTACT_ICON, Icon } from '../components/Icon';
 import { ItemModal, Lightbox } from '../components/modals';
+import { ApplyForm } from '../components/apply';
 import { ContactLink } from '../blocks/basic';
 import { pageUrl } from '../shared/href';
 
@@ -191,6 +192,7 @@ export function App({ data, pageId, base, mediaBase, edit = null, after, syncUrl
   const page = data.pages.find((p) => p.id === pageId) ?? data.pages[0];
   const [modal, setModal] = useState<{ id: string; scope: string[] } | null>(null);
   const [lightbox, setLightbox] = useState<{ entries: Selected[]; index: number } | null>(null);
+  const [apply, setApply] = useState<ApplyTarget | null>(null);
   const [toast, setToast] = useState<{ msg: string; n: number } | null>(null);
 
   useEffect(() => {
@@ -225,6 +227,9 @@ export function App({ data, pageId, base, mediaBase, edit = null, after, syncUrl
       },
       openLightbox(entries, index) {
         setLightbox({ entries, index });
+      },
+      openApply(target) {
+        setApply(target);
       },
       toast(msg) {
         setToast((t) => ({ msg, n: (t?.n ?? 0) + 1 }));
@@ -263,6 +268,7 @@ export function App({ data, pageId, base, mediaBase, edit = null, after, syncUrl
         <Footer />
         {modal && <ItemModal itemId={modal.id} scope={modal.scope} onClose={closeModal} />}
         {lightbox && <Lightbox entries={lightbox.entries} index={lightbox.index} onClose={() => setLightbox(null)} />}
+        {apply && <ApplyForm target={apply} onClose={() => setApply(null)} />}
         {toast && (
           <div class="toast" role="status" key={toast.n}>
             <Icon name="check" size={16} stroke={2.4} />
@@ -283,7 +289,7 @@ export function NotFound({ data, base, mediaBase }: { data: ViewData; base: stri
     base,
     mediaBase,
     link: { base, pages: data.pages },
-    ui: { openItem() {}, openLightbox() {}, toast() {} },
+    ui: { openItem() {}, openLightbox() {}, openApply() {}, toast() {} },
     edit: null,
   };
   return (

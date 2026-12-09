@@ -1,4 +1,4 @@
-/** 목록 블록: 카드 목록, 프리셋 목록, 원형 목록, 게시글 목록, 경력 */
+/** 목록 블록: 카드 목록, 프리셋 목록, 원형 목록, 게시글 목록, 경력, 가격표 목록 */
 import { useSite } from '../app/ctx';
 import type {
   CardsBlock,
@@ -12,12 +12,15 @@ import type {
   PostsBlock,
   PresetItem,
   PresetsBlock,
+  PricingBlock,
   WorkItem,
 } from '../shared/types';
 import type { Selected } from '../shared/select';
 import { safeUrl } from '../shared/href';
 import { BlockHeadView, Empty, FilterBar, MoreButton, SeeAll, useCarousel, useListState, type ListState } from '../components/listing';
 import { CareerRow, CircleItem, ItemFrame, PostCard, PostRow, PresetCard, WorkCard, presetBuyUrl } from '../components/cards';
+import { PricingTable } from '../components/pricing';
+import { pricingApplyTarget } from '../shared/pricing';
 
 function useOpen(block: ListBlock, st: ListState) {
   const { ui, edit } = useSite();
@@ -39,7 +42,7 @@ function useOpen(block: ListBlock, st: ListState) {
   };
 }
 
-function AddTile({ block, variant }: { block: ListBlock; variant: 'card' | 'preset' | 'circle' | 'row' }) {
+function AddTile({ block, variant }: { block: ListBlock; variant: 'card' | 'preset' | 'circle' | 'row' | 'table' }) {
   const { edit } = useSite();
   return edit ? <edit.AddTile block={block} variant={variant} /> : null;
 }
@@ -117,7 +120,7 @@ export function Presets({ block }: { block: PresetsBlock }) {
   );
 }
 
-// ---------- 원형 목록 (협업·패키지) ----------
+// ---------- 원형 목록 (협업) ----------
 
 export function Circles({ block }: { block: CirclesBlock }) {
   const { edit } = useSite();
@@ -127,7 +130,7 @@ export function Circles({ block }: { block: CirclesBlock }) {
   const isCar = block.variant === 'carousel';
   const items = st.shown.map((e, i) => (
     <ItemFrame list={e.list} item={e.item} block={block} class={isCar ? 'car__it car__it--circ' : undefined}>
-      <CircleItem list={e.list} item={e.item as CollabItem | PackageItem} onOpen={open(e, i)} />
+      <CircleItem list={e.list} item={e.item as CollabItem} onOpen={open(e, i)} />
     </ItemFrame>
   ));
   return (
@@ -204,6 +207,38 @@ export function Career({ block }: { block: CareerBlock }) {
         {!st.shown.length && !edit && <Empty />}
         <MoreButton st={st} />
       </div>
+    </div>
+  );
+}
+
+// ---------- 가격표 목록 ----------
+
+export function Pricing({ block }: { block: PricingBlock }) {
+  const { ui, edit } = useSite();
+  const st = useListState(block);
+  return (
+    <div class="lb lb--pricing">
+      <BlockHeadView block={block} right={<SeeAll block={block} />} />
+      <FilterBar block={block} st={st} />
+      {block.props.filterBar && st.singleList && <hr class="lb__hr" />}
+      {st.shown.map((e) => {
+        const item = e.item as PackageItem;
+        return (
+          // key: 칩을 바꿔 순서가 달라져도 휴대폰에서 고른 등급(PricingTable 안 상태)이 다른 가격표로 옮겨 가지 않게
+          <ItemFrame key={item.id} list={e.list} item={item} block={block}>
+            {/* 편집 화면에서는 신청서 대신 입력 창 */}
+            <PricingTable
+              item={item}
+              onBuy={(tier) => (edit ? edit.editItem(e.list, item) : ui.openApply(pricingApplyTarget(item, tier)))}
+              onDetail={() => ui.openItem(item.id, st.all.map((x) => x.item.id))}
+            />
+          </ItemFrame>
+        );
+      })}
+      <AddTile block={block} variant="table" />
+      {!st.shown.length && !edit && <Empty />}
+      <MoreButton st={st} />
+      <MobileSeeAll block={block} />
     </div>
   );
 }

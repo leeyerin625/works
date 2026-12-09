@@ -1499,6 +1499,18 @@ html.editor body {
   font-size: 11px;
   font-weight: 800;
 }
+/* 메뉴판 목록: 항목 버튼이 표 머리('자세히 보기'·대표 이미지)를 덮지 않게 표 위에 버튼 줄 자리를 둔다 */
+.lb--pricing .it {
+  padding-top: 36px;
+}
+.lb--pricing .eitem__acts {
+  top: 0;
+  right: 0;
+}
+.lb--pricing .eitem__hid {
+  top: 5px;
+  left: 0;
+}
 .it--hidden > :not(.eitem) {
   opacity: 0.4;
 }
@@ -1536,6 +1548,10 @@ html.editor body {
 .eadd--row {
   min-height: 64px;
   border-radius: 12px;
+}
+.eadd--table {
+  min-height: 160px;
+  border-radius: 18px;
 }
 .eadd__in {
   display: flex;
@@ -2033,17 +2049,10 @@ html.editor body {
   opacity: 0.45;
 }
 .emember,
-.etier,
 .ecareer {
   display: flex;
   flex-direction: column;
   gap: 8px;
-}
-.etier {
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--bg);
 }
 .emember__custom {
   display: flex;
@@ -2876,4 +2885,101 @@ html.editor .mwrap {
   color: var(--t2);
   font-size: 14px;
   line-height: 1.6;
+}
+
+/* ---------- 가격표 입력 창 (ItemForm의 PricingFields) ---------- */
+
+.epr {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.epcols {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px;
+}
+.epcol {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+}
+.epcol__h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--t3);
+}
+.epcol__h > span {
+  display: flex;
+}
+.epcol-add {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 160px;
+  border: 1.5px dashed var(--line2);
+  border-radius: 12px;
+  background: none;
+  color: var(--t2);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.epcol-add:hover {
+  border-color: var(--eo);
+  color: var(--eo);
+}
+.eprows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+.eprow {
+  display: grid;
+  /* 줄마다 따로 된 grid라 이름 줄과 칸이 맞도록 종류·버튼 칸은 폭을 정해 둔다 */
+  grid-template-columns: minmax(140px, 1.2fr) 112px repeat(var(--n), minmax(96px, 1fr)) 96px;
+  gap: 6px;
+  align-items: center;
+  min-width: calc(374px + var(--n) * 102px);
+}
+.eprow--head {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--t3);
+}
+.eprow--head > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.eprow .etextarea {
+  min-height: 40px;
+  padding: 8px 10px;
+  resize: vertical;
+}
+.eprow .eseg {
+  flex-wrap: nowrap;
+  align-self: center;
+}
+.eprow .eseg__i {
+  padding: 6px 9px;
+  white-space: nowrap;
+}
+.eprow__check {
+  display: flex;
+  justify-content: center;
+}
+.eprow__acts {
+  display: flex;
 }

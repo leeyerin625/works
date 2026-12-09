@@ -12,11 +12,14 @@ import type {
   PackageMember,
   PostItem,
   PresetItem,
+  PackageRow,
+  PackageTier,
   StillMedia,
   WorkItem,
 } from '../shared/types';
 import { LIST_KIND_LABEL, newItem } from '../shared/defaults';
 import { ID_PREFIX, newId } from '../shared/ids';
+import { changeRowType, isChecked, newTier, PRICING_MAX_COLUMNS, pricingStarter, removeColumn } from '../shared/pricing';
 import { isVideoLink } from '../shared/media';
 import { Icon } from '../components/Icon';
 import { Check, Dialog, EBtn, EIcon, Field, HrefInput, Input, MediaGrid, Note, Section, Seg, Select, ShortVideo, SingleImage, TextArea, Toggle } from './fields';
@@ -53,7 +56,8 @@ export function ItemForm({
   const kind: ListKind = lw?.list.kind ?? 'work';
   const [d, setD] = useState<Item>(() => {
     if (existing) return structuredClone(existing);
-    const it = newItem(kind);
+    // 새 패키지는 예시 등급·행으로 시작한다
+    const it: Item = kind === 'package' ? { ...newItem('package'), ...pricingStarter() } : newItem(kind);
     it.categoryIds = categoryId ? [categoryId] : [];
     return it;
   });
@@ -68,6 +72,8 @@ export function ItemForm({
     let it = d;
     const req = it.kind === 'collab' || it.kind === 'package' ? (it as CollabItem).name : (it as WorkItem).title;
     if (!req?.trim()) return setErr(it.kind === 'collab' || it.kind === 'package' ? '이름을 적어 주세요' : '제목을 적어 주세요');
+    if (it.kind === 'package' && !it.tiers.length) return setErr('등급을 하나 이상 넣어 주세요');
+    if (it.kind === 'package' && it.tiers.some((t) => !t.name.trim())) return setErr('등급 이름을 모두 적어 주세요');
     if (it.kind === 'work' || it.kind === 'preset') it = { ...it, thumb: firstStill((it as WorkItem).gallery) } as Item;
     if (isNew) store.addItem(listId, it);
     else store.updateItem(listId, it);
@@ -445,94 +451,71 @@ function MemberRow({ m, set }: { m: PackageMember; set: (v: PackageMember) => vo
 function PackageFields({ d, set, listId }: FP<PackageItem>) {
   const p = (patch: Partial<PackageItem>) => set(patch as Partial<Item>);
   return (
-    <Cols
-      left={
-        <>
-          <div class="erow2">
-            <Section title="원형 이미지">
-              <SingleImage value={d.avatar} onChange={(avatar) => p({ avatar })} round />
+    <>
+      <Cols
+        left={
+          <>
+            <div class="erow2">
+              <Section title="대표 이미지" sub="표 제목 왼쪽에 작게 보여요">
+                <SingleImage value={d.avatar} onChange={(avatar) => p({ avatar })} round />
+              </Section>
+              <Section title="상세 창 위 배너" sub="가로로 긴 이미지">
+                <SingleImage value={d.banner} onChange={(banner) => p({ banner })} wide />
+              </Section>
+            </div>
+            <Section title="참여 작가" sub="협업 목록에서 고르거나 직접 입력">
+              <ListEditor
+                items={d.members}
+                onChange={(members) => p({ members })}
+                add={() => ({ ref: null, name: '', avatar: null, url: '', role: '' })}
+                addLabel="작가 추가"
+                render={(m, s) => <MemberRow m={m} set={s} />}
+              />
             </Section>
-            <Section title="상세 창 위 배너" sub="가로로 긴 이미지">
-              <SingleImage value={d.banner} onChange={(banner) => p({ banner })} wide />
+            <Section title="작업 예시 이미지">
+              <MediaGrid value={d.examples} onChange={(examples) => p({ examples })} firstLabel="" />
             </Section>
-          </div>
-          <Section title="참여 작가" sub="협업 목록에서 고르거나 직접 입력">
-            <ListEditor
-              items={d.members}
-              onChange={(members) => p({ members })}
-              add={() => ({ ref: null, name: '', avatar: null, url: '', role: '' })}
-              addLabel="작가 추가"
-              render={(m, s) => <MemberRow m={m} set={s} />}
-            />
-          </Section>
-          <Section title="작업 예시 이미지">
-            <MediaGrid value={d.examples} onChange={(examples) => p({ examples })} firstLabel="" />
-          </Section>
-        </>
-      }
-      right={
-        <>
-          <Field label="이름" req>
-            <Input value={d.name} onChange={(name) => p({ name })} autoFocus />
-          </Field>
-          <Field label="한 줄 소개">
-            <Input value={d.summary} onChange={(summary) => p({ summary })} />
-          </Field>
-          <div class="erow2">
-            <CategorySelect listId={listId} value={d.categoryIds} onChange={(categoryIds) => set({ categoryIds })} />
-            <Field label="시작 가격 표기">
-              <Input value={d.priceFrom} onChange={(priceFrom) => p({ priceFrom })} placeholder="예: ₩300,000~" />
+          </>
+        }
+        right={
+          <>
+            <Field label="이름" req>
+              <Input class="epk__name" value={d.name} onChange={(name) => p({ name })} autoFocus />
             </Field>
-          </div>
-          <Section title="구성 · 가격" sub="최대 3단">
-            <ListEditor
-              items={d.tiers}
-              max={3}
-              onChange={(tiers) => p({ tiers })}
-              add={() => ({ id: newId(ID_PREFIX.tier), name: '', price: '', note: '', features: [], recommended: false })}
-              addLabel="구성 추가"
-              render={(t, s) => (
-                <div class="etier">
+            <Field label="한 줄 소개">
+              <Input value={d.summary} onChange={(summary) => p({ summary })} />
+            </Field>
+            <div class="erow2">
+              <CategorySelect listId={listId} value={d.categoryIds} onChange={(categoryIds) => set({ categoryIds })} />
+            </div>
+            <Section title="작업 과정 · 기간">
+              <ListEditor
+                items={d.steps}
+                onChange={(steps) => p({ steps })}
+                add={() => ({ id: newId(ID_PREFIX.step), title: '', duration: '' })}
+                addLabel="단계 추가"
+                render={(st, s) => (
                   <div class="erow2">
-                    <Input value={t.name} onChange={(name) => s({ ...t, name })} placeholder="이름 (예: Standard)" />
-                    <Input value={t.price} onChange={(price) => s({ ...t, price })} placeholder="가격 (예: ₩550,000)" />
+                    <Input value={st.title} onChange={(title) => s({ ...st, title })} placeholder="단계 (예: 시안 작업)" />
+                    <Input value={st.duration} onChange={(duration) => s({ ...st, duration })} placeholder="기간 (예: 1주)" />
                   </div>
-                  <Input value={t.note} onChange={(note) => s({ ...t, note })} placeholder="가격 아래 작은 글씨 (예: 작업 기간 약 4주)" />
-                  <TextArea value={t.features.join('\n')} onChange={(v) => s({ ...t, features: v.split('\n') })} rows={3} placeholder="포함 내용 (한 줄에 하나씩)" />
-                  <Check on={t.recommended} onChange={(recommended) => s({ ...t, recommended })}>
-                    추천 표시
-                  </Check>
-                </div>
-              )}
-            />
-          </Section>
-          <Section title="작업 과정 · 기간">
-            <ListEditor
-              items={d.steps}
-              onChange={(steps) => p({ steps })}
-              add={() => ({ id: newId(ID_PREFIX.step), title: '', duration: '' })}
-              addLabel="단계 추가"
-              render={(st, s) => (
-                <div class="erow2">
-                  <Input value={st.title} onChange={(title) => s({ ...st, title })} placeholder="단계 (예: 시안 작업)" />
-                  <Input value={st.duration} onChange={(duration) => s({ ...st, duration })} placeholder="기간 (예: 1주)" />
-                </div>
-              )}
-            />
-            <Input value={d.stepsNote} onChange={(stepsNote) => p({ stepsNote })} placeholder="과정 아래 안내 (선택)" />
-          </Section>
-          <div class="erow2">
-            <Field label="주의사항" hint="한 줄에 하나씩">
-              <TextArea value={d.cautions} onChange={(cautions) => p({ cautions })} rows={4} />
-            </Field>
-            <Field label="환불 규정" hint="한 줄에 하나씩">
-              <TextArea value={d.refund} onChange={(refund) => p({ refund })} rows={4} />
-            </Field>
-          </div>
-          <Toggle on={d.applyOpen} onChange={(applyOpen) => p({ applyOpen })} label="신청 받기" desc="끄면 '신청하기' 버튼이 '신청 마감'으로 바뀌어요" />
-        </>
-      }
-    />
+                )}
+              />
+              <Input value={d.stepsNote} onChange={(stepsNote) => p({ stepsNote })} placeholder="과정 아래 안내 (선택)" />
+            </Section>
+            <div class="erow2">
+              <Field label="주의사항" hint="한 줄에 하나씩">
+                <TextArea value={d.cautions} onChange={(cautions) => p({ cautions })} rows={4} />
+              </Field>
+              <Field label="환불 규정" hint="한 줄에 하나씩">
+                <TextArea value={d.refund} onChange={(refund) => p({ refund })} rows={4} />
+              </Field>
+            </div>
+          </>
+        }
+      />
+      <MenuFields d={d} p={p} />
+    </>
   );
 }
 
@@ -640,3 +623,115 @@ function CareerFields({ d, set }: { d: CareerItem; set: (p: Partial<Item>) => vo
 }
 
 export { HrefInput };
+
+// ---------- 가격표 ----------
+
+function swap<T>(a: T[], i: number, j: number): T[] {
+  if (j < 0 || j >= a.length) return a;
+  const b = [...a];
+  [b[i], b[j]] = [b[j], b[i]];
+  return b;
+}
+
+function MenuFields({ d, p }: { d: PackageItem; p: (patch: Partial<PackageItem>) => void }) {
+  const tiers = d.tiers;
+  const setTier = (i: number, patch: Partial<PackageTier>) => p({ tiers: tiers.map((c, j) => (j === i ? { ...c, ...patch } : c)) });
+  const setRow = (i: number, r: PackageRow) => p({ rows: d.rows.map((x, j) => (j === i ? r : x)) });
+  const dropTier = (id: string) => {
+    const next = removeColumn(d, id);
+    p({ tiers: next.tiers, rows: next.rows });
+  };
+  return (
+    <div class="epr">
+      <Section title="등급" sub={`표의 열 · 최대 ${PRICING_MAX_COLUMNS}개`}>
+        <div class="epcols">
+          {/* key: 빼기·옮기기 뒤 누른 버튼(포커스)이 엉뚱한 등급에 남지 않게 */}
+          {tiers.map((c, i) => (
+            <div class="epcol" key={c.id}>
+              <div class="epcol__h">
+                <strong>등급 {i + 1}</strong>
+                <span>
+                  <EIcon name="chevronLeft" label="왼쪽으로" onClick={() => p({ tiers: swap(tiers, i, i - 1) })} disabled={i === 0} />
+                  <EIcon name="chevronRight" label="오른쪽으로" onClick={() => p({ tiers: swap(tiers, i, i + 1) })} disabled={i === tiers.length - 1} />
+                  <EIcon name="trash" label="등급 빼기" danger onClick={() => dropTier(c.id)} />
+                </span>
+              </div>
+              <Input class="epcol__name" value={c.name} onChange={(name) => setTier(i, { name })} placeholder="이름 (예: STANDARD)" maxLength={30} />
+              <Input value={c.price} onChange={(price) => setTier(i, { price })} placeholder="가격 (예: 22,000원)" maxLength={28} />
+              <Input value={c.note} onChange={(note) => setTier(i, { note })} placeholder="가격 아래 작은 글씨 (예: VAT 별도)" />
+              <Input value={c.headline} onChange={(headline) => setTier(i, { headline })} placeholder="설명 첫 줄, 굵게 (예: 배너 디자인)" />
+              <TextArea value={c.desc} onChange={(desc) => setTier(i, { desc })} rows={3} placeholder="설명 (줄바꿈 그대로)" />
+              <Check on={c.recommended} onChange={(recommended) => setTier(i, { recommended })}>
+                추천 표시
+              </Check>
+            </div>
+          ))}
+          {tiers.length < PRICING_MAX_COLUMNS && (
+            <button
+              type="button"
+              class="epcol-add"
+              onClick={() => p({ tiers: [...tiers, newTier()] })}
+            >
+              <Icon name="plus" size={18} stroke={2.6} />
+              등급 추가
+            </button>
+          )}
+        </div>
+        <Field label="설명 행 이름" hint="등급마다 쓴 설명이 이 이름의 행에 보여요. 설명을 모두 비우면 행이 안 보여요">
+          <Input value={d.descLabel} onChange={(descLabel) => p({ descLabel })} placeholder="패키지 설명" />
+        </Field>
+      </Section>
+      <Section title="비교 행" sub="✓/— 는 있음·없음, 글자는 쓴 그대로 보여요">
+        <div class="eprows">
+          <div class="eprow eprow--head" style={{ ['--n' as any]: String(Math.max(1, tiers.length)) }}>
+            <span>이름</span>
+            <span>종류</span>
+            {tiers.map((c, i) => (
+              <span key={c.id}>{c.name || `등급 ${i + 1}`}</span>
+            ))}
+            <span />
+          </div>
+          {d.rows.map((r, i) => (
+            <div class="eprow" key={r.id} style={{ ['--n' as any]: String(Math.max(1, tiers.length)) }}>
+              <Input class="eprow__label" value={r.label} onChange={(label) => setRow(i, { ...r, label })} placeholder="예: 작업일" />
+              <Seg
+                value={r.type}
+                onChange={(type) => setRow(i, changeRowType(r, type))}
+                options={[
+                  { value: 'check', label: '✓/—' },
+                  { value: 'text', label: '글자' },
+                ]}
+              />
+              {tiers.map((c) =>
+                r.type === 'check' ? (
+                  <span class="eprow__check" key={c.id}>
+                    <Check on={isChecked(r.cells[c.id])} onChange={(on) => setRow(i, { ...r, cells: { ...r.cells, [c.id]: on ? '1' : '' } })}>
+                      <span class="sr">{c.name}</span>
+                    </Check>
+                  </span>
+                ) : (
+                  <TextArea key={c.id} value={r.cells[c.id] ?? ''} onChange={(v) => setRow(i, { ...r, cells: { ...r.cells, [c.id]: v } })} rows={1} placeholder={c.name} />
+                ),
+              )}
+              <span class="eprow__acts">
+                <EIcon name="chevronUp" label="위로" onClick={() => p({ rows: swap(d.rows, i, i - 1) })} disabled={i === 0} />
+                <EIcon name="chevronDown" label="아래로" onClick={() => p({ rows: swap(d.rows, i, i + 1) })} disabled={i === d.rows.length - 1} />
+                <EIcon name="trash" label="행 빼기" danger onClick={() => p({ rows: d.rows.filter((_, j) => j !== i) })} />
+              </span>
+            </div>
+          ))}
+        </div>
+        <button type="button" class="elink" onClick={() => p({ rows: [...d.rows, { id: newId(ID_PREFIX.pricingRow), label: '', type: 'text', cells: {} }] })}>
+          <Icon name="plus" size={14} stroke={2.6} />
+          행 추가
+        </button>
+      </Section>
+      <div class="erow2">
+        <Field label="버튼 글자">
+          <Input value={d.buttonLabel} onChange={(buttonLabel) => p({ buttonLabel })} placeholder="구매하기" maxLength={20} />
+        </Field>
+        <Toggle on={d.applyOpen} onChange={(applyOpen) => p({ applyOpen })} label="신청 받기" desc="끄면 버튼이 '지금은 신청을 받지 않아요'로 바뀌어요" />
+      </div>
+    </div>
+  );
+}

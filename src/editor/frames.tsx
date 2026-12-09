@@ -385,7 +385,7 @@ function AddButton({ block, label, compact }: { block: ListBlock; label: string;
   return null;
 }
 
-function AddTile({ block, variant }: { block: ListBlock; variant: 'card' | 'preset' | 'circle' | 'row' }) {
+function AddTile({ block, variant }: { block: ListBlock; variant: 'card' | 'preset' | 'circle' | 'row' | 'table' }) {
   const ed = useEd();
   const t = addTarget(block);
   const kind = BLOCK_LIST_KINDS[block.type]?.[0];
