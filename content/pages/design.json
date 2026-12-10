@@ -1,5 +1,5 @@
 {
-  "format": 3,
+  "format": 5,
   "id": "design",
   "slug": "design",
   "title": "Design",
@@ -18,18 +18,18 @@
           "type": "pageTitle",
           "variant": "default",
           "head": {
-            "eyebrow": "DESIGN",
+            "eyebrow": "PORTFOLIO",
             "title": {
               "c": [
                 {
-                  "t": "Portfolio"
+                  "t": "Design"
                 }
               ]
             },
             "desc": {
               "c": [
                 {
-                  "t": "디자인 포트폴리오"
+                  "t": "디자인 단일 작업 포트폴리오"
                 }
               ]
             },

@@ -1,11 +1,13 @@
 {
-  "format": 1,
+  "format": 5,
   "id": "w_31p5cotect",
   "createdAt": "2026-12-08T07:24:27.340Z",
-  "updatedAt": "2026-12-08T07:27:26.556Z",
+  "updatedAt": "2026-12-10T08:11:35.254Z",
   "hidden": false,
-  "deletedAt": null,
-  "categoryId": "cat_d1",
+  "deletedAt": "2026-12-10T08:11:35.254Z",
+  "categoryIds": [
+    "cat_d1"
+  ],
   "kind": "work",
   "title": "AkaiV Member Logos",
   "client": "아카이브(AkaiV)",
@@ -38,7 +40,10 @@
     }
   ],
   "scope": "",
-  "body": "",
+  "body": {
+    "blocks": []
+  },
   "duration": "",
-  "heroVideo": null
+  "heroVideo": null,
+  "link": ""
 }

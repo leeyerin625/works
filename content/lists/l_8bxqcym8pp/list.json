@@ -1,5 +1,5 @@
 {
-  "format": 5,
+  "format": 3,
   "id": "l_8bxqcym8pp",
   "kind": "work",
   "name": "프로젝트 작품",
@@ -10,7 +10,6 @@
     }
   ],
   "order": [
-    "w_bei1n2s0tq",
     "w_rsc3ll5157"
   ],
   "thumbRatio": "4:3"

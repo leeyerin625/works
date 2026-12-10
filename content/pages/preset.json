@@ -1,5 +1,5 @@
 {
-  "format": 3,
+  "format": 5,
   "id": "preset",
   "slug": "menu",
   "title": "Menu",
@@ -29,16 +29,12 @@
             "desc": {
               "c": [
                 {
-                  "t": "의뢰 신청을 위한 메뉴 목록"
+                  "t": "메뉴판에 없는 의뢰 내용은 문의주세요."
                 }
               ]
             },
             "caution": {
-              "c": [
-                {
-                  "t": "메뉴판에 없는 의뢰 내용은 문의주세요."
-                }
-              ]
+              "c": []
             }
           },
           "props": {
@@ -56,9 +52,9 @@
       "band": false,
       "cells": [
         {
-          "id": "b_preset_list",
-          "type": "presets",
-          "variant": "grid4",
+          "id": "b_oespge09hk",
+          "type": "pricing",
+          "variant": "default",
           "head": {
             "eyebrow": "",
             "title": {
@@ -71,26 +67,33 @@
             "desc": {
               "c": [
                 {
-                  "t": "프로젝트 단위 신청"
+                  "t": "필요한 작업을 골라 신청하는 단기, 장기 프로젝트"
                 }
               ]
             },
             "caution": {
-              "c": []
+              "c": [
+                {
+                  "t": "장기 프로젝트의 자세한 작업 내용과 견적은 미팅 후 결정 가능합니다.",
+                  "m": {
+                    "color": "ac"
+                  }
+                }
+              ]
             }
           },
           "props": {
             "source": {
               "mode": "auto",
               "listIds": [
-                "presets"
+                "l_wds7q3kyfv"
               ],
               "categoryId": null,
               "sort": "manual"
             },
             "filterBar": true,
-            "limit": 8,
-            "more": "loadMore",
+            "limit": 0,
+            "more": "none",
             "open": "detail"
           }
         }
@@ -103,8 +106,8 @@
       "cells": [
         {
           "id": "b_l0w4azlysa",
-          "type": "circles",
-          "variant": "grid5",
+          "type": "pricing",
+          "variant": "default",
           "head": {
             "eyebrow": "",
             "title": {
@@ -117,7 +120,7 @@
             "desc": {
               "c": [
                 {
-                  "t": "협업 작가님·업체와 함께하는 패키지 신청"
+                  "t": "협업 작가님·업체와 함께하는 패키지"
                 }
               ]
             },
@@ -233,6 +236,80 @@
         },
         "desc": {
           "c": []
+        },
+        "caution": {
+          "c": []
+        }
+      },
+      "props": {
+        "source": {
+          "mode": "auto",
+          "listIds": [
+            "presets"
+          ],
+          "categoryId": null,
+          "sort": "manual"
+        },
+        "filterBar": true,
+        "limit": 8,
+        "more": "loadMore",
+        "open": "detail"
+      }
+    },
+    {
+      "id": "b_vi4jm3i8x9",
+      "type": "pricing",
+      "variant": "default",
+      "head": {
+        "eyebrow": "",
+        "title": {
+          "c": [
+            {
+              "t": "Package Menu"
+            }
+          ]
+        },
+        "desc": {
+          "c": []
+        },
+        "caution": {
+          "c": []
+        }
+      },
+      "props": {
+        "source": {
+          "mode": "auto",
+          "listIds": [
+            "packages"
+          ],
+          "categoryId": null,
+          "sort": "manual"
+        },
+        "filterBar": true,
+        "limit": 0,
+        "more": "none",
+        "open": "detail"
+      }
+    },
+    {
+      "id": "b_preset_list",
+      "type": "presets",
+      "variant": "grid4",
+      "head": {
+        "eyebrow": "",
+        "title": {
+          "c": [
+            {
+              "t": "Project Menu"
+            }
+          ]
+        },
+        "desc": {
+          "c": [
+            {
+              "t": "프로젝트 단위 신청"
+            }
+          ]
         },
         "caution": {
           "c": []

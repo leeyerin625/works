@@ -1,10 +1,10 @@
 {
-  "format": 3,
+  "format": 5,
   "id": "w_rsc3ll5157",
   "createdAt": "2026-12-09T11:54:09.493Z",
-  "updatedAt": "2026-12-09T11:54:56.148Z",
+  "updatedAt": "2026-12-10T08:11:26.606Z",
   "hidden": false,
-  "deletedAt": null,
+  "deletedAt": "2026-12-10T08:11:26.606Z",
   "categoryIds": [
     "cat_jnxdzhkzau"
   ],

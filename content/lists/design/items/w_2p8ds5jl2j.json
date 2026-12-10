@@ -1,11 +1,13 @@
 {
-  "format": 1,
+  "format": 5,
   "id": "w_2p8ds5jl2j",
   "createdAt": "2026-12-08T07:35:10.964Z",
-  "updatedAt": "2026-12-08T07:35:40.324Z",
+  "updatedAt": "2026-12-10T08:11:33.326Z",
   "hidden": false,
-  "deletedAt": null,
-  "categoryId": "cat_d1",
+  "deletedAt": "2026-12-10T08:11:33.326Z",
+  "categoryIds": [
+    "cat_d1"
+  ],
   "kind": "work",
   "title": "Your Pick Team Logo",
   "client": "Desom",
@@ -26,7 +28,10 @@
     }
   ],
   "scope": "",
-  "body": "",
+  "body": {
+    "blocks": []
+  },
   "duration": "",
-  "heroVideo": null
+  "heroVideo": null,
+  "link": ""
 }

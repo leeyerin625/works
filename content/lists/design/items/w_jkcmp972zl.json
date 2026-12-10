@@ -1,11 +1,13 @@
 {
-  "format": 1,
+  "format": 5,
   "id": "w_jkcmp972zl",
   "createdAt": "2026-12-08T07:30:51.980Z",
-  "updatedAt": "2026-12-08T07:30:51.980Z",
+  "updatedAt": "2026-12-10T08:11:31.718Z",
   "hidden": false,
-  "deletedAt": null,
-  "categoryId": "cat_d7",
+  "deletedAt": "2026-12-10T08:11:31.718Z",
+  "categoryIds": [
+    "cat_d7"
+  ],
   "kind": "work",
   "title": "TV UI/UX",
   "client": "개인작업",
@@ -79,7 +81,10 @@
     }
   ],
   "scope": "",
-  "body": "",
+  "body": {
+    "blocks": []
+  },
   "duration": "",
-  "heroVideo": null
+  "heroVideo": null,
+  "link": ""
 }

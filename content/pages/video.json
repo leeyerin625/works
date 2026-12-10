@@ -1,5 +1,5 @@
 {
-  "format": 3,
+  "format": 5,
   "id": "video",
   "slug": "video",
   "title": "Video",
@@ -18,18 +18,18 @@
           "type": "pageTitle",
           "variant": "default",
           "head": {
-            "eyebrow": "VIDEO",
+            "eyebrow": "PORTFOLIO",
             "title": {
               "c": [
                 {
-                  "t": "Portfolio"
+                  "t": "Video"
                 }
               ]
             },
             "desc": {
               "c": [
                 {
-                  "t": "영상 포트폴리오"
+                  "t": "영상 단일 작업 포트폴리오"
                 }
               ]
             },

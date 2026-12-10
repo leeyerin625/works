@@ -1,11 +1,13 @@
 {
-  "format": 1,
+  "format": 5,
   "id": "w_r2telw0rq2",
   "createdAt": "2026-12-08T07:09:39.868Z",
-  "updatedAt": "2026-12-08T07:10:08.308Z",
+  "updatedAt": "2026-12-10T08:11:37.246Z",
   "hidden": false,
-  "deletedAt": null,
-  "categoryId": "cat_d2",
+  "deletedAt": "2026-12-10T08:11:37.246Z",
+  "categoryIds": [
+    "cat_d2"
+  ],
   "kind": "work",
   "title": "Carousel Post",
   "client": "서일대학교 우수천석 동아리연합회",
@@ -32,7 +34,27 @@
     }
   ],
   "scope": "",
-  "body": "대학교 동아리박람회의 타로 부스를 소개하기 위한 **인스타그램 카드뉴스 작업**으로, 신비로운 느낌이 들 수 있는 타로 카드와 문양을 활용해 부스 정보를 전달했습니다. ",
+  "body": {
+    "blocks": [
+      {
+        "p": [
+          {
+            "t": "대학교 동아리박람회의 타로 부스를 소개하기 위한 "
+          },
+          {
+            "t": "인스타그램 카드뉴스 작업",
+            "m": {
+              "b": 1
+            }
+          },
+          {
+            "t": "으로, 신비로운 느낌이 들 수 있는 타로 카드와 문양을 활용해 부스 정보를 전달했습니다. "
+          }
+        ]
+      }
+    ]
+  },
   "duration": "",
-  "heroVideo": null
+  "heroVideo": null,
+  "link": ""
 }
