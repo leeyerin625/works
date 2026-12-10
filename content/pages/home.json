@@ -1,5 +1,5 @@
 {
-  "format": 3,
+  "format": 5,
   "id": "home",
   "slug": "",
   "title": "Home",
@@ -76,7 +76,16 @@
               "label": "작가 소개",
               "href": "page:about"
             },
-            "slides": [],
+            "slides": [
+              {
+                "listId": "design",
+                "itemId": "w_2zy0h3zn2h"
+              },
+              {
+                "listId": "design",
+                "itemId": "w_jkcmp972zl"
+              }
+            ],
             "interval": 6
           }
         }

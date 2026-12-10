@@ -1,7 +1,12 @@
 {
-  "format": 3,
+  "format": 5,
   "logoText": "Yerin",
-  "logoImage": null,
+  "logoImage": {
+    "type": "image",
+    "key": "m/2026/12/ceivz2cxr8",
+    "w": 2400,
+    "h": 2400
+  },
   "tagline": "Graphic Designer · Video Editor · Product Manager",
   "contacts": [
     {
@@ -42,8 +47,13 @@
     "notice"
   ],
   "seo": {
-    "title": "Yerin ",
-    "description": "Yerin",
-    "shareImage": null
+    "title": "Yerin Design Lab",
+    "description": "디자이너 예린의 연구소입니다. 마케팅적 사고를 통한 기획으로 디자인의 성과를 더욱 끌어내는 작업을 진행하고 있습니다.",
+    "shareImage": {
+      "type": "image",
+      "key": "m/2026/12/ua3j3uhinx",
+      "w": 1200,
+      "h": 1200
+    }
   }
 }
