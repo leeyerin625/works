@@ -60,14 +60,14 @@
             "title": {
               "c": [
                 {
-                  "t": "Project Menu"
+                  "t": "Short-term Project Menu"
                 }
               ]
             },
             "desc": {
               "c": [
                 {
-                  "t": "필요한 작업을 골라 신청하는 단기, 장기 프로젝트"
+                  "t": "필요한 작업을 골라 신청하는 단기 프로젝트"
                 }
               ]
             },
@@ -87,6 +87,45 @@
               "mode": "auto",
               "listIds": [
                 "l_wds7q3kyfv"
+              ],
+              "categoryId": null,
+              "sort": "manual"
+            },
+            "filterBar": false,
+            "limit": 0,
+            "more": "none",
+            "open": "detail"
+          }
+        }
+      ]
+    },
+    {
+      "id": "row_ncsmdn66dv",
+      "layout": "1",
+      "band": false,
+      "cells": [
+        {
+          "id": "b_bq8vlfskpk",
+          "type": "pricing",
+          "variant": "default",
+          "head": {
+            "eyebrow": "",
+            "title": {
+              "c": [
+                {
+                  "t": "long-term 프로젝트"
+                }
+              ]
+            },
+            "desc": {
+              "c": []
+            }
+          },
+          "props": {
+            "source": {
+              "mode": "auto",
+              "listIds": [
+                "l_kkwk0j36nc"
               ],
               "categoryId": null,
               "sort": "manual"

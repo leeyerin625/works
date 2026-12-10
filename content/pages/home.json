@@ -1,5 +1,5 @@
 {
-  "format": 3,
+  "format": 5,
   "id": "home",
   "slug": "",
   "title": "Home",
@@ -40,13 +40,13 @@
             "title": {
               "c": [
                 {
-                  "t": "성장을 위한 "
+                  "t": "디자인도 이제는 "
                 },
                 {
                   "br": 1
                 },
                 {
-                  "t": "진심을 다한 작업",
+                  "t": "철저한 기획이 필요합니다.",
                   "m": {
                     "hl": 1
                   }
@@ -56,28 +56,31 @@
             "body": {
               "c": [
                 {
-                  "t": "그래픽 디자인, 영상 편집, 모션그래픽, 콘텐츠 기획, 맞춤 컨설팅",
+                  "t": "AI 시대, 누구나 디자인할 수 있는 세상 속에서 "
+                },
+                {
+                  "t": "기획 없는 디자인은 효과가 없습니다.",
                   "m": {
                     "hl": 1
                   }
                 },
                 {
-                  "t": "까지"
-                },
-                {
                   "br": 1
                 },
                 {
-                  "t": "다양한 작업들을 편하게 받으실 수 있게 의도와 목표에 맞춰 제작해드리고 있습니다."
+                  "t": "내 상품에 딱 맞는 다양한 디자인 작업을 알아서 척척 해드립니다!",
+                  "m": {
+                    "hl": 1
+                  }
                 }
               ]
             },
             "button": {
-              "label": "작가 소개",
-              "href": "page:about"
+              "label": "상품 보기",
+              "href": "page:preset"
             },
             "slides": [],
-            "interval": 6
+            "interval": 8
           }
         }
       ]
@@ -131,17 +134,13 @@
       "band": false,
       "cells": [
         {
-          "id": "b_home_presets",
-          "type": "presets",
-          "variant": "grid4",
+          "id": "b_fcjpuntr8m",
+          "type": "shortcuts",
+          "variant": "buttons",
           "head": {
-            "eyebrow": "PROJECT MENU",
+            "eyebrow": "",
             "title": {
-              "c": [
-                {
-                  "t": "프로젝트 메뉴판"
-                }
-              ]
+              "c": []
             },
             "desc": {
               "c": []
@@ -151,19 +150,16 @@
             }
           },
           "props": {
-            "source": {
-              "mode": "auto",
-              "listIds": [
-                "presets"
-              ],
-              "categoryId": null,
-              "sort": "manual"
-            },
-            "filterBar": false,
-            "limit": 4,
-            "more": "link",
-            "open": "link",
-            "morePageId": "preset"
+            "buttons": [
+              {
+                "id": "sc_m77zeivrbo",
+                "eyebrow": "",
+                "label": "바로가기",
+                "desc": "",
+                "href": "page:preset#b_oespge09hk",
+                "image": null
+              }
+            ]
           }
         }
       ]
@@ -442,5 +438,42 @@
       ]
     }
   ],
-  "shelf": []
+  "shelf": [
+    {
+      "id": "b_home_presets",
+      "type": "presets",
+      "variant": "grid4",
+      "head": {
+        "eyebrow": "PROJECT MENU",
+        "title": {
+          "c": [
+            {
+              "t": "프로젝트 메뉴판"
+            }
+          ]
+        },
+        "desc": {
+          "c": []
+        },
+        "caution": {
+          "c": []
+        }
+      },
+      "props": {
+        "source": {
+          "mode": "auto",
+          "listIds": [
+            "presets"
+          ],
+          "categoryId": null,
+          "sort": "manual"
+        },
+        "filterBar": false,
+        "limit": 4,
+        "more": "link",
+        "open": "link",
+        "morePageId": "preset"
+      }
+    }
+  ]
 }
