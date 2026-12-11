@@ -1,0 +1,72 @@
+{
+  "format": 5,
+  "id": "k_dkwsqfbvxx",
+  "createdAt": "2026-12-11T19:14:02.114Z",
+  "updatedAt": "2026-12-11T19:14:02.114Z",
+  "hidden": false,
+  "deletedAt": null,
+  "categoryIds": [],
+  "kind": "package",
+  "name": "ㅇ",
+  "summary": "",
+  "avatar": null,
+  "banner": null,
+  "members": [],
+  "tiers": [
+    {
+      "id": "t_e26xq196we",
+      "name": "STANDARD",
+      "price": "",
+      "note": "",
+      "headline": "",
+      "desc": "",
+      "recommended": false
+    },
+    {
+      "id": "t_ohexa2ijpm",
+      "name": "DELUXE",
+      "price": "",
+      "note": "",
+      "headline": "",
+      "desc": "",
+      "recommended": false
+    },
+    {
+      "id": "t_l7te0dvjzn",
+      "name": "PREMIUM",
+      "price": "",
+      "note": "",
+      "headline": "",
+      "desc": "",
+      "recommended": false
+    }
+  ],
+  "descLabel": "패키지 설명",
+  "rows": [
+    {
+      "id": "pr_84ou0nw7i0",
+      "label": "상업적 이용 가능",
+      "type": "check",
+      "cells": {}
+    },
+    {
+      "id": "pr_be26kzkvm9",
+      "label": "작업일",
+      "type": "text",
+      "cells": {}
+    },
+    {
+      "id": "pr_x27hwevlv3",
+      "label": "수정 횟수",
+      "type": "text",
+      "cells": {}
+    }
+  ],
+  "buttonLabel": "구매하기",
+  "steps": [],
+  "stepsNote": "",
+  "examples": [],
+  "cautions": "ㅇ",
+  "refund": "",
+  "applyOpen": true
+}

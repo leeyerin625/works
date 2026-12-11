@@ -1,0 +1,54 @@
+{
+  "format": 5,
+  "id": "k_t231ao2qu9",
+  "createdAt": "2026-12-11T19:14:13.602Z",
+  "updatedAt": "2026-12-11T19:14:24.521Z",
+  "hidden": false,
+  "deletedAt": null,
+  "categoryIds": [],
+  "kind": "package",
+  "name": "ㅇ",
+  "summary": "",
+  "avatar": null,
+  "banner": null,
+  "members": [],
+  "tiers": [
+    {
+      "id": "t_8ukv3ccg0s",
+      "name": "STANDARD",
+      "price": "",
+      "note": "",
+      "headline": "",
+      "desc": "",
+      "recommended": false
+    }
+  ],
+  "descLabel": "패키지 설명",
+  "rows": [
+    {
+      "id": "pr_woi0bn4l1a",
+      "label": "상업적 이용 가능",
+      "type": "check",
+      "cells": {}
+    },
+    {
+      "id": "pr_we6kmlqr09",
+      "label": "작업일",
+      "type": "text",
+      "cells": {}
+    },
+    {
+      "id": "pr_1jvy3lwm8t",
+      "label": "수정 횟수",
+      "type": "text",
+      "cells": {}
+    }
+  ],
+  "buttonLabel": "구매하기",
+  "steps": [],
+  "stepsNote": "",
+  "examples": [],
+  "cautions": "",
+  "refund": "",
+  "applyOpen": true
+}
