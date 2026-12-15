@@ -27,7 +27,10 @@
     }
   ],
   "footerText": "© 2026 Yerin. All rights reserved.",
-  "contactTarget": null,
+  "contactTarget": {
+    "pageId": "home",
+    "blockId": "b_home_contact"
+  },
   "pageOrder": [
     "home",
     "preset",
