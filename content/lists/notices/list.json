@@ -1,5 +1,5 @@
 {
-  "format": 3,
+  "format": 5,
   "id": "notices",
   "kind": "post",
   "name": "공지",
@@ -11,10 +11,6 @@
     {
       "id": "cat_2s788ff2ff",
       "name": "협업 공지"
-    },
-    {
-      "id": "cat_rjhakyv83j",
-      "name": "카드뉴스"
     },
     {
       "id": "cat_of8motuusz",

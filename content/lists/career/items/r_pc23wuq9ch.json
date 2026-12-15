@@ -1,10 +1,10 @@
 {
-  "format": 3,
+  "format": 5,
   "id": "r_pc23wuq9ch",
   "createdAt": "2026-12-07T18:17:53.739Z",
-  "updatedAt": "2026-12-09T11:46:29.058Z",
+  "updatedAt": "2026-12-15T10:08:37.590Z",
   "hidden": false,
-  "deletedAt": null,
+  "deletedAt": "2026-12-15T10:08:37.590Z",
   "categoryIds": [],
   "kind": "career",
   "ym": "2025-03",

@@ -27,19 +27,14 @@
     }
   ],
   "footerText": "© 2026 Yerin. All rights reserved.",
-  "contactTarget": {
-    "pageId": "about",
-    "blockId": "b_about_contact"
-  },
+  "contactTarget": null,
   "pageOrder": [
     "home",
-    "about",
     "preset",
     "project",
     "design",
     "video",
-    "collab",
-    "notice"
+    "collab"
   ],
   "seo": {
     "title": "Yerin ",

@@ -47,6 +47,48 @@
       ]
     },
     {
+      "id": "row_er1jr2sn0c",
+      "layout": "1",
+      "band": false,
+      "cells": [
+        {
+          "id": "b_16qazceu1p",
+          "type": "posts",
+          "variant": "list",
+          "head": {
+            "eyebrow": "",
+            "title": {
+              "c": [
+                {
+                  "t": "공지"
+                }
+              ]
+            },
+            "desc": {
+              "c": []
+            },
+            "caution": {
+              "c": []
+            }
+          },
+          "props": {
+            "source": {
+              "mode": "auto",
+              "listIds": [
+                "notices"
+              ],
+              "categoryId": null,
+              "sort": "new"
+            },
+            "filterBar": true,
+            "limit": 3,
+            "more": "loadMore",
+            "open": "detail"
+          }
+        }
+      ]
+    },
+    {
       "id": "row_preset_list",
       "layout": "1",
       "band": false,
@@ -60,26 +102,19 @@
             "title": {
               "c": [
                 {
-                  "t": "Short-term Project Menu"
+                  "t": "월정액 무제한 디자인"
                 }
               ]
             },
             "desc": {
               "c": [
                 {
-                  "t": "필요한 작업을 골라 신청하는 단기 프로젝트"
+                  "t": "월 결제로 필요한 디자인을 무제한 수정으로 만나보세요."
                 }
               ]
             },
             "caution": {
-              "c": [
-                {
-                  "t": "장기 프로젝트의 자세한 작업 내용과 견적은 미팅 후 결정 가능합니다.",
-                  "m": {
-                    "color": "ac"
-                  }
-                }
-              ]
+              "c": []
             }
           },
           "props": {
@@ -113,11 +148,14 @@
             "title": {
               "c": [
                 {
-                  "t": "long-term 프로젝트"
+                  "t": "ㅇ"
                 }
               ]
             },
             "desc": {
+              "c": []
+            },
+            "caution": {
               "c": []
             }
           },
@@ -152,7 +190,7 @@
             "title": {
               "c": [
                 {
-                  "t": "Package Menu"
+                  "t": "패키지"
                 }
               ]
             },

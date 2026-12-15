@@ -40,13 +40,13 @@
             "title": {
               "c": [
                 {
-                  "t": "디자인도 이제는 "
+                  "t": "믿고 맡기는 "
                 },
                 {
                   "br": 1
                 },
                 {
-                  "t": "철저한 기획이 필요합니다.",
+                  "t": "올인원 패키지.",
                   "m": {
                     "hl": 1
                   }
@@ -56,22 +56,22 @@
             "body": {
               "c": [
                 {
-                  "t": "AI 시대, 누구나 디자인할 수 있는 세상 속에서 "
-                },
-                {
-                  "t": "기획 없는 디자인은 효과가 없습니다.",
-                  "m": {
-                    "hl": 1
-                  }
+                  "t": "빠르고 확실한 작업이 필요하다면,"
                 },
                 {
                   "br": 1
                 },
                 {
-                  "t": "내 상품에 딱 맞는 다양한 디자인 작업을 알아서 척척 해드립니다!",
+                  "t": "상황에 맞춰"
+                },
+                {
+                  "t": " 기획부터 완성까지 믿고 맡길 수 있는 패키지",
                   "m": {
                     "hl": 1
                   }
+                },
+                {
+                  "t": "를 마련했습니다!"
                 }
               ]
             },
@@ -86,121 +86,11 @@
       ]
     },
     {
-      "id": "row_q8l0hubv0g",
-      "layout": "1",
-      "band": false,
-      "cells": [
-        {
-          "id": "b_83jjyvopni",
-          "type": "posts",
-          "variant": "list",
-          "head": {
-            "eyebrow": "NOTICE",
-            "title": {
-              "c": [
-                {
-                  "t": "게시글"
-                }
-              ]
-            },
-            "desc": {
-              "c": []
-            },
-            "caution": {
-              "c": []
-            }
-          },
-          "props": {
-            "source": {
-              "mode": "auto",
-              "listIds": [
-                "notices"
-              ],
-              "categoryId": null,
-              "sort": "new"
-            },
-            "filterBar": true,
-            "limit": 3,
-            "more": "link",
-            "open": "detail",
-            "morePageId": "about"
-          }
-        }
-      ]
-    },
-    {
-      "id": "row_home_preset",
-      "layout": "1",
-      "band": false,
-      "cells": [
-        {
-          "id": "b_fcjpuntr8m",
-          "type": "shortcuts",
-          "variant": "buttons",
-          "head": {
-            "eyebrow": "",
-            "title": {
-              "c": []
-            },
-            "desc": {
-              "c": []
-            },
-            "caution": {
-              "c": []
-            }
-          },
-          "props": {
-            "buttons": [
-              {
-                "id": "sc_m77zeivrbo",
-                "eyebrow": "",
-                "label": "바로가기",
-                "desc": "",
-                "href": "page:preset#b_oespge09hk",
-                "image": null
-              }
-            ]
-          }
-        }
-      ]
-    },
-    {
       "id": "row_58os8tp83n",
       "layout": "1",
       "band": false,
       "cells": [
-        {
-          "id": "b_bdykiwwq89",
-          "type": "circles",
-          "variant": "grid4",
-          "head": {
-            "eyebrow": "PAKAGE MENU",
-            "title": {
-              "c": [
-                {
-                  "t": "패키지 메뉴판"
-                }
-              ]
-            },
-            "desc": {
-              "c": []
-            },
-            "caution": {
-              "c": []
-            }
-          },
-          "props": {
-            "source": {
-              "mode": "manual",
-              "refs": []
-            },
-            "filterBar": false,
-            "limit": 4,
-            "more": "link",
-            "open": "detail",
-            "morePageId": "preset"
-          }
-        }
+        null
       ]
     },
     {
@@ -350,7 +240,7 @@
     },
     {
       "id": "row_home_contact",
-      "layout": "2-1",
+      "layout": "1",
       "band": false,
       "cells": [
         {
@@ -386,9 +276,16 @@
           "props": {
             "contactIds": []
           }
-        },
+        }
+      ]
+    },
+    {
+      "id": "row_vg5zcdm2qw",
+      "layout": "1",
+      "band": false,
+      "cells": [
         {
-          "id": "b_36ds6pa7qq",
+          "id": "b_1x7vxmlnim",
           "type": "career",
           "variant": "default",
           "head": {
@@ -409,28 +306,15 @@
           },
           "props": {
             "source": {
-              "mode": "manual",
-              "refs": [
-                {
-                  "listId": "career",
-                  "itemId": "r_f90iod4x9r"
-                },
-                {
-                  "listId": "career",
-                  "itemId": "r_bh3w5yzgtm"
-                },
-                {
-                  "listId": "career",
-                  "itemId": "r_02ilso8zh7"
-                },
-                {
-                  "listId": "career",
-                  "itemId": "r_8wklo802zq"
-                }
-              ]
+              "mode": "auto",
+              "listIds": [
+                "career"
+              ],
+              "categoryId": null,
+              "sort": "new"
             },
             "filterBar": false,
-            "limit": 4,
+            "limit": 0,
             "more": "none",
             "open": "detail"
           }
@@ -473,6 +357,212 @@
         "more": "link",
         "open": "link",
         "morePageId": "preset"
+      }
+    },
+    {
+      "id": "b_t9kcsv0whh",
+      "type": "shortcuts",
+      "variant": "bigCards",
+      "head": {
+        "eyebrow": "",
+        "title": {
+          "c": []
+        },
+        "desc": {
+          "c": []
+        },
+        "caution": {
+          "c": []
+        }
+      },
+      "props": {
+        "buttons": [
+          {
+            "id": "sc_dn9diasexi",
+            "eyebrow": "",
+            "label": "바로가기",
+            "desc": "",
+            "href": "page:home",
+            "image": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "b_fcjpuntr8m",
+      "type": "shortcuts",
+      "variant": "bigCards",
+      "head": {
+        "eyebrow": "",
+        "title": {
+          "c": []
+        },
+        "desc": {
+          "c": []
+        },
+        "caution": {
+          "c": []
+        }
+      },
+      "props": {
+        "buttons": [
+          {
+            "id": "sc_m77zeivrbo",
+            "eyebrow": "포트폴리오",
+            "label": "디자인 보러가기",
+            "desc": "",
+            "href": "page:design",
+            "image": null,
+            "listId": "design"
+          },
+          {
+            "id": "sc_950unuv771",
+            "eyebrow": "포트폴리오",
+            "label": "영상 보러가기",
+            "desc": "",
+            "href": "page:video",
+            "image": null,
+            "listId": "video"
+          }
+        ]
+      }
+    },
+    {
+      "id": "b_83jjyvopni",
+      "type": "posts",
+      "variant": "list",
+      "head": {
+        "eyebrow": "NOTICE",
+        "title": {
+          "c": [
+            {
+              "t": "게시글"
+            }
+          ]
+        },
+        "desc": {
+          "c": []
+        },
+        "caution": {
+          "c": []
+        }
+      },
+      "props": {
+        "source": {
+          "mode": "auto",
+          "listIds": [
+            "notices"
+          ],
+          "categoryId": null,
+          "sort": "new"
+        },
+        "filterBar": true,
+        "limit": 3,
+        "more": "link",
+        "open": "detail",
+        "morePageId": "about"
+      }
+    },
+    {
+      "id": "b_36ds6pa7qq",
+      "type": "career",
+      "variant": "default",
+      "head": {
+        "eyebrow": "CAREER",
+        "title": {
+          "c": [
+            {
+              "t": "경력"
+            }
+          ]
+        },
+        "desc": {
+          "c": []
+        },
+        "caution": {
+          "c": []
+        }
+      },
+      "props": {
+        "source": {
+          "mode": "auto",
+          "listIds": [
+            "career"
+          ],
+          "categoryId": null,
+          "sort": "new"
+        },
+        "filterBar": false,
+        "limit": 4,
+        "more": "none",
+        "open": "detail"
+      }
+    },
+    {
+      "id": "b_bdykiwwq89",
+      "type": "circles",
+      "variant": "grid4",
+      "head": {
+        "eyebrow": "PAKAGE MENU",
+        "title": {
+          "c": [
+            {
+              "t": "패키지 메뉴판"
+            }
+          ]
+        },
+        "desc": {
+          "c": []
+        },
+        "caution": {
+          "c": []
+        }
+      },
+      "props": {
+        "source": {
+          "mode": "manual",
+          "refs": []
+        },
+        "filterBar": false,
+        "limit": 4,
+        "more": "link",
+        "open": "detail",
+        "morePageId": "preset"
+      }
+    },
+    {
+      "id": "b_4yr7d8e5dl",
+      "type": "pricing",
+      "variant": "default",
+      "head": {
+        "eyebrow": "",
+        "title": {
+          "c": [
+            {
+              "t": "long-term 프로젝트"
+            }
+          ]
+        },
+        "desc": {
+          "c": []
+        },
+        "caution": {
+          "c": []
+        }
+      },
+      "props": {
+        "source": {
+          "mode": "auto",
+          "listIds": [
+            "l_kkwk0j36nc"
+          ],
+          "categoryId": null,
+          "sort": "manual"
+        },
+        "filterBar": true,
+        "limit": 0,
+        "more": "none",
+        "open": "detail"
       }
     }
   ]
