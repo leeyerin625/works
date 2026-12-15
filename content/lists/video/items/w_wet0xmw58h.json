@@ -1,11 +1,13 @@
 {
-  "format": 1,
+  "format": 5,
   "id": "w_wet0xmw58h",
   "createdAt": "2026-12-08T07:50:27.828Z",
-  "updatedAt": "2026-12-08T07:50:27.828Z",
+  "updatedAt": "2026-12-15T21:47:22.129Z",
   "hidden": false,
   "deletedAt": null,
-  "categoryId": "cat_v1",
+  "categoryIds": [
+    "cat_v1"
+  ],
   "kind": "work",
   "title": "[해찌xEL엘] Baby it's cold out side (Duet Cover)",
   "client": "해찌",
@@ -20,7 +22,10 @@
     }
   ],
   "scope": "",
-  "body": "",
+  "body": {
+    "blocks": []
+  },
   "duration": "",
-  "heroVideo": null
+  "heroVideo": null,
+  "link": "https://youtu.be/rOx9VC9IyOg?si=Ql6kBOpPb8dzDUWN"
 }

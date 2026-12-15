@@ -1,11 +1,13 @@
 {
-  "format": 1,
+  "format": 5,
   "id": "w_xmcc27hu3p",
   "createdAt": "2026-12-08T07:51:06.229Z",
-  "updatedAt": "2026-12-08T07:51:06.229Z",
+  "updatedAt": "2026-12-15T21:47:30.137Z",
   "hidden": false,
   "deletedAt": null,
-  "categoryId": "cat_v1",
+  "categoryIds": [
+    "cat_v1"
+  ],
   "kind": "work",
   "title": "보노 - 내꺼하는법",
   "client": "보노",
@@ -20,7 +22,10 @@
     }
   ],
   "scope": "",
-  "body": "",
+  "body": {
+    "blocks": []
+  },
   "duration": "",
-  "heroVideo": null
+  "heroVideo": null,
+  "link": "https://youtu.be/CqPMiIk-H6I?si=nZ4e58EbloyFaG9A"
 }

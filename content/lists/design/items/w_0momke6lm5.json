@@ -1,0 +1,37 @@
+{
+  "format": 5,
+  "id": "w_0momke6lm5",
+  "createdAt": "2026-12-15T22:00:32.881Z",
+  "updatedAt": "2026-12-15T22:04:02.450Z",
+  "hidden": false,
+  "deletedAt": null,
+  "categoryIds": [
+    "cat_d1"
+  ],
+  "kind": "work",
+  "title": "'Moon's Orbit' 운동 선수 사진 워터마크 로고",
+  "client": "js05030",
+  "audience": "personal",
+  "date": "2026-04-12",
+  "thumb": {
+    "type": "image",
+    "key": "m/2026/12/wmp9cxcm52",
+    "w": 1000,
+    "h": 1000
+  },
+  "gallery": [
+    {
+      "type": "image",
+      "key": "m/2026/12/wmp9cxcm52",
+      "w": 1000,
+      "h": 1000
+    }
+  ],
+  "scope": "",
+  "body": {
+    "blocks": []
+  },
+  "duration": "",
+  "heroVideo": null,
+  "link": ""
+}

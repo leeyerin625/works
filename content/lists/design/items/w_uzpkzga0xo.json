@@ -1,0 +1,61 @@
+{
+  "format": 5,
+  "id": "w_uzpkzga0xo",
+  "createdAt": "2026-12-15T22:03:40.961Z",
+  "updatedAt": "2026-12-15T22:03:40.961Z",
+  "hidden": false,
+  "deletedAt": null,
+  "categoryIds": [
+    "cat_d1"
+  ],
+  "kind": "work",
+  "title": "유튜버 '이름미정' 로고",
+  "client": "고봉밥",
+  "audience": "personal",
+  "date": "2026-11-04",
+  "thumb": {
+    "type": "image",
+    "key": "m/2026/12/reto2l2zll",
+    "w": 1000,
+    "h": 1000
+  },
+  "gallery": [
+    {
+      "type": "image",
+      "key": "m/2026/12/reto2l2zll",
+      "w": 1000,
+      "h": 1000
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/7hqlj733ve",
+      "w": 1000,
+      "h": 1000
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/5y0xjykq91",
+      "w": 1000,
+      "h": 1000
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/lf6jb0fsza",
+      "w": 1000,
+      "h": 1000
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/gzif89jzqd",
+      "w": 1000,
+      "h": 1000
+    }
+  ],
+  "scope": "",
+  "body": {
+    "blocks": []
+  },
+  "duration": "",
+  "heroVideo": null,
+  "link": ""
+}

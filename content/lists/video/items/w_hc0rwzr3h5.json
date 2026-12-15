@@ -1,11 +1,13 @@
 {
-  "format": 1,
+  "format": 5,
   "id": "w_hc0rwzr3h5",
   "createdAt": "2026-12-08T07:54:06.229Z",
-  "updatedAt": "2026-12-08T07:54:06.229Z",
+  "updatedAt": "2026-12-15T21:48:02.801Z",
   "hidden": false,
   "deletedAt": null,
-  "categoryId": "cat_v1",
+  "categoryIds": [
+    "cat_v1"
+  ],
   "kind": "work",
   "title": "Show（唱） _cover / KATE",
   "client": "KATE",
@@ -20,7 +22,10 @@
     }
   ],
   "scope": "",
-  "body": "",
+  "body": {
+    "blocks": []
+  },
   "duration": "",
-  "heroVideo": null
+  "heroVideo": null,
+  "link": "https://youtu.be/uj6awmJSe7g?si=iPDXAL1B8TAKBHuT"
 }

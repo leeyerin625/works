@@ -1,0 +1,43 @@
+{
+  "format": 5,
+  "id": "w_fnwh4d2sjd",
+  "createdAt": "2026-12-15T22:02:12.009Z",
+  "updatedAt": "2026-12-15T22:02:12.009Z",
+  "hidden": false,
+  "deletedAt": null,
+  "categoryIds": [
+    "cat_d1"
+  ],
+  "kind": "work",
+  "title": "MCN ASTERA 로고",
+  "client": "ASTERA",
+  "audience": "personal",
+  "date": "2026-07-11",
+  "thumb": {
+    "type": "image",
+    "key": "m/2026/12/xvlewpiify",
+    "w": 1000,
+    "h": 1000
+  },
+  "gallery": [
+    {
+      "type": "image",
+      "key": "m/2026/12/xvlewpiify",
+      "w": 1000,
+      "h": 1000
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/cg03ovhyaf",
+      "w": 1000,
+      "h": 1000
+    }
+  ],
+  "scope": "",
+  "body": {
+    "blocks": []
+  },
+  "duration": "",
+  "heroVideo": null,
+  "link": ""
+}

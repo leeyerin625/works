@@ -1,11 +1,13 @@
 {
-  "format": 1,
+  "format": 5,
   "id": "w_5jxet1l9a3",
   "createdAt": "2026-12-08T07:42:42.031Z",
-  "updatedAt": "2026-12-08T08:10:14.397Z",
+  "updatedAt": "2026-12-15T21:47:07.530Z",
   "hidden": false,
   "deletedAt": null,
-  "categoryId": "cat_xgvruumfwy",
+  "categoryIds": [
+    "cat_xgvruumfwy"
+  ],
   "kind": "work",
   "title": "비아키스 8인 바드 영상편집",
   "client": "별연 유튜브",
@@ -20,7 +22,10 @@
     }
   ],
   "scope": "",
-  "body": "",
+  "body": {
+    "blocks": []
+  },
   "duration": "",
-  "heroVideo": null
+  "heroVideo": null,
+  "link": "https://youtu.be/48C57w_Xjwk?si=HKCpWYNY-yTpXs_K"
 }

@@ -1,11 +1,13 @@
 {
-  "format": 1,
+  "format": 5,
   "id": "w_8aau3hakbg",
   "createdAt": "2026-12-08T07:52:30.356Z",
-  "updatedAt": "2026-12-08T07:52:30.356Z",
+  "updatedAt": "2026-12-15T21:47:43.393Z",
   "hidden": false,
   "deletedAt": null,
-  "categoryId": "cat_v1",
+  "categoryIds": [
+    "cat_v1"
+  ],
   "kind": "work",
   "title": "[민트레몬] 繰り返し一粒 / 반복되는 한알 COVER",
   "client": "민트레몬",
@@ -20,7 +22,10 @@
     }
   ],
   "scope": "",
-  "body": "",
+  "body": {
+    "blocks": []
+  },
   "duration": "",
-  "heroVideo": null
+  "heroVideo": null,
+  "link": "https://youtu.be/4kl5zP_PMp8?si=-8inzgomsvQHcmbZ"
 }

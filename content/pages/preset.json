@@ -269,6 +269,85 @@
           }
         }
       ]
+    },
+    {
+      "id": "row_9qj50boyqi",
+      "layout": "1-1",
+      "band": false,
+      "cells": [
+        {
+          "id": "b_6ylr81s5x3",
+          "type": "contact",
+          "variant": "cards",
+          "head": {
+            "eyebrow": "CONTACT",
+            "title": {
+              "c": [
+                {
+                  "t": "Contact"
+                }
+              ]
+            },
+            "desc": {
+              "c": []
+            },
+            "caution": {
+              "c": []
+            }
+          },
+          "props": {
+            "contactIds": []
+          }
+        },
+        {
+          "id": "b_kgsn1fuiwh",
+          "type": "career",
+          "variant": "default",
+          "head": {
+            "eyebrow": "CAREER",
+            "title": {
+              "c": [
+                {
+                  "t": "경력"
+                }
+              ]
+            },
+            "desc": {
+              "c": []
+            },
+            "caution": {
+              "c": []
+            }
+          },
+          "props": {
+            "source": {
+              "mode": "manual",
+              "refs": [
+                {
+                  "listId": "career",
+                  "itemId": "r_4d2uts3od1"
+                },
+                {
+                  "listId": "career",
+                  "itemId": "r_vs9l86b31v"
+                },
+                {
+                  "listId": "career",
+                  "itemId": "r_8w3dicvve6"
+                },
+                {
+                  "listId": "career",
+                  "itemId": "r_8ul14xgtzl"
+                }
+              ]
+            },
+            "filterBar": false,
+            "limit": 4,
+            "more": "none",
+            "open": "detail"
+          }
+        }
+      ]
     }
   ],
   "shelf": [

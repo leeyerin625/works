@@ -1,11 +1,13 @@
 {
-  "format": 1,
+  "format": 5,
   "id": "w_1huj5asl6k",
   "createdAt": "2026-12-08T07:43:44.124Z",
-  "updatedAt": "2026-12-08T08:10:10.676Z",
+  "updatedAt": "2026-12-15T21:46:52.161Z",
   "hidden": false,
   "deletedAt": null,
-  "categoryId": "cat_xgvruumfwy",
+  "categoryIds": [
+    "cat_xgvruumfwy"
+  ],
   "kind": "work",
   "title": "뉴비한테 우디르 영업하기 영상편집",
   "client": "하꼬망",
@@ -20,7 +22,10 @@
     }
   ],
   "scope": "",
-  "body": "",
+  "body": {
+    "blocks": []
+  },
   "duration": "",
-  "heroVideo": null
+  "heroVideo": null,
+  "link": "https://youtu.be/oA99D0a0htI?si=KQWJo0BC7cORoD7X"
 }

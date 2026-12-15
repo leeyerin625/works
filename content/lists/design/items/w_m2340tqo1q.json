@@ -1,0 +1,37 @@
+{
+  "format": 5,
+  "id": "w_m2340tqo1q",
+  "createdAt": "2026-12-15T21:53:24.833Z",
+  "updatedAt": "2026-12-15T22:02:21.802Z",
+  "hidden": false,
+  "deletedAt": null,
+  "categoryIds": [
+    "cat_d1"
+  ],
+  "kind": "work",
+  "title": "버튜버 Sekio 로고",
+  "client": "jacksprout",
+  "audience": "personal",
+  "date": "2026-03-25",
+  "thumb": {
+    "type": "image",
+    "key": "m/2026/12/on7fo5ru1c",
+    "w": 1000,
+    "h": 1000
+  },
+  "gallery": [
+    {
+      "type": "image",
+      "key": "m/2026/12/on7fo5ru1c",
+      "w": 1000,
+      "h": 1000
+    }
+  ],
+  "scope": "",
+  "body": {
+    "blocks": []
+  },
+  "duration": "",
+  "heroVideo": null,
+  "link": ""
+}

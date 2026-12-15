@@ -1,0 +1,49 @@
+{
+  "format": 5,
+  "id": "w_ldi24fqo8j",
+  "createdAt": "2026-12-15T21:50:12.386Z",
+  "updatedAt": "2026-12-15T22:02:16.689Z",
+  "hidden": false,
+  "deletedAt": null,
+  "categoryIds": [
+    "cat_d1"
+  ],
+  "kind": "work",
+  "title": "'아카이브' 3인 로고 시안",
+  "client": "Akaiv(아카이브)",
+  "audience": "company",
+  "date": "2024-12-16",
+  "thumb": {
+    "type": "image",
+    "key": "m/2026/12/7keh6wcedl",
+    "w": 1200,
+    "h": 1200
+  },
+  "gallery": [
+    {
+      "type": "image",
+      "key": "m/2026/12/7keh6wcedl",
+      "w": 1200,
+      "h": 1200
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/ldrfomi17x",
+      "w": 1200,
+      "h": 1200
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/nzbilsnung",
+      "w": 1200,
+      "h": 1200
+    }
+  ],
+  "scope": "",
+  "body": {
+    "blocks": []
+  },
+  "duration": "",
+  "heroVideo": null,
+  "link": ""
+}

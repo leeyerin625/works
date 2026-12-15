@@ -1,0 +1,43 @@
+{
+  "format": 5,
+  "id": "w_0qhe3ln2fi",
+  "createdAt": "2026-12-15T21:52:06.817Z",
+  "updatedAt": "2026-12-15T22:02:19.649Z",
+  "hidden": false,
+  "deletedAt": null,
+  "categoryIds": [
+    "cat_d1"
+  ],
+  "kind": "work",
+  "title": "버츄얼 팀 '버니문' 로고 시안",
+  "client": "버니문",
+  "audience": "personal",
+  "date": "2025-09-28",
+  "thumb": {
+    "type": "image",
+    "key": "m/2026/12/qmpyxvuikj",
+    "w": 1000,
+    "h": 1000
+  },
+  "gallery": [
+    {
+      "type": "image",
+      "key": "m/2026/12/qmpyxvuikj",
+      "w": 1000,
+      "h": 1000
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/3rku0ufea7",
+      "w": 1000,
+      "h": 1000
+    }
+  ],
+  "scope": "",
+  "body": {
+    "blocks": []
+  },
+  "duration": "",
+  "heroVideo": null,
+  "link": ""
+}

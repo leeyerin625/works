@@ -1,0 +1,49 @@
+{
+  "format": 5,
+  "id": "w_qngfkdgpxf",
+  "createdAt": "2026-12-15T22:05:14.545Z",
+  "updatedAt": "2026-12-15T22:05:43.569Z",
+  "hidden": false,
+  "deletedAt": null,
+  "categoryIds": [
+    "cat_d1"
+  ],
+  "kind": "work",
+  "title": "치지직 '너만오면ㄱ' 콘텐츠",
+  "client": "굥시아",
+  "audience": "personal",
+  "date": "2026-12-16",
+  "thumb": {
+    "type": "image",
+    "key": "m/2026/12/bfxoq5ehk4",
+    "w": 1000,
+    "h": 560
+  },
+  "gallery": [
+    {
+      "type": "image",
+      "key": "m/2026/12/bfxoq5ehk4",
+      "w": 1000,
+      "h": 560
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/dmn81msdtt",
+      "w": 1000,
+      "h": 1000
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/2epx54u49w",
+      "w": 1440,
+      "h": 1920
+    }
+  ],
+  "scope": "로고, 포스터",
+  "body": {
+    "blocks": []
+  },
+  "duration": "",
+  "heroVideo": null,
+  "link": ""
+}

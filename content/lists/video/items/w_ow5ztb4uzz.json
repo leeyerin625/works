@@ -1,16 +1,18 @@
 {
-  "format": 1,
+  "format": 5,
   "id": "w_ow5ztb4uzz",
   "createdAt": "2026-12-08T07:37:55.564Z",
-  "updatedAt": "2026-12-08T07:37:55.564Z",
+  "updatedAt": "2026-12-15T21:46:19.001Z",
   "hidden": false,
   "deletedAt": null,
-  "categoryId": "cat_v2",
+  "categoryIds": [
+    "cat_v2"
+  ],
   "kind": "work",
   "title": "Diptyque_Eau Des Sens",
   "client": "개인작업",
   "audience": "personal",
-  "date": "2026-12-08",
+  "date": "2024-11-12",
   "thumb": null,
   "gallery": [
     {
@@ -20,7 +22,10 @@
     }
   ],
   "scope": "",
-  "body": "",
+  "body": {
+    "blocks": []
+  },
   "duration": "",
-  "heroVideo": null
+  "heroVideo": null,
+  "link": "https://youtu.be/zzEqID1cgwc?si=sPoSvmPhDwWdn6_C"
 }
