@@ -1,0 +1,95 @@
+{
+  "format": 5,
+  "id": "k_6m6z4490ab",
+  "createdAt": "2026-12-15T20:02:00.712Z",
+  "updatedAt": "2026-12-15T21:40:41.017Z",
+  "hidden": false,
+  "deletedAt": null,
+  "categoryIds": [],
+  "kind": "package",
+  "name": "단건 의뢰",
+  "summary": "디자인, 영상을 1건 의뢰할 수 있습니다.",
+  "avatar": null,
+  "banner": null,
+  "members": [],
+  "tiers": [
+    {
+      "id": "t_sp77ldva1o",
+      "name": "간단 디자인",
+      "price": "35,000원~",
+      "note": "",
+      "headline": "포스터, 콘텐츠 로고, 일정표, 썸네일",
+      "desc": "난이도에 따라 금액이 변동됩니다.\n\n포스터, 콘텐츠 로고, 일정표, 썸네일 등 난이도가 낮거나 내용이 적은 디자인에 해당합니다.",
+      "recommended": false
+    },
+    {
+      "id": "t_pbifoy08o3",
+      "name": "복잡 디자인",
+      "price": "100,000원~",
+      "note": "",
+      "headline": "브랜딩(로고), PPT, 굿즈",
+      "desc": "난이도에 따라 금액이 변동됩니다.\n\n난이도가 높거나 내용이 많은 디자인에 해당합니다.",
+      "recommended": false
+    },
+    {
+      "id": "t_qq48o784oz",
+      "name": "MV",
+      "price": "100,000원~",
+      "note": "",
+      "headline": "노래 영상 제작",
+      "desc": "난이도에 따라 금액이 변동됩니다.\n\n일러스트와 음성파일을 전달받으면 노래 커버 영상과 썸네일을 제작해드립니다.",
+      "recommended": false
+    },
+    {
+      "id": "t_zurucmt7w1",
+      "name": "방송 영상 편집",
+      "price": "분당 15,000원",
+      "note": "",
+      "headline": "방송 영상 제작",
+      "desc": "원본 영상 3시간 기준 금액입니다.\n영상에 필요한 디자인 소스들은 직접 제작하여 넣습니다.",
+      "recommended": false
+    }
+  ],
+  "descLabel": "패키지 설명",
+  "rows": [
+    {
+      "id": "pr_3gr0eqd398",
+      "label": "상업적 이용 가능",
+      "type": "check",
+      "cells": {
+        "t_sp77ldva1o": "1",
+        "t_pbifoy08o3": "1",
+        "t_zurucmt7w1": "1"
+      }
+    },
+    {
+      "id": "pr_lrgk3ipw7r",
+      "label": "작업일",
+      "type": "text",
+      "cells": {
+        "t_sp77ldva1o": "1~7일",
+        "t_pbifoy08o3": "7~14일",
+        "t_qq48o784oz": "14~30일",
+        "t_zurucmt7w1": "7~14일"
+      }
+    },
+    {
+      "id": "pr_3gf8xsjm0w",
+      "label": "수정 횟수",
+      "type": "text",
+      "cells": {
+        "t_sp77ldva1o": "1회",
+        "t_pbifoy08o3": "2회",
+        "t_qq48o784oz": "3회",
+        "t_zurucmt7w1": "2회"
+      }
+    }
+  ],
+  "buttonLabel": "의뢰하기",
+  "steps": [],
+  "stepsNote": "",
+  "examples": [],
+  "cautions": "문의 후 금액 책정 가능합니다.\n\n단건 의뢰 특성 상 월정액보다 금액이 높습니다.\n\n원하시는 마감 일자를 먼저 말씀해주시면 최대한 맞춰 완성해드립니다.",
+  "refund": "작업 전 & 결제 7일 이내 100% 환불\n작업 후 70% 환불\n수정 1회 이후 환불 불가",
+  "applyOpen": true
+}

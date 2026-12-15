@@ -16,14 +16,14 @@
       "type": "discord",
       "label": "디스코드",
       "value": "leeyl625",
-      "url": "https://discord.com/users/1165264525017231385"
+      "url": "https://discord.gg/hHp39gAj4C"
     },
     {
-      "id": "ct_youtube",
-      "type": "youtube",
-      "label": "유튜브",
-      "value": "@leeyl625",
-      "url": "https://www.youtube.com/@leeyl625"
+      "id": "ct_x3rli5",
+      "type": "link",
+      "label": "오픈카톡",
+      "value": "Yerin",
+      "url": "https://open.kakao.com/me/0625y"
     }
   ],
   "footerText": "© 2026 Yerin. All rights reserved.",

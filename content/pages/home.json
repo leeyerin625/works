@@ -65,7 +65,7 @@
                   "t": "상황에 맞춰"
                 },
                 {
-                  "t": " 기획부터 완성까지 믿고 맡길 수 있는 패키지",
+                  "t": " 완성까지 믿고 맡길 수 있는 패키지",
                   "m": {
                     "hl": 1
                   }
@@ -81,45 +81,6 @@
             },
             "slides": [],
             "interval": 8
-          }
-        }
-      ]
-    },
-    {
-      "id": "row_58os8tp83n",
-      "layout": "1",
-      "band": false,
-      "cells": [
-        {
-          "id": "b_bo85aqn2wb",
-          "type": "pricing",
-          "variant": "default",
-          "head": {
-            "eyebrow": "",
-            "title": {
-              "c": [
-                {
-                  "t": "패키지"
-                }
-              ]
-            },
-            "desc": {
-              "c": []
-            }
-          },
-          "props": {
-            "source": {
-              "mode": "auto",
-              "listIds": [
-                "packages"
-              ],
-              "categoryId": null,
-              "sort": "manual"
-            },
-            "filterBar": true,
-            "limit": 0,
-            "more": "none",
-            "open": "detail"
           }
         }
       ]
@@ -217,54 +178,6 @@
                 "listId": "video"
               }
             ]
-          }
-        }
-      ]
-    },
-    {
-      "id": "row_home_collab",
-      "layout": "1",
-      "band": false,
-      "cells": [
-        {
-          "id": "b_home_collabs",
-          "type": "circles",
-          "variant": "grid5",
-          "head": {
-            "eyebrow": "COLLAB",
-            "title": {
-              "c": [
-                {
-                  "t": "협업"
-                }
-              ]
-            },
-            "desc": {
-              "c": [
-                {
-                  "t": "함께하는 작가님·업체를 소개합니다."
-                }
-              ]
-            },
-            "caution": {
-              "c": []
-            }
-          },
-          "props": {
-            "source": {
-              "mode": "manual",
-              "refs": [
-                {
-                  "listId": "collabs",
-                  "itemId": "c_6y6m68bml8"
-                }
-              ]
-            },
-            "filterBar": false,
-            "limit": 5,
-            "more": "link",
-            "open": "detail",
-            "morePageId": "collab"
           }
         }
       ]
@@ -594,6 +507,169 @@
         "limit": 0,
         "more": "none",
         "open": "detail"
+      }
+    },
+    {
+      "id": "b_hazglhjzqt",
+      "type": "pricing",
+      "variant": "default",
+      "head": {
+        "eyebrow": "",
+        "title": {
+          "c": []
+        },
+        "desc": {
+          "c": []
+        },
+        "caution": {
+          "c": []
+        }
+      },
+      "props": {
+        "source": {
+          "mode": "auto",
+          "listIds": [
+            "l_wds7q3kyfv"
+          ],
+          "categoryId": null,
+          "sort": "manual"
+        },
+        "filterBar": true,
+        "limit": 0,
+        "more": "none",
+        "open": "detail"
+      }
+    },
+    {
+      "id": "b_bo85aqn2wb",
+      "type": "pricing",
+      "variant": "default",
+      "head": {
+        "eyebrow": "",
+        "title": {
+          "c": []
+        },
+        "desc": {
+          "c": []
+        },
+        "caution": {
+          "c": []
+        }
+      },
+      "props": {
+        "source": {
+          "mode": "auto",
+          "listIds": [
+            "packages"
+          ],
+          "categoryId": null,
+          "sort": "manual"
+        },
+        "filterBar": true,
+        "limit": 0,
+        "more": "none",
+        "open": "detail"
+      }
+    },
+    {
+      "id": "b_home_collabs",
+      "type": "circles",
+      "variant": "grid5",
+      "head": {
+        "eyebrow": "COLLAB",
+        "title": {
+          "c": [
+            {
+              "t": "협업"
+            }
+          ]
+        },
+        "desc": {
+          "c": [
+            {
+              "t": "함께하는 작가님·업체를 소개합니다."
+            }
+          ]
+        },
+        "caution": {
+          "c": []
+        }
+      },
+      "props": {
+        "source": {
+          "mode": "manual",
+          "refs": [
+            {
+              "listId": "collabs",
+              "itemId": "c_6y6m68bml8"
+            }
+          ]
+        },
+        "filterBar": false,
+        "limit": 5,
+        "more": "link",
+        "open": "detail",
+        "morePageId": "collab"
+      }
+    },
+    {
+      "id": "b_tk1xna3jk3",
+      "type": "banner",
+      "variant": "normal",
+      "head": {
+        "eyebrow": "",
+        "title": {
+          "c": [
+            {
+              "t": "배너 제목"
+            }
+          ]
+        },
+        "desc": {
+          "c": []
+        },
+        "caution": {
+          "c": []
+        }
+      },
+      "props": {
+        "image": null,
+        "text": {
+          "c": []
+        },
+        "button": {
+          "label": "자세히 보기",
+          "href": "page:home"
+        }
+      }
+    },
+    {
+      "id": "b_582ssp9k6e",
+      "type": "shortcuts",
+      "variant": "buttons",
+      "head": {
+        "eyebrow": "",
+        "title": {
+          "c": []
+        },
+        "desc": {
+          "c": []
+        },
+        "caution": {
+          "c": []
+        }
+      },
+      "props": {
+        "buttons": [
+          {
+            "id": "sc_op58db8fgj",
+            "eyebrow": "",
+            "label": "바로가기",
+            "desc": "",
+            "href": "page:home",
+            "image": null
+          }
+        ]
       }
     }
   ]

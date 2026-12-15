@@ -1,0 +1,82 @@
+{
+  "format": 5,
+  "id": "k_k4t2khk7ay",
+  "createdAt": "2026-12-15T19:40:31.664Z",
+  "updatedAt": "2026-12-15T21:28:57.025Z",
+  "hidden": false,
+  "deletedAt": null,
+  "categoryIds": [],
+  "kind": "package",
+  "name": "월정액 무제한 패키지",
+  "summary": "월 결제로 필요한 작업물을 무제한 수정으로 만나보세요.",
+  "avatar": null,
+  "banner": null,
+  "members": [],
+  "tiers": [
+    {
+      "id": "t_5t1l8gr5am",
+      "name": "월정액 디자인 무제한 패키지",
+      "price": "150,000원",
+      "note": "건 당 3만원",
+      "headline": "디자인 5건",
+      "desc": "포스터, 일정표, 썸네일, 콘텐츠 로고, 채널아트, 패널 3종세트, 쇼츠틀, 자막바, 방송화면 등\n1장짜리 디자인에 해당됩니다.\n\n브랜드 로고, ppt 등 여러 장인 작업은 포함되지 않습니다.",
+      "recommended": false
+    },
+    {
+      "id": "t_bqjfm50zqx",
+      "name": "월정액 영상 무제한 패키지",
+      "price": "300,000원",
+      "note": "건 당 10만원",
+      "headline": "영상 3건",
+      "desc": "편집영상은 원본영상 3시간 이내, 총 8분짜리 영상으로 제작됩니다.\n\nMV, PV 등 기타 영상도 자유롭게 선택 가능합니다.",
+      "recommended": false
+    },
+    {
+      "id": "t_3dvaq6l06p",
+      "name": "월정액 디자인&영상 무제한 패키지",
+      "price": "360,000원",
+      "note": "건 당 9만원",
+      "headline": "디자인/영상 4건",
+      "desc": "디자인, 영상 중 필요에 따라 선택 의뢰 가능합니다.\n\n종류 관계없이 1회 당 1건 차감됩니다.\n\n디자인의 경우 요청에 따라 원본파일을 제공해드립니다.",
+      "recommended": true
+    }
+  ],
+  "descLabel": "패키지 설명",
+  "rows": [
+    {
+      "id": "pr_xccmp530ue",
+      "label": "상업적 이용 가능",
+      "type": "check",
+      "cells": {
+        "t_5t1l8gr5am": "1",
+        "t_bqjfm50zqx": "1",
+        "t_3dvaq6l06p": "1"
+      }
+    },
+    {
+      "id": "pr_a1jn012o4y",
+      "label": "원본파일 제공",
+      "type": "check",
+      "cells": {
+        "t_3dvaq6l06p": "1"
+      }
+    },
+    {
+      "id": "pr_kzqjpdnhoa",
+      "label": "수정 횟수",
+      "type": "text",
+      "cells": {
+        "t_5t1l8gr5am": "무제한",
+        "t_bqjfm50zqx": "무제한",
+        "t_3dvaq6l06p": "무제한"
+      }
+    }
+  ],
+  "buttonLabel": "의뢰하기",
+  "steps": [],
+  "stepsNote": "",
+  "examples": [],
+  "cautions": "월 선결제일로부터 4주까지 작업 가능합니다.\n\n모든 패키지의 작업은 작가 판단 하에 작업 거절할 수 있습니다. (너무 복잡한 경우, 외주에 해당하는 경우)",
+  "refund": "작업 시작 전 & 결제 7일 이내 100% 환불\n작업+수정 2회 진행 시 70% 환불\n작업+수정 3회 진행 시 환불 불가",
+  "applyOpen": true
+}
