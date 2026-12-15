@@ -1,0 +1,51 @@
+{
+  "format": 5,
+  "id": "w_a64r3a8hy2",
+  "createdAt": "2026-12-15T22:40:47.314Z",
+  "updatedAt": "2026-12-15T22:47:06.090Z",
+  "hidden": false,
+  "deletedAt": null,
+  "categoryIds": [
+    "cat_0nc7ml725n"
+  ],
+  "kind": "work",
+  "title": "배비꼬님 새로운 왁뿌볼 썸네일",
+  "client": "배비꼬",
+  "audience": "personal",
+  "date": "2026-12-15",
+  "thumb": {
+    "type": "image",
+    "key": "m/2026/12/4b9yos2j68",
+    "w": 1000,
+    "h": 560
+  },
+  "gallery": [
+    {
+      "type": "image",
+      "key": "m/2026/12/4b9yos2j68",
+      "w": 1000,
+      "h": 560
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/ed6ilsmgy6",
+      "w": 2400,
+      "h": 1350
+    }
+  ],
+  "scope": "",
+  "body": {
+    "blocks": [
+      {
+        "p": [
+          {
+            "t": "* 일러스트는 토드 작가님 작업물입니다."
+          }
+        ]
+      }
+    ]
+  },
+  "duration": "",
+  "heroVideo": null,
+  "link": ""
+}

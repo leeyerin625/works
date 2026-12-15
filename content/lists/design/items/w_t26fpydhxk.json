@@ -1,0 +1,51 @@
+{
+  "format": 5,
+  "id": "w_t26fpydhxk",
+  "createdAt": "2026-12-15T22:52:44.146Z",
+  "updatedAt": "2026-12-15T22:52:44.146Z",
+  "hidden": false,
+  "deletedAt": null,
+  "categoryIds": [
+    "cat_0nc7ml725n"
+  ],
+  "kind": "work",
+  "title": "배비꼬님 속옷 노가리 썸네일",
+  "client": "배비꼬",
+  "audience": "personal",
+  "date": "2026-10-09",
+  "thumb": {
+    "type": "image",
+    "key": "m/2026/12/qa2pvbyq2d",
+    "w": 1000,
+    "h": 560
+  },
+  "gallery": [
+    {
+      "type": "image",
+      "key": "m/2026/12/qa2pvbyq2d",
+      "w": 1000,
+      "h": 560
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/dqlepf83ok",
+      "w": 1920,
+      "h": 1080
+    }
+  ],
+  "scope": "",
+  "body": {
+    "blocks": [
+      {
+        "p": [
+          {
+            "t": "* 일러스트는 토드 작가님 작업물입니다."
+          }
+        ]
+      }
+    ]
+  },
+  "duration": "",
+  "heroVideo": null,
+  "link": ""
+}

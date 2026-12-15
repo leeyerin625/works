@@ -1,0 +1,51 @@
+{
+  "format": 5,
+  "id": "w_sdfs3nwc2c",
+  "createdAt": "2026-12-15T22:44:27.994Z",
+  "updatedAt": "2026-12-15T22:47:28.586Z",
+  "hidden": true,
+  "deletedAt": null,
+  "categoryIds": [
+    "cat_0nc7ml725n"
+  ],
+  "kind": "work",
+  "title": "지니님 Pretender 커버곡 썸네일",
+  "client": "에델리안 JiNiE",
+  "audience": "personal",
+  "date": "2026-11-27",
+  "thumb": {
+    "type": "image",
+    "key": "m/2026/12/8a6lh7akxu",
+    "w": 1920,
+    "h": 1080
+  },
+  "gallery": [
+    {
+      "type": "image",
+      "key": "m/2026/12/8a6lh7akxu",
+      "w": 1920,
+      "h": 1080
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/aby92u3nb2",
+      "w": 1000,
+      "h": 560
+    }
+  ],
+  "scope": "",
+  "body": {
+    "blocks": [
+      {
+        "p": [
+          {
+            "t": "* 일러스트는 타 작가님 작업물입니다."
+          }
+        ]
+      }
+    ]
+  },
+  "duration": "",
+  "heroVideo": null,
+  "link": ""
+}

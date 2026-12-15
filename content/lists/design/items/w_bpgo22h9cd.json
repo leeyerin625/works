@@ -1,0 +1,49 @@
+{
+  "format": 5,
+  "id": "w_bpgo22h9cd",
+  "createdAt": "2026-12-15T22:49:29.154Z",
+  "updatedAt": "2026-12-15T22:49:29.154Z",
+  "hidden": false,
+  "deletedAt": null,
+  "categoryIds": [
+    "cat_d5"
+  ],
+  "kind": "work",
+  "title": "마우쥐님 쇼츠틀",
+  "client": "마우쥐",
+  "audience": "personal",
+  "date": "2024-10-20",
+  "thumb": {
+    "type": "image",
+    "key": "m/2026/12/6q06gsn8iw",
+    "w": 1080,
+    "h": 1920
+  },
+  "gallery": [
+    {
+      "type": "image",
+      "key": "m/2026/12/6q06gsn8iw",
+      "w": 1080,
+      "h": 1920
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/f3hcicix3o",
+      "w": 1080,
+      "h": 1920
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/kuuc4t3o3d",
+      "w": 1080,
+      "h": 1920
+    }
+  ],
+  "scope": "",
+  "body": {
+    "blocks": []
+  },
+  "duration": "",
+  "heroVideo": null,
+  "link": ""
+}

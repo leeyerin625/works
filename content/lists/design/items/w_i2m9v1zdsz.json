@@ -1,0 +1,55 @@
+{
+  "format": 5,
+  "id": "w_i2m9v1zdsz",
+  "createdAt": "2026-12-15T22:46:08.890Z",
+  "updatedAt": "2026-12-15T22:46:08.890Z",
+  "hidden": false,
+  "deletedAt": null,
+  "categoryIds": [
+    "cat_d5"
+  ],
+  "kind": "work",
+  "title": "히마루님 쇼츠틀",
+  "client": "히마루",
+  "audience": "personal",
+  "date": "2026-03-29",
+  "thumb": {
+    "type": "image",
+    "key": "m/2026/12/4ew0cg8v8q",
+    "w": 1000,
+    "h": 560
+  },
+  "gallery": [
+    {
+      "type": "image",
+      "key": "m/2026/12/4ew0cg8v8q",
+      "w": 1000,
+      "h": 560
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/hzx7c63vkx",
+      "w": 1080,
+      "h": 1920
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/e4kvjuztu4",
+      "w": 1080,
+      "h": 1920
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/r455v7d74i",
+      "w": 1080,
+      "h": 1920
+    }
+  ],
+  "scope": "",
+  "body": {
+    "blocks": []
+  },
+  "duration": "",
+  "heroVideo": null,
+  "link": ""
+}

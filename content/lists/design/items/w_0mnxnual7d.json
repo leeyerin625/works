@@ -1,0 +1,51 @@
+{
+  "format": 5,
+  "id": "w_0mnxnual7d",
+  "createdAt": "2026-12-15T22:37:38.378Z",
+  "updatedAt": "2026-12-15T22:47:15.066Z",
+  "hidden": false,
+  "deletedAt": null,
+  "categoryIds": [
+    "cat_0nc7ml725n"
+  ],
+  "kind": "work",
+  "title": "유아라님 데뷔 썸네일",
+  "client": "유아라",
+  "audience": "company",
+  "date": "2025-09-27",
+  "thumb": {
+    "type": "image",
+    "key": "m/2026/12/4xky1492pd",
+    "w": 1000,
+    "h": 560
+  },
+  "gallery": [
+    {
+      "type": "image",
+      "key": "m/2026/12/4xky1492pd",
+      "w": 1000,
+      "h": 560
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/8zf0q5xj77",
+      "w": 1280,
+      "h": 720
+    }
+  ],
+  "scope": "",
+  "body": {
+    "blocks": [
+      {
+        "p": [
+          {
+            "t": "* 일러스트는 타 작가님 작업물입니다."
+          }
+        ]
+      }
+    ]
+  },
+  "duration": "",
+  "heroVideo": null,
+  "link": ""
+}

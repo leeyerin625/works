@@ -2,7 +2,7 @@
   "format": 5,
   "id": "w_fnwh4d2sjd",
   "createdAt": "2026-12-15T22:02:12.009Z",
-  "updatedAt": "2026-12-15T22:02:12.009Z",
+  "updatedAt": "2026-12-15T22:39:45.938Z",
   "hidden": false,
   "deletedAt": null,
   "categoryIds": [
@@ -11,7 +11,7 @@
   "kind": "work",
   "title": "MCN ASTERA 로고",
   "client": "ASTERA",
-  "audience": "personal",
+  "audience": "company",
   "date": "2026-07-11",
   "thumb": {
     "type": "image",

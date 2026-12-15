@@ -76,7 +76,7 @@
               "sort": "new"
             },
             "filterBar": true,
-            "limit": 9,
+            "limit": 12,
             "more": "loadMore",
             "open": "detail"
           }

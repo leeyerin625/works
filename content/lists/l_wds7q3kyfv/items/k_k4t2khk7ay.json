@@ -2,7 +2,7 @@
   "format": 5,
   "id": "k_k4t2khk7ay",
   "createdAt": "2026-12-15T19:40:31.664Z",
-  "updatedAt": "2026-12-15T21:28:57.025Z",
+  "updatedAt": "2026-12-15T22:19:23.906Z",
   "hidden": false,
   "deletedAt": null,
   "categoryIds": [],
@@ -75,7 +75,26 @@
   "buttonLabel": "의뢰하기",
   "steps": [],
   "stepsNote": "",
-  "examples": [],
+  "examples": [
+    {
+      "type": "image",
+      "key": "m/2026/12/31xcjz7qms",
+      "w": 2400,
+      "h": 1350
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/8lkr3ptyb7",
+      "w": 2400,
+      "h": 1350
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/kdfhypr42c",
+      "w": 2400,
+      "h": 1350
+    }
+  ],
   "cautions": "월 선결제일로부터 4주까지 작업 가능합니다.\n\n모든 패키지의 작업은 작가 판단 하에 작업 거절할 수 있습니다. (너무 복잡한 경우, 외주에 해당하는 경우)",
   "refund": "작업 시작 전 & 결제 7일 이내 100% 환불\n작업+수정 2회 진행 시 70% 환불\n작업+수정 3회 진행 시 환불 불가",
   "applyOpen": true

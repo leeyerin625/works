@@ -1,0 +1,43 @@
+{
+  "format": 5,
+  "id": "w_qjvubpuqb0",
+  "createdAt": "2026-12-15T22:22:13.722Z",
+  "updatedAt": "2026-12-15T22:22:18.298Z",
+  "hidden": false,
+  "deletedAt": null,
+  "categoryIds": [
+    "cat_d1"
+  ],
+  "kind": "work",
+  "title": "'MIDORI' 작가 로고",
+  "client": "MIDORI",
+  "audience": "personal",
+  "date": "2026-11-05",
+  "thumb": {
+    "type": "image",
+    "key": "m/2026/12/5h5wndztsa",
+    "w": 1000,
+    "h": 1000
+  },
+  "gallery": [
+    {
+      "type": "image",
+      "key": "m/2026/12/5h5wndztsa",
+      "w": 1000,
+      "h": 1000
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/mx6balnv4n",
+      "w": 1000,
+      "h": 1000
+    }
+  ],
+  "scope": "",
+  "body": {
+    "blocks": []
+  },
+  "duration": "",
+  "heroVideo": null,
+  "link": ""
+}

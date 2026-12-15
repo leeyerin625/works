@@ -1,0 +1,51 @@
+{
+  "format": 5,
+  "id": "w_grge3nm6r9",
+  "createdAt": "2026-12-15T22:43:39.554Z",
+  "updatedAt": "2026-12-15T22:47:09.306Z",
+  "hidden": false,
+  "deletedAt": null,
+  "categoryIds": [
+    "cat_0nc7ml725n"
+  ],
+  "kind": "work",
+  "title": "배비꼬님 PC방 노가리 썸네일",
+  "client": "배비꼬님",
+  "audience": "personal",
+  "date": "2026-12-01",
+  "thumb": {
+    "type": "image",
+    "key": "m/2026/12/ra9kf2essk",
+    "w": 1000,
+    "h": 560
+  },
+  "gallery": [
+    {
+      "type": "image",
+      "key": "m/2026/12/ra9kf2essk",
+      "w": 1000,
+      "h": 560
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/xluw29jyvv",
+      "w": 1920,
+      "h": 1080
+    }
+  ],
+  "scope": "",
+  "body": {
+    "blocks": [
+      {
+        "p": [
+          {
+            "t": "* 일러스트는 토드 작가님 작업물입니다."
+          }
+        ]
+      }
+    ]
+  },
+  "duration": "",
+  "heroVideo": null,
+  "link": ""
+}

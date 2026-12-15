@@ -1,0 +1,49 @@
+{
+  "format": 5,
+  "id": "w_gfqoj75c0a",
+  "createdAt": "2026-12-15T22:25:19.826Z",
+  "updatedAt": "2026-12-15T22:47:48.874Z",
+  "hidden": true,
+  "deletedAt": null,
+  "categoryIds": [
+    "cat_3evt5j2uy3"
+  ],
+  "kind": "work",
+  "title": "지니님 '타임' 시리즈 콘텐츠 로고",
+  "client": "에델리안 JiNiE",
+  "audience": "personal",
+  "date": "2026-12-06",
+  "thumb": {
+    "type": "image",
+    "key": "m/2026/12/x5w5o75gj9",
+    "w": 1000,
+    "h": 1000
+  },
+  "gallery": [
+    {
+      "type": "image",
+      "key": "m/2026/12/x5w5o75gj9",
+      "w": 1000,
+      "h": 1000
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/qi732so2ck",
+      "w": 1000,
+      "h": 1000
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/3bnqqvt7tb",
+      "w": 1000,
+      "h": 1000
+    }
+  ],
+  "scope": "",
+  "body": {
+    "blocks": []
+  },
+  "duration": "",
+  "heroVideo": null,
+  "link": ""
+}

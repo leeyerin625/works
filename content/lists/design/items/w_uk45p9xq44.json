@@ -1,0 +1,55 @@
+{
+  "format": 5,
+  "id": "w_uk45p9xq44",
+  "createdAt": "2026-12-15T22:26:07.401Z",
+  "updatedAt": "2026-12-15T22:47:45.530Z",
+  "hidden": true,
+  "deletedAt": null,
+  "categoryIds": [
+    "cat_3evt5j2uy3"
+  ],
+  "kind": "work",
+  "title": "지니님 '노래' 시리즈 컨텐츠 로고",
+  "client": "에델리안 JiNiE",
+  "audience": "personal",
+  "date": "2026-12-06",
+  "thumb": {
+    "type": "image",
+    "key": "m/2026/12/ntyoxf39k7",
+    "w": 1000,
+    "h": 1000
+  },
+  "gallery": [
+    {
+      "type": "image",
+      "key": "m/2026/12/ntyoxf39k7",
+      "w": 1000,
+      "h": 1000
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/nqs4789peu",
+      "w": 1000,
+      "h": 1000
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/r0df3huywj",
+      "w": 1000,
+      "h": 1000
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/qk36uzeiux",
+      "w": 1000,
+      "h": 1000
+    }
+  ],
+  "scope": "",
+  "body": {
+    "blocks": []
+  },
+  "duration": "",
+  "heroVideo": null,
+  "link": ""
+}

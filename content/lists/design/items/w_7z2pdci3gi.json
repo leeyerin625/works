@@ -1,0 +1,43 @@
+{
+  "format": 5,
+  "id": "w_7z2pdci3gi",
+  "createdAt": "2026-12-15T22:23:44.994Z",
+  "updatedAt": "2026-12-15T22:23:44.994Z",
+  "hidden": false,
+  "deletedAt": null,
+  "categoryIds": [
+    "cat_d1"
+  ],
+  "kind": "work",
+  "title": "버튜버 'ゼツメツキ!!'  로고",
+  "client": "멸종위기",
+  "audience": "personal",
+  "date": "2026-11-10",
+  "thumb": {
+    "type": "image",
+    "key": "m/2026/12/6qb0zoeboe",
+    "w": 1000,
+    "h": 1000
+  },
+  "gallery": [
+    {
+      "type": "image",
+      "key": "m/2026/12/6qb0zoeboe",
+      "w": 1000,
+      "h": 1000
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/yhp32dmqn0",
+      "w": 1000,
+      "h": 1000
+    }
+  ],
+  "scope": "",
+  "body": {
+    "blocks": []
+  },
+  "duration": "",
+  "heroVideo": null,
+  "link": ""
+}

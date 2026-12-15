@@ -1,0 +1,51 @@
+{
+  "format": 5,
+  "id": "w_1nmc536wli",
+  "createdAt": "2026-12-15T22:36:31.194Z",
+  "updatedAt": "2026-12-15T22:47:18.426Z",
+  "hidden": false,
+  "deletedAt": null,
+  "categoryIds": [
+    "cat_0nc7ml725n"
+  ],
+  "kind": "work",
+  "title": "G9 Office 블라인드 경매 썸네일",
+  "client": "G9 Office",
+  "audience": "company",
+  "date": "2025-08-26",
+  "thumb": {
+    "type": "image",
+    "key": "m/2026/12/d5bdpqq13v",
+    "w": 1000,
+    "h": 560
+  },
+  "gallery": [
+    {
+      "type": "image",
+      "key": "m/2026/12/d5bdpqq13v",
+      "w": 1000,
+      "h": 560
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/qk5g8cm634",
+      "w": 1280,
+      "h": 720
+    }
+  ],
+  "scope": "",
+  "body": {
+    "blocks": [
+      {
+        "p": [
+          {
+            "t": "* 일러스트는 타 작가님 작업물입니다."
+          }
+        ]
+      }
+    ]
+  },
+  "duration": "",
+  "heroVideo": null,
+  "link": ""
+}
