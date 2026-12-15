@@ -1,0 +1,43 @@
+{
+  "format": 5,
+  "id": "w_vwphbzlwpr",
+  "createdAt": "2026-12-15T23:11:20.778Z",
+  "updatedAt": "2026-12-15T23:11:35.810Z",
+  "hidden": false,
+  "deletedAt": null,
+  "categoryIds": [
+    "cat_d3"
+  ],
+  "kind": "work",
+  "title": "놀이터 라이브2 실링왁스 로고",
+  "client": "해찌",
+  "audience": "personal",
+  "date": "2026-10-01",
+  "thumb": {
+    "type": "image",
+    "key": "m/2026/12/8kwx7ktqd7",
+    "w": 1168,
+    "h": 1213
+  },
+  "gallery": [
+    {
+      "type": "image",
+      "key": "m/2026/12/8kwx7ktqd7",
+      "w": 1168,
+      "h": 1213
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/vsowbggn4k",
+      "w": 2400,
+      "h": 1600
+    }
+  ],
+  "scope": "",
+  "body": {
+    "blocks": []
+  },
+  "duration": "",
+  "heroVideo": null,
+  "link": ""
+}

@@ -1,0 +1,63 @@
+{
+  "format": 5,
+  "id": "w_0oy6aqslfp",
+  "createdAt": "2026-12-15T23:06:12.282Z",
+  "updatedAt": "2026-12-15T23:06:12.282Z",
+  "hidden": false,
+  "deletedAt": null,
+  "categoryIds": [
+    "cat_3evt5j2uy3"
+  ],
+  "kind": "work",
+  "title": "'뮤지컬 스타' 콘텐츠 디자인",
+  "client": "슨아",
+  "audience": "personal",
+  "date": "2025-10-12",
+  "thumb": {
+    "type": "image",
+    "key": "m/2026/12/do3uc9a4je",
+    "w": 1000,
+    "h": 560
+  },
+  "gallery": [
+    {
+      "type": "image",
+      "key": "m/2026/12/do3uc9a4je",
+      "w": 1000,
+      "h": 560
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/a27h2v6ly5",
+      "w": 1920,
+      "h": 1080
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/j6c3uctzuh",
+      "w": 1920,
+      "h": 1080
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/scvwbb5b8p",
+      "w": 528,
+      "h": 497
+    }
+  ],
+  "scope": "",
+  "body": {
+    "blocks": [
+      {
+        "p": [
+          {
+            "t": "* 콘텐츠 로고, 방송 대기 화면, 방송 화면 디자인"
+          }
+        ]
+      }
+    ]
+  },
+  "duration": "",
+  "heroVideo": null,
+  "link": ""
+}

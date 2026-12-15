@@ -1,0 +1,51 @@
+{
+  "format": 5,
+  "id": "w_7z3q7vzpwc",
+  "createdAt": "2026-12-15T23:03:15.058Z",
+  "updatedAt": "2026-12-15T23:03:15.058Z",
+  "hidden": false,
+  "deletedAt": null,
+  "categoryIds": [
+    "cat_0nc7ml725n"
+  ],
+  "kind": "work",
+  "title": "배비꼬님 치지직 유학원 2탄 썸네일",
+  "client": "배비꼬",
+  "audience": "personal",
+  "date": "2026-09-19",
+  "thumb": {
+    "type": "image",
+    "key": "m/2026/12/iywsw0rlry",
+    "w": 1000,
+    "h": 560
+  },
+  "gallery": [
+    {
+      "type": "image",
+      "key": "m/2026/12/iywsw0rlry",
+      "w": 1000,
+      "h": 560
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/ec8cp2likv",
+      "w": 1920,
+      "h": 1080
+    }
+  ],
+  "scope": "",
+  "body": {
+    "blocks": [
+      {
+        "p": [
+          {
+            "t": "* 일러스트는 토드 작가님 작업물입니다."
+          }
+        ]
+      }
+    ]
+  },
+  "duration": "",
+  "heroVideo": null,
+  "link": ""
+}

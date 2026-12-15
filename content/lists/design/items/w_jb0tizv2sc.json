@@ -1,0 +1,51 @@
+{
+  "format": 5,
+  "id": "w_jb0tizv2sc",
+  "createdAt": "2026-12-15T23:04:52.314Z",
+  "updatedAt": "2026-12-15T23:04:52.314Z",
+  "hidden": false,
+  "deletedAt": null,
+  "categoryIds": [
+    "cat_0nc7ml725n"
+  ],
+  "kind": "work",
+  "title": "배비꼬님 흉가체험 썸네일",
+  "client": "배비꼬",
+  "audience": "personal",
+  "date": "2026-07-20",
+  "thumb": {
+    "type": "image",
+    "key": "m/2026/12/oivi2urp1f",
+    "w": 1000,
+    "h": 560
+  },
+  "gallery": [
+    {
+      "type": "image",
+      "key": "m/2026/12/oivi2urp1f",
+      "w": 1000,
+      "h": 560
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/1a80a8qwgr",
+      "w": 1920,
+      "h": 1080
+    }
+  ],
+  "scope": "",
+  "body": {
+    "blocks": [
+      {
+        "p": [
+          {
+            "t": "* 일러스트는 토드 작가님 작업물입니다."
+          }
+        ]
+      }
+    ]
+  },
+  "duration": "",
+  "heroVideo": null,
+  "link": ""
+}

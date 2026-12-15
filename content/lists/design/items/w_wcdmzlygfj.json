@@ -1,0 +1,99 @@
+{
+  "format": 5,
+  "id": "w_wcdmzlygfj",
+  "createdAt": "2026-12-15T23:19:11.819Z",
+  "updatedAt": "2026-12-15T23:20:03.067Z",
+  "hidden": false,
+  "deletedAt": null,
+  "categoryIds": [
+    "cat_0nc7ml725n"
+  ],
+  "kind": "work",
+  "title": "~2025 커버곡 썸네일 모음",
+  "client": "",
+  "audience": "personal",
+  "date": "2025-12-31",
+  "thumb": {
+    "type": "image",
+    "key": "m/2026/12/h9doho5fa7",
+    "w": 1280,
+    "h": 720
+  },
+  "gallery": [
+    {
+      "type": "image",
+      "key": "m/2026/12/h9doho5fa7",
+      "w": 1280,
+      "h": 720
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/vqkqesqw7t",
+      "w": 1280,
+      "h": 720
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/nmx1t6ixjb",
+      "w": 1280,
+      "h": 720
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/v2darijh3a",
+      "w": 1920,
+      "h": 1080
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/0lsfq78g30",
+      "w": 1280,
+      "h": 720
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/gw427k2648",
+      "w": 1280,
+      "h": 720
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/4qm5c3mn1g",
+      "w": 1280,
+      "h": 720
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/jqerid22cu",
+      "w": 1280,
+      "h": 720
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/d7z0bdjusb",
+      "w": 1280,
+      "h": 720
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/9gliz0fv9x",
+      "w": 1280,
+      "h": 720
+    }
+  ],
+  "scope": "",
+  "body": {
+    "blocks": [
+      {
+        "p": [
+          {
+            "t": "* 모든 일러스트는 타 작가님 작업물입니다."
+          }
+        ]
+      }
+    ]
+  },
+  "duration": "",
+  "heroVideo": null,
+  "link": ""
+}

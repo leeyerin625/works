@@ -1,0 +1,41 @@
+{
+  "format": 5,
+  "id": "w_4upxggfsc0",
+  "createdAt": "2026-12-15T23:16:06.762Z",
+  "updatedAt": "2026-12-15T23:16:39.219Z",
+  "hidden": false,
+  "deletedAt": null,
+  "categoryIds": [],
+  "kind": "work",
+  "title": "버튜버 루디아님 로고",
+  "client": "루디아",
+  "audience": "personal",
+  "date": "2025-03-08",
+  "thumb": {
+    "type": "image",
+    "key": "m/2026/12/l08prrwvkh",
+    "w": 1000,
+    "h": 560
+  },
+  "gallery": [
+    {
+      "type": "image",
+      "key": "m/2026/12/l08prrwvkh",
+      "w": 1000,
+      "h": 560
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/8xfamyewwt",
+      "w": 1000,
+      "h": 560
+    }
+  ],
+  "scope": "",
+  "body": {
+    "blocks": []
+  },
+  "duration": "",
+  "heroVideo": null,
+  "link": ""
+}

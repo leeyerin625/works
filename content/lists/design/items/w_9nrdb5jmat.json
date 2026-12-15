@@ -1,0 +1,51 @@
+{
+  "format": 5,
+  "id": "w_9nrdb5jmat",
+  "createdAt": "2026-12-15T23:07:43.178Z",
+  "updatedAt": "2026-12-15T23:07:43.178Z",
+  "hidden": false,
+  "deletedAt": null,
+  "categoryIds": [
+    "cat_0nc7ml725n"
+  ],
+  "kind": "work",
+  "title": "모하님 Live My Life 커버곡 썸네일",
+  "client": "Ryna",
+  "audience": "personal",
+  "date": "2025-08-29",
+  "thumb": {
+    "type": "image",
+    "key": "m/2026/12/rn6smb1c0z",
+    "w": 1000,
+    "h": 560
+  },
+  "gallery": [
+    {
+      "type": "image",
+      "key": "m/2026/12/rn6smb1c0z",
+      "w": 1000,
+      "h": 560
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/7srl11oqzy",
+      "w": 1280,
+      "h": 720
+    }
+  ],
+  "scope": "",
+  "body": {
+    "blocks": [
+      {
+        "p": [
+          {
+            "t": "* 일러스트는 타 작가님 작업물입니다."
+          }
+        ]
+      }
+    ]
+  },
+  "duration": "",
+  "heroVideo": null,
+  "link": ""
+}

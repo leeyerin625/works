@@ -1,0 +1,51 @@
+{
+  "format": 5,
+  "id": "w_5fvrvecvfd",
+  "createdAt": "2026-12-15T23:02:05.650Z",
+  "updatedAt": "2026-12-15T23:02:05.650Z",
+  "hidden": false,
+  "deletedAt": null,
+  "categoryIds": [
+    "cat_0nc7ml725n"
+  ],
+  "kind": "work",
+  "title": "민트님 Bye, Summer 커버곡 썸네일",
+  "client": "mint민트",
+  "audience": "personal",
+  "date": "2026-09-25",
+  "thumb": {
+    "type": "image",
+    "key": "m/2026/12/eew97c5yjy",
+    "w": 1000,
+    "h": 560
+  },
+  "gallery": [
+    {
+      "type": "image",
+      "key": "m/2026/12/eew97c5yjy",
+      "w": 1000,
+      "h": 560
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/p5kq7oj5mz",
+      "w": 1920,
+      "h": 1080
+    }
+  ],
+  "scope": "",
+  "body": {
+    "blocks": [
+      {
+        "p": [
+          {
+            "t": "* 일러스트는 혜몽 작가님 작업물입니다."
+          }
+        ]
+      }
+    ]
+  },
+  "duration": "",
+  "heroVideo": null,
+  "link": ""
+}
