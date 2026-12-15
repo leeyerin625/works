@@ -79,7 +79,40 @@
               "label": "상품 보기",
               "href": "page:preset"
             },
-            "slides": [],
+            "slides": [
+              {
+                "listId": "design",
+                "itemId": "w_0momke6lm5"
+              },
+              {
+                "listId": "design",
+                "itemId": "w_my39nqas0o"
+              },
+              {
+                "listId": "design",
+                "itemId": "w_fnwh4d2sjd"
+              },
+              {
+                "listId": "design",
+                "itemId": "w_ldi24fqo8j"
+              },
+              {
+                "listId": "design",
+                "itemId": "w_m2340tqo1q"
+              },
+              {
+                "listId": "video",
+                "itemId": "w_wet0xmw58h"
+              },
+              {
+                "listId": "video",
+                "itemId": "w_xmcc27hu3p"
+              },
+              {
+                "listId": "video",
+                "itemId": "w_4arcdctigf"
+              }
+            ],
             "interval": 8
           }
         }
