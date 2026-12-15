@@ -135,48 +135,6 @@
       ]
     },
     {
-      "id": "row_ncsmdn66dv",
-      "layout": "1",
-      "band": false,
-      "cells": [
-        {
-          "id": "b_bq8vlfskpk",
-          "type": "pricing",
-          "variant": "default",
-          "head": {
-            "eyebrow": "",
-            "title": {
-              "c": [
-                {
-                  "t": "ㅇ"
-                }
-              ]
-            },
-            "desc": {
-              "c": []
-            },
-            "caution": {
-              "c": []
-            }
-          },
-          "props": {
-            "source": {
-              "mode": "auto",
-              "listIds": [
-                "l_kkwk0j36nc"
-              ],
-              "categoryId": null,
-              "sort": "manual"
-            },
-            "filterBar": true,
-            "limit": 0,
-            "more": "none",
-            "open": "detail"
-          }
-        }
-      ]
-    },
-    {
       "id": "row_qie0qfc5m0",
       "layout": "1",
       "band": false,
@@ -214,7 +172,7 @@
               "categoryId": null,
               "sort": "manual"
             },
-            "filterBar": true,
+            "filterBar": false,
             "limit": 10,
             "more": "loadMore",
             "open": "detail"
@@ -404,6 +362,41 @@
         "filterBar": true,
         "limit": 8,
         "more": "loadMore",
+        "open": "detail"
+      }
+    },
+    {
+      "id": "b_bq8vlfskpk",
+      "type": "pricing",
+      "variant": "default",
+      "head": {
+        "eyebrow": "",
+        "title": {
+          "c": [
+            {
+              "t": "ㅇ"
+            }
+          ]
+        },
+        "desc": {
+          "c": []
+        },
+        "caution": {
+          "c": []
+        }
+      },
+      "props": {
+        "source": {
+          "mode": "auto",
+          "listIds": [
+            "l_kkwk0j36nc"
+          ],
+          "categoryId": null,
+          "sort": "manual"
+        },
+        "filterBar": true,
+        "limit": 0,
+        "more": "none",
         "open": "detail"
       }
     }

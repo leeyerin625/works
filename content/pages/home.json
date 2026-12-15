@@ -90,7 +90,38 @@
       "layout": "1",
       "band": false,
       "cells": [
-        null
+        {
+          "id": "b_bo85aqn2wb",
+          "type": "pricing",
+          "variant": "default",
+          "head": {
+            "eyebrow": "",
+            "title": {
+              "c": [
+                {
+                  "t": "패키지"
+                }
+              ]
+            },
+            "desc": {
+              "c": []
+            }
+          },
+          "props": {
+            "source": {
+              "mode": "auto",
+              "listIds": [
+                "packages"
+              ],
+              "categoryId": null,
+              "sort": "manual"
+            },
+            "filterBar": true,
+            "limit": 0,
+            "more": "none",
+            "open": "detail"
+          }
+        }
       ]
     },
     {
