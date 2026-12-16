@@ -1,0 +1,22 @@
+{
+  "format": 6,
+  "id": "c_sptkhvo8jh",
+  "createdAt": "2026-12-16T10:47:44.692Z",
+  "updatedAt": "2026-12-16T10:48:19.135Z",
+  "hidden": false,
+  "deletedAt": null,
+  "categoryIds": [
+    "cat_c5"
+  ],
+  "kind": "collab",
+  "name": "Chesha",
+  "avatar": null,
+  "audience": "personal",
+  "benefit": "",
+  "links": [
+    {
+      "label": "X(트위터)",
+      "url": "https://x.com/Chesha_Design"
+    }
+  ]
+}

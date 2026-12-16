@@ -1,11 +1,13 @@
 {
-  "format": 1,
+  "format": 6,
   "id": "c_6y6m68bml8",
   "createdAt": "2026-12-08T06:40:34.717Z",
-  "updatedAt": "2026-12-08T06:43:42.859Z",
+  "updatedAt": "2026-12-16T10:48:14.175Z",
   "hidden": false,
   "deletedAt": null,
-  "categoryId": "cat_18c0bao82d",
+  "categoryIds": [
+    "cat_18c0bao82d"
+  ],
   "kind": "collab",
   "name": "STAND ALONE SOUND STUDIO",
   "avatar": {
@@ -16,5 +18,10 @@
   },
   "audience": "company",
   "benefit": "",
-  "url": "https://alonesound.creatorlink.net/"
+  "links": [
+    {
+      "label": "홈페이지",
+      "url": "https://alonesound.creatorlink.net/"
+    }
+  ]
 }

@@ -1,5 +1,5 @@
 {
-  "format": 3,
+  "format": 6,
   "id": "collabs",
   "kind": "collab",
   "name": "협업 작가·업체",
@@ -42,6 +42,8 @@
     }
   ],
   "order": [
+    "c_f4g1m3xof1",
+    "c_sptkhvo8jh",
     "c_6y6m68bml8",
     "c_lle3lj03g6"
   ]

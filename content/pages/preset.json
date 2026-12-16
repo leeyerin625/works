@@ -58,7 +58,7 @@
         {
           "id": "b_6q1gq5xwog",
           "type": "textImage",
-          "variant": "imageLeft",
+          "variant": "textOnly",
           "head": {
             "eyebrow": "",
             "title": {
@@ -157,7 +157,7 @@
         {
           "id": "b_zl3swxhify",
           "type": "textImage",
-          "variant": "imageRight",
+          "variant": "textOnly",
           "head": {
             "eyebrow": "",
             "title": {
@@ -173,7 +173,7 @@
             "caution": {
               "c": [
                 {
-                  "t": "모든 의뢰는 디스코드/이메일/오픈카톡을 통해 진행됩니다.",
+                  "t": "모든 의뢰는 디스코드/이메일/오픈카톡을 통해 진행 가능합니다.",
                   "m": {
                     "b": 1,
                     "color": "#9aa8b7"

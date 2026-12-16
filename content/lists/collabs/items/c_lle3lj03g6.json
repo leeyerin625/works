@@ -1,8 +1,8 @@
 {
-  "format": 5,
+  "format": 6,
   "id": "c_lle3lj03g6",
   "createdAt": "2026-12-08T06:25:34.595Z",
-  "updatedAt": "2026-12-15T23:26:31.163Z",
+  "updatedAt": "2026-12-16T10:48:09.921Z",
   "hidden": false,
   "deletedAt": null,
   "categoryIds": [
@@ -18,5 +18,10 @@
   },
   "audience": "personal",
   "benefit": "",
-  "url": "https://artmug.kr/index.php?channel=view&uid=52287"
+  "links": [
+    {
+      "label": "아트머그",
+      "url": "https://artmug.kr/index.php?channel=view&uid=52287"
+    }
+  ]
 }

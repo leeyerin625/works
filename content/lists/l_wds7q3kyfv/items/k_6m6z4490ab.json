@@ -1,10 +1,10 @@
 {
-  "format": 5,
+  "format": 6,
   "id": "k_6m6z4490ab",
   "createdAt": "2026-12-15T20:02:00.712Z",
-  "updatedAt": "2026-12-15T22:19:50.154Z",
+  "updatedAt": "2026-12-16T10:46:01.130Z",
   "hidden": false,
-  "deletedAt": null,
+  "deletedAt": "2026-12-16T10:46:01.130Z",
   "categoryIds": [],
   "kind": "package",
   "name": "단건 의뢰",
@@ -110,5 +110,27 @@
   ],
   "cautions": "문의 후 금액 책정 가능합니다.\n\n단건 의뢰 특성 상 월정액보다 금액이 높습니다.\n\n원하시는 마감 일자를 먼저 말씀해주시면 최대한 맞춰 완성해드립니다.",
   "refund": "작업 전 & 결제 7일 이내 100% 환불\n작업 후 70% 환불\n수정 1회 이후 환불 불가",
-  "applyOpen": true
+  "applyOpen": true,
+  "applyForm": {
+    "title": "패키지 신청하기",
+    "intro": "연락처를 남겨주시면 담당자가 확인 후 연락드려요.",
+    "questions": [
+      {
+        "id": "aq_discord",
+        "label": "디스코드 ID",
+        "type": "short",
+        "required": false,
+        "placeholder": "discord_id",
+        "options": []
+      },
+      {
+        "id": "aq_message",
+        "label": "요청 사항",
+        "type": "long",
+        "required": true,
+        "placeholder": "원하는 컨셉, 희망 일정, 참고 자료 링크 등을 자유롭게 적어주세요.",
+        "options": []
+      }
+    ]
+  }
 }

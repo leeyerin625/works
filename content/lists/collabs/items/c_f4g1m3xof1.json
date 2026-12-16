@@ -1,0 +1,22 @@
+{
+  "format": 6,
+  "id": "c_f4g1m3xof1",
+  "createdAt": "2026-12-16T10:48:04.543Z",
+  "updatedAt": "2026-12-16T10:48:04.543Z",
+  "hidden": false,
+  "deletedAt": null,
+  "categoryIds": [
+    "cat_c5"
+  ],
+  "kind": "collab",
+  "name": "하쥐",
+  "avatar": null,
+  "audience": "personal",
+  "benefit": "",
+  "links": [
+    {
+      "label": "아트머그",
+      "url": "https://artmug.kr/index.php?channel=view&uid=55485"
+    }
+  ]
+}
