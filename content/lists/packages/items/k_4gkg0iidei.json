@@ -1,8 +1,8 @@
 {
-  "format": 5,
+  "format": 6,
   "id": "k_4gkg0iidei",
   "createdAt": "2026-12-15T11:28:11.267Z",
-  "updatedAt": "2026-12-15T21:12:20.801Z",
+  "updatedAt": "2026-12-16T12:10:32.450Z",
   "hidden": false,
   "deletedAt": null,
   "categoryIds": [],
@@ -35,13 +35,13 @@
   ],
   "tiers": [
     {
-      "id": "t_rjo1msi06h",
-      "name": "커버곡 올인원 패키지",
-      "price": "0원",
-      "note": "상업용",
-      "headline": "녹음부터 완성까지!",
-      "desc": "녹음 및 디렉팅, 믹싱&마스터링, 일러스트, 영상, 썸네일 디자인 모든 과정이 포함되어 있습니다.",
-      "recommended": true
+      "id": "t_t4kvwvt09p",
+      "name": "커버곡 셀렉 패키지",
+      "price": "문의 필요",
+      "note": "방송용/상업용 신청 가능",
+      "headline": "필요한 작업만 골라서!",
+      "desc": "녹음&디렉팅, 믹싱&마스터링, 일러스트, 영상, 썸네일 디자인 중 필요한 작업만 선택하실 수 있습니다.",
+      "recommended": false
     },
     {
       "id": "t_e9ue63hl89",
@@ -53,13 +53,13 @@
       "recommended": false
     },
     {
-      "id": "t_t4kvwvt09p",
-      "name": "커버곡 셀렉 패키지",
-      "price": "문의 필요",
-      "note": "방송용/상업용 신청 가능",
-      "headline": "필요한 작업만 골라서!",
-      "desc": "녹음&디렉팅, 믹싱&마스터링, 일러스트, 영상, 썸네일 디자인 중 필요한 작업만 선택하실 수 있습니다.",
-      "recommended": false
+      "id": "t_rjo1msi06h",
+      "name": "커버곡 올인원 패키지",
+      "price": "0원",
+      "note": "상업용",
+      "headline": "녹음부터 완성까지!",
+      "desc": "녹음 및 디렉팅, 믹싱&마스터링, 일러스트, 영상, 썸네일 디자인 모든 과정이 포함되어 있습니다.",
+      "recommended": true
     }
   ],
   "descLabel": "패키지 설명",
@@ -69,8 +69,8 @@
       "label": "상업적 이용 가능",
       "type": "check",
       "cells": {
-        "t_rjo1msi06h": "1",
-        "t_e9ue63hl89": "1"
+        "t_e9ue63hl89": "1",
+        "t_rjo1msi06h": "1"
       }
     },
     {
@@ -78,9 +78,9 @@
       "label": "작업일",
       "type": "text",
       "cells": {
-        "t_rjo1msi06h": "최대 5주",
+        "t_t4kvwvt09p": "최대 5주",
         "t_e9ue63hl89": "최대 4주",
-        "t_t4kvwvt09p": "최대 5주"
+        "t_rjo1msi06h": "최대 5주"
       }
     },
     {
@@ -88,9 +88,9 @@
       "label": "수정 횟수",
       "type": "text",
       "cells": {
-        "t_rjo1msi06h": "6회",
+        "t_t4kvwvt09p": "6회",
         "t_e9ue63hl89": "6회",
-        "t_t4kvwvt09p": "6회"
+        "t_rjo1msi06h": "6회"
       }
     }
   ],
@@ -121,5 +121,77 @@
   "examples": [],
   "cautions": "녹음~완성까지 최대 5주 소요되며, 정확한 마감일자는 의뢰 시 상담을 통해 정합니다.\n부득이하게 일정 조정이 필요할 경우 협의를 통해 마감기간을 조정할 수 있습니다.\n수정 횟수는 작업 단계에 상관없이 적용됩니다.\n",
   "refund": "작업자의 과실로 인한 환불 80%\n작업 시작 전 100% 환불 가능\n작업 시작 후 단순 변심으로 인한 환불은 불가합니다. (여러 작가가 동시 진행이기 때문)",
-  "applyOpen": true
+  "applyOpen": true,
+  "applyForm": {
+    "title": "커버곡 패키지 신청하기",
+    "intro": "빠르고 편한 커버곡 제작을 위한 올인원 패키지입니다.",
+    "questions": [
+      {
+        "id": "aq_discord",
+        "label": "디스코드 ID",
+        "type": "short",
+        "required": true,
+        "placeholder": "leeyl625 또는 없음",
+        "options": []
+      },
+      {
+        "id": "aq_0ir3x6yj4w",
+        "label": "곡 명",
+        "type": "short",
+        "required": true,
+        "placeholder": "ex. 아이유 - 이 지금",
+        "options": []
+      },
+      {
+        "id": "aq_message",
+        "label": "희망 일정",
+        "type": "choice",
+        "required": true,
+        "placeholder": "원하는 컨셉, 희망 일정, 참고 자료 링크 등을 자유롭게 적어주세요.",
+        "options": [
+          "2주 이내 빠른 마감",
+          "1달",
+          "2달"
+        ]
+      },
+      {
+        "id": "aq_3mvpk5axed",
+        "label": "원하는 분위기",
+        "type": "long",
+        "required": true,
+        "placeholder": "ex. 밝고 통통 튀는 분위기",
+        "options": []
+      },
+      {
+        "id": "aq_d1u93yl1qy",
+        "label": "참고 자료 링크",
+        "type": "long",
+        "required": false,
+        "placeholder": "참고 자료를 주시면 더 수월하게 작업 가능합니다.",
+        "options": []
+      },
+      {
+        "id": "aq_55kh7pzhgj",
+        "label": "녹음 가능 일정 (올인원 패키지 신청자만 작성)",
+        "type": "short",
+        "required": false,
+        "placeholder": "ex. 평일 오후 7시 이후, 주말 시간 무관",
+        "options": []
+      },
+      {
+        "id": "aq_femp7g3evu",
+        "label": "필요한 작업 (셀렉 패키지 신청자만 작성)",
+        "type": "multi",
+        "required": false,
+        "placeholder": "",
+        "options": [
+          "녹음&디렉팅",
+          "믹싱&마스터링",
+          "일러스트",
+          "영상",
+          "썸네일 디자인"
+        ]
+      }
+    ]
+  }
 }

@@ -2,13 +2,13 @@
   "format": 6,
   "id": "k_c1t5hjwlos",
   "createdAt": "2026-12-16T11:18:40.528Z",
-  "updatedAt": "2026-12-16T11:20:11.113Z",
+  "updatedAt": "2026-12-16T12:04:36.823Z",
   "hidden": false,
   "deletedAt": null,
   "categoryIds": [],
   "kind": "package",
-  "name": "버튜버 데뷔 패키지",
-  "summary": "버튜버로 데뷔하기 위한 첫 단추를 확실하게 끼워드립니다!",
+  "name": "버튜버 종합 패키지",
+  "summary": "버튜버분들을 위한 컨설팅, 디자인 작업 패키지입니다.",
   "avatar": null,
   "banner": null,
   "members": [
@@ -42,12 +42,12 @@
   ],
   "tiers": [
     {
-      "id": "t_wasls6o6v6",
-      "name": "버튜버 데뷔 컨설팅 패키지",
+      "id": "t_de6xtamtyj",
+      "name": "버튜버 브랜딩 패키지",
       "price": "0원",
       "note": "",
-      "headline": "",
-      "desc": "\n[예린 작가]\n-세계관 설정, \n-로고\n-데뷔 홍보 포스터\n-쇼츠틀, 다시보기틀 세트\n\n[Chesha 작가]\n-로딩 화면\n-방송 화면\n-데뷔 PPT\n\n[하쥐 작가]\n-RT포스터 4장\n-패널 4종\n-방송 일정표",
+      "headline": "버튜버로 브랜딩을 탄탄하게 다지고 싶다면?",
+      "desc": "[예린 작가]\n-세계관 설정, 방송 컨설팅\n-메인 콘텐츠 기획, 제작\n-로고\n\n[Chesha 작가]\n-콘텐츠 PPT\n\n[하쥐 작가]\n- 패널 4종",
       "recommended": false
     },
     {
@@ -56,8 +56,17 @@
       "price": "0원",
       "note": "",
       "headline": "버튜버의 필수 디자인들을 빠르게 받아보세요!",
-      "desc": "\n[예린 작가]\n-로고\n-데뷔 홍보 포스터\n-쇼츠틀, 다시보기틀 세트\n\n[Chesha 작가]\n-로딩 화면\n-방송 화면\n-데뷔 PPT\n\n[하쥐 작가]\n-RT포스터 4장\n-패널 4종\n-방송 일정표",
+      "desc": "[예린 작가]\n-로고\n-데뷔 홍보 포스터\n-쇼츠틀, 다시보기틀 세트\n\n[Chesha 작가]\n-로딩 화면\n-방송 화면\n-데뷔 PPT\n\n[하쥐 작가]\n-RT포스터 4장\n-패널 4종\n-방송 일정표",
       "recommended": true
+    },
+    {
+      "id": "t_wasls6o6v6",
+      "name": "버튜버 데뷔 컨설팅 패키지",
+      "price": "0원",
+      "note": "",
+      "headline": "버튜버 준비부터 데뷔까지 함께합니다.",
+      "desc": "[예린 작가]\n-세계관 설정, 방송 컨설팅\n-메인 콘텐츠 기획, 제작\n-로고\n-데뷔 홍보 포스터\n-쇼츠틀, 다시보기틀 세트\n\n[Chesha 작가]\n-로딩 화면\n-방송 화면\n-데뷔 PPT\n\n[하쥐 작가]\n-RT포스터 4장\n-패널 4종\n-방송 일정표",
+      "recommended": false
     }
   ],
   "descLabel": "패키지 설명",
@@ -67,7 +76,9 @@
       "label": "상업적 이용 가능",
       "type": "check",
       "cells": {
-        "t_misk8gy70v": "1"
+        "t_de6xtamtyj": "1",
+        "t_misk8gy70v": "1",
+        "t_wasls6o6v6": "1"
       }
     },
     {
@@ -75,7 +86,9 @@
       "label": "작업일",
       "type": "text",
       "cells": {
-        "t_misk8gy70v": "0"
+        "t_de6xtamtyj": "0일",
+        "t_misk8gy70v": "0일",
+        "t_wasls6o6v6": "0일"
       }
     },
     {
@@ -83,11 +96,13 @@
       "label": "수정 횟수",
       "type": "text",
       "cells": {
-        "t_misk8gy70v": "0"
+        "t_de6xtamtyj": "0회",
+        "t_misk8gy70v": "0회",
+        "t_wasls6o6v6": "0회"
       }
     }
   ],
-  "buttonLabel": "구매하기",
+  "buttonLabel": "신청하기",
   "steps": [],
   "stepsNote": "",
   "examples": [],
@@ -95,23 +110,43 @@
   "refund": "작업 전 & 결제 7일 이내 100% 환불\n작업 시작 후 환불 불가 (여러 작업자가 동시에 진행하며, 한번에 여러 가지를 작업하기 때문에 환불이 불가능합니다.)",
   "applyOpen": true,
   "applyForm": {
-    "title": "패키지 신청하기",
-    "intro": "연락처를 남겨주시면 담당자가 확인 후 연락드려요.",
+    "title": "버튜버 종합 패키지 신청하기",
+    "intro": "버튜버분들을 위한 컨설팅, 디자인 패키지입니다.",
     "questions": [
       {
         "id": "aq_discord",
         "label": "디스코드 ID",
         "type": "short",
-        "required": false,
-        "placeholder": "discord_id",
+        "required": true,
+        "placeholder": "leeyl625 또는 없음",
         "options": []
       },
       {
         "id": "aq_message",
-        "label": "요청 사항",
-        "type": "long",
+        "label": "희망 일정",
+        "type": "choice",
         "required": true,
         "placeholder": "원하는 컨셉, 희망 일정, 참고 자료 링크 등을 자유롭게 적어주세요.",
+        "options": [
+          "2주 이내",
+          "1달",
+          "2달"
+        ]
+      },
+      {
+        "id": "aq_qbb13k7euv",
+        "label": "원하는 컨셉 설명",
+        "type": "long",
+        "required": true,
+        "placeholder": "ex. 인간을 사랑하게 되어 다리를 얻고 인간 세상에 왔지만 버림받아 흑화한 인어 세이렌 컨셉",
+        "options": []
+      },
+      {
+        "id": "aq_099r8hdtva",
+        "label": "참고 자료 링크",
+        "type": "long",
+        "required": false,
+        "placeholder": "링크를 보내주세요.",
         "options": []
       }
     ]
