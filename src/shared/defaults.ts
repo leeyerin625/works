@@ -13,6 +13,7 @@ import type {
 } from './types';
 import { ID_PREFIX, newId } from './ids';
 import { emptyDoc, emptyLine, lineFromLegacy } from './rich';
+import { defaultApplyForm } from './apply';
 
 /** 기본 글 (형식 3): 페이지 글은 서식 글로. inl = '**x**'가 포인트 강조 / txt = 글자 그대로 */
 const inl = (s: string) => lineFromLegacy(s, 'inline');
@@ -92,8 +93,17 @@ export const BLOCK_VARIANTS: Record<BlockType, string[]> = {
   career: ['default'],
   shortcuts: ['bigCards', 'buttons'],
   contact: ['cards', 'panel'],
-  pricing: ['default'],
+  pricing: ['default', 'compact'],
 };
+
+/** 블록마다 다르게 부르는 모양 이름 (VARIANT_LABEL보다 먼저 본다) */
+export const BLOCK_VARIANT_LABEL: Partial<Record<BlockType, Record<string, string>>> = {
+  pricing: { default: '내용 모두 펼치기', compact: '표 + 자세히 보기' },
+};
+
+export function variantLabel(type: BlockType, variant: string): string {
+  return BLOCK_VARIANT_LABEL[type]?.[variant] ?? VARIANT_LABEL[variant] ?? variant;
+}
 
 /** 목록을 보여 주는 블록이 쓸 수 있는 목록 종류 */
 export const BLOCK_LIST_KINDS: Partial<Record<BlockType, ListKind[]>> = {
@@ -333,7 +343,7 @@ export function newItem<K extends ListKind>(kind: K): ItemOfKind<K> {
       };
       break;
     case 'collab':
-      item = { ...base, kind: 'collab', name: '', avatar: null, audience: 'personal', benefit: '', url: '' };
+      item = { ...base, kind: 'collab', name: '', avatar: null, audience: 'personal', benefit: '', links: [] };
       break;
     case 'package':
       item = {
@@ -354,6 +364,7 @@ export function newItem<K extends ListKind>(kind: K): ItemOfKind<K> {
         cautions: '',
         refund: '',
         applyOpen: true,
+        applyForm: defaultApplyForm(),
       };
       break;
     case 'post':

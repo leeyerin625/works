@@ -18,7 +18,7 @@ function career(id: string, ym: string): CareerItem {
 
 describe('migrateItem: 여러 카테고리', () => {
   it('형식 버전은 5', () => {
-    expect(FORMAT_VERSION).toBe(5);
+    expect(FORMAT_VERSION).toBe(6);
   });
 
   it('옛 categoryId 하나를 배열로 바꾼다', () => {

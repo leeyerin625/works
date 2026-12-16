@@ -1,11 +1,11 @@
-/** 상세 창: 작품, 프리셋, 패키지(+신청), 게시글, 이미지만 크게 */
+/** 상세 창: 작품, 프리셋, 협업, 패키지(+신청), 게시글, 이미지만 크게 */
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useSite } from '../app/ctx';
-import type { GalleryEntry, Item, List, PackageItem, PackageTier, PostItem, PresetItem, WorkItem } from '../shared/types';
+import type { CollabItem, GalleryEntry, Item, List, PackageItem, PackageTier, PostItem, PresetItem, WorkItem } from '../shared/types';
 import { isVideoLink, mediaUrl, videoEmbedUrl, videoThumbUrl } from '../shared/media';
 import { fmtDate, fmtPrice } from '../shared/format';
-import { safeUrl } from '../shared/href';
+import { linkLabel, outUrl, safeUrl } from '../shared/href';
 import { findItemById } from '../shared/content';
 import type { Selected } from '../shared/select';
 import { AUD_LABEL, CatTags, catNames } from './cards';
@@ -86,7 +86,10 @@ export function Gallery({ entries, title }: { entries: GalleryEntry[]; title: st
         {!cur ? (
           <div class="ph" />
         ) : isVideoLink(cur) ? (
+          // key: 같은 iframe의 주소만 바꾸면 브라우저 방문 기록이 한 칸씩 쌓여, 이전·다음 뒤 '닫기'(뒤로 가기)를 여러 번 눌러야 했다.
+          // 주소가 바뀔 때마다 새 iframe을 만들면 기록이 쌓이지 않는다.
           <iframe
+            key={videoEmbedUrl(cur, false)}
             src={videoEmbedUrl(cur, false)}
             title={title}
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
@@ -306,32 +309,72 @@ function PresetDetail({ list, item, onClose }: { list: List; item: PresetItem; o
 
 // ---------- 패키지 ----------
 
-function PackageDetail({ list, item }: { list: List; item: PackageItem }) {
+/**
+ * 패키지 내용: 참여 작가 · 구성 및 가격(표) · 작업 과정 · 예시 · 주의사항/환불.
+ * 상세 창과 메뉴판 목록 블록('내용 모두 펼치기')이 함께 쓴다.
+ * onBuy가 없으면(상세 창) 표의 버튼이 이 안에서 신청서를 연다.
+ */
+export function PackageView({
+  list,
+  item,
+  inline = false,
+  onBuy,
+}: {
+  list: List;
+  item: PackageItem;
+  /** 페이지 안에 펼쳐 보일 때: 큰 배너·머리 대신 작은 머리, 제목 단계 하나 아래 */
+  inline?: boolean;
+  onBuy?: (tier: PackageTier | null) => void;
+}) {
   const { data, mediaBase, ui } = useSite();
   const [applying, setApplying] = useState<PackageTier | null | false>(false);
   const examples = item.examples;
   const email = data.site.contacts.find((c) => c.type === 'email')?.value ?? '';
+  const H = inline ? 'h4' : 'h3';
   return (
-    <div class="kd">
-      <div class="kd__banner">
-        {item.banner || item.avatar ? <Img media={item.banner ?? item.avatar} size="full" alt="" /> : <div class="ph" />}
-        <span class="kd__fade" />
-      </div>
-      <div class="kd__head">
-        <span class="badge badge--static">PACKAGE</span>
-        <h2>{item.name}</h2>
-        {item.summary && <p>{item.summary}</p>}
-      </div>
+    <div class={`kd${inline ? ' kd--inline' : ''}`}>
+      {inline ? (
+        <>
+          {item.banner && (
+            <div class="kd__ibanner">
+              <Img media={item.banner} size="full" alt="" />
+            </div>
+          )}
+          <div class="ptab__h kd__ihead">
+            {item.avatar && (
+              <span class="ptab__av">
+                <Img media={item.avatar} alt="" />
+              </span>
+            )}
+            <div class="ptab__ht">
+              <h3 class="ptab__t">{item.name}</h3>
+              {item.summary && <p class="ptab__s">{item.summary}</p>}
+            </div>
+          </div>
+        </>
+      ) : (
+        <>
+          <div class="kd__banner">
+            {item.banner || item.avatar ? <Img media={item.banner ?? item.avatar} size="full" alt="" /> : <div class="ph" />}
+            <span class="kd__fade" />
+          </div>
+          <div class="kd__head">
+            <span class="badge badge--static">PACKAGE</span>
+            <h2>{item.name}</h2>
+            {item.summary && <p>{item.summary}</p>}
+          </div>
+        </>
+      )}
       {item.members.length > 0 && (
         <section class="kd__sec">
-          <h3>참여 작가 · 업체</h3>
+          <H class="kd__st">참여 작가 · 업체</H>
           <div class="kd__members">
             {item.members.map((m) => {
               const ref = m.ref ? resolveRef(data.lists, m.ref) : null;
               const c = ref?.item.kind === 'collab' ? ref.item : null;
               const name = c?.name || m.name;
               const avatar = c?.avatar ?? m.avatar;
-              const url = m.url || c?.url || '';
+              const url = outUrl(m.url || c?.links.find((l) => l.url.trim())?.url || '');
               const inner = (
                 <>
                   <span class="mcard__av">
@@ -356,9 +399,9 @@ function PackageDetail({ list, item }: { list: List; item: PackageItem }) {
         </section>
       )}
       <section class="kd__sec">
-        <h3>패키지 구성 및 가격</h3>
+        <H class="kd__st">패키지 구성 및 가격</H>
         <div class="kd__menu">
-          <PricingTable item={item} head={false} onBuy={(t) => setApplying(t)} />
+          <PricingTable item={item} head={false} onBuy={(t) => (onBuy ? onBuy(t) : setApplying(t))} />
         </div>
         {email && (
           <a class="kd__ask" href={`mailto:${email}?subject=${encodeURIComponent(`[패키지 문의] ${item.name}`)}`}>
@@ -368,7 +411,7 @@ function PackageDetail({ list, item }: { list: List; item: PackageItem }) {
       </section>
       {item.steps.length > 0 && (
         <section class="kd__sec">
-          <h3>작업 과정 및 기간</h3>
+          <H class="kd__st">작업 과정 및 기간</H>
           <ol class="kd__steps">
             {item.steps.map((s, i) => (
               <li>
@@ -388,7 +431,7 @@ function PackageDetail({ list, item }: { list: List; item: PackageItem }) {
       )}
       {examples.length > 0 && (
         <section class="kd__sec">
-          <h3>작업 예시</h3>
+          <H class="kd__st">작업 예시</H>
           <div class="kd__ex">
             {examples.map((e, i) => (
               <button
@@ -434,7 +477,52 @@ function PackageDetail({ list, item }: { list: List; item: PackageItem }) {
           )}
         </section>
       )}
-      {applying !== false && <ApplyForm target={pricingApplyTarget(item, applying)} onClose={() => setApplying(false)} />}
+      {!onBuy && applying !== false && <ApplyForm target={pricingApplyTarget(item, applying)} onClose={() => setApplying(false)} />}
+    </div>
+  );
+}
+
+// ---------- 협업 ----------
+
+/** 협업 작가·업체: 원형 이미지 · 이름 · 카테고리 · 협업 혜택 · 연결한 페이지들 */
+function CollabDetail({ list, item }: { list: List; item: CollabItem }) {
+  const sub = [...catNames(list, item.categoryIds), AUD_LABEL[item.audience]].filter(Boolean).join(' · ');
+  const links = item.links.filter((l) => outUrl(l.url));
+  return (
+    <div class="cd">
+      <div class="cd__head">
+        <span class="cd__av">
+          <Img media={item.avatar} alt="" size="full" />
+        </span>
+        <h2>{item.name}</h2>
+        {sub && <p class="cd__sub">{sub}</p>}
+      </div>
+      {item.benefit.trim() && (
+        <div class="cd__bn">
+          <span class="cd__bnh">
+            <Icon name="percent" size={16} stroke={2.2} />
+            협업 혜택
+          </span>
+          <Lines text={item.benefit} />
+        </div>
+      )}
+      {links.length > 0 ? (
+        <ul class="cd__links" aria-label="연결된 페이지">
+          {links.map((l) => (
+            <li>
+              <a class="cd__link" href={safeUrl(outUrl(l.url))} target="_blank" rel="noopener noreferrer">
+                <span class="cd__lt">
+                  <strong>{linkLabel(l.label, l.url)}</strong>
+                  <span>{l.url.trim().replace(/^https?:\/\//i, '').replace(/\/$/, '')}</span>
+                </span>
+                <Icon name="arrowUpRight" size={18} stroke={2} />
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="cd__none">연결된 페이지가 아직 없어요.</p>
+      )}
     </div>
   );
 }
@@ -491,7 +579,13 @@ export function ItemModal({ itemId, scope, onClose }: { itemId: string; scope: s
     case 'package':
       return (
         <Modal kind="package" label={item.name} onClose={onClose}>
-          <PackageDetail list={list} item={item} />
+          <PackageView list={list} item={item} />
+        </Modal>
+      );
+    case 'collab':
+      return (
+        <Modal kind="collab" label={item.name} onClose={onClose}>
+          <CollabDetail list={list} item={item} />
         </Modal>
       );
     case 'post':
@@ -525,7 +619,13 @@ export function Lightbox({ entries, index, onClose }: { entries: Selected[]; ind
     <Modal kind="lightbox" label="이미지 크게 보기" onClose={onClose}>
       <div class="lbx" onClick={(e) => e.target === e.currentTarget && onClose()}>
         {media && isVideoLink(media) ? (
-          <iframe src={videoEmbedUrl(media)} title={cur?.title ?? ''} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
+          <iframe
+            key={videoEmbedUrl(media)}
+            src={videoEmbedUrl(media)}
+            title={cur?.title ?? ''}
+            allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+            allowFullScreen
+          />
         ) : media ? (
           <img src={mediaUrl(mediaBase, media, 'full')} alt={cur?.title ?? ''} />
         ) : null}

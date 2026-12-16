@@ -25,10 +25,30 @@ export function isVideoLink(e: GalleryEntry | null | undefined): e is VideoLink 
   return !!e && (e.type === 'youtube' || e.type === 'vimeo');
 }
 
-export function videoThumbUrl(base: string, v: VideoLink): string {
-  if (v.thumb) return mediaUrl(base, v.thumb, 'thumb');
-  if (v.type === 'youtube') return `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`;
+/**
+ * 영상 썸네일 주소. YouTube 자동 썸네일은 목록용 hqdefault(480×360, 위아래 검은 띠),
+ * 크게 보일 곳(full)은 maxresdefault(1280×720). maxresdefault가 없는 영상도 있어 화면에서 hqdefault로 바꾼다(ytThumbFallback).
+ */
+export function videoThumbUrl(base: string, v: VideoLink, size: MediaSize = 'thumb'): string {
+  if (v.thumb) return mediaUrl(base, v.thumb, size);
+  if (v.type === 'youtube') return `https://i.ytimg.com/vi/${v.id}/${size === 'full' ? 'maxresdefault' : 'hqdefault'}.jpg`;
   return '';
+}
+
+/** YouTube 큰 썸네일(maxresdefault)인지 */
+export function isYtHiRes(url: string): boolean {
+  return /\/\/i\.ytimg\.com\/vi\/[^/]+\/maxresdefault\.jpg$/.test(url);
+}
+
+/**
+ * YouTube 큰 썸네일이 없으면(404 또는 120×90 회색 그림) 목록용 썸네일로 바꾼다.
+ * <img>의 onLoad·onError와, 미리 만든 HTML에서 붙기 전에 이미 읽힌 그림을 확인할 때 부른다.
+ */
+export function ytThumbFallback(img: HTMLImageElement, failed = false): void {
+  if (!isYtHiRes(img.src)) return;
+  if (failed || (img.complete && img.naturalWidth > 0 && img.naturalWidth <= 120)) {
+    img.src = img.src.replace(/maxresdefault\.jpg$/, 'hqdefault.jpg');
+  }
 }
 
 export function videoEmbedUrl(v: VideoLink, autoplay = true): string {
@@ -48,22 +68,25 @@ export function parseVideoUrl(raw: string): VideoLink | null {
   return null;
 }
 
-/** 썸네일로 쓸 이미지: 지정한 썸네일 → 갤러리 첫 이미지 → 영상 썸네일 */
+/** 썸네일로 쓸 것: 따로 올린 썸네일 → 갤러리 첫 이미지 → 갤러리 첫 영상 */
+export function coverMedia(thumb: StillMedia | null | undefined, gallery: GalleryEntry[] = []): StillMedia | VideoLink | null {
+  if (thumb) return thumb;
+  const still = gallery.find((g): g is StillMedia => g.type === 'image' || g.type === 'gif');
+  if (still) return still;
+  return gallery.find(isVideoLink) ?? null;
+}
+
+/** 썸네일 주소 (coverMedia의 순서) */
 export function coverOf(
   base: string,
   thumb: StillMedia | null | undefined,
   gallery: GalleryEntry[] = [],
   size: MediaSize = 'thumb',
 ): string {
-  if (thumb) return mediaUrl(base, thumb, size);
-  for (const g of gallery) {
-    if (g.type === 'image' || g.type === 'gif') return mediaUrl(base, g, size);
-    if (isVideoLink(g)) {
-      const u = videoThumbUrl(base, g);
-      if (u) return u;
-    }
-  }
-  return '';
+  const m = coverMedia(thumb, gallery);
+  if (!m) return '';
+  if (isVideoLink(m)) return videoThumbUrl(base, m, size);
+  return mediaUrl(base, m, size);
 }
 
 export function aspect(m: { w: number; h: number } | null | undefined, fallback = 4 / 3): number {

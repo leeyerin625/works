@@ -20,6 +20,7 @@ import { safeUrl } from '../shared/href';
 import { BlockHeadView, Empty, FilterBar, MoreButton, SeeAll, useCarousel, useListState, type ListState } from '../components/listing';
 import { CareerRow, CircleItem, ItemFrame, PostCard, PostRow, PresetCard, WorkCard, presetBuyUrl } from '../components/cards';
 import { PricingTable } from '../components/pricing';
+import { PackageView } from '../components/modals';
 import { pricingApplyTarget } from '../shared/pricing';
 
 function useOpen(block: ListBlock, st: ListState) {
@@ -34,10 +35,7 @@ function useOpen(block: ListBlock, st: ListState) {
         return;
       }
     }
-    if (e.item.kind === 'collab') {
-      if (e.item.url) window.open(safeUrl(e.item.url), '_blank', 'noopener');
-      return;
-    }
+    // 협업은 연결한 페이지들과 협업 혜택이 보이는 창을 연다 (이전·다음은 없다)
     ui.openItem(e.item.id, st.all.map((x) => x.item.id));
   };
 }
@@ -216,22 +214,26 @@ export function Career({ block }: { block: CareerBlock }) {
 export function Pricing({ block }: { block: PricingBlock }) {
   const { ui, edit } = useSite();
   const st = useListState(block);
+  // 기본: 상세 창에 있던 내용까지 모두 펼친다 / compact: 표만, 나머지는 '자세히 보기' 창
+  const full = block.variant !== 'compact';
   return (
-    <div class="lb lb--pricing">
+    <div class={`lb lb--pricing${full ? ' lb--pricing-full' : ''}`}>
       <BlockHeadView block={block} right={<SeeAll block={block} />} />
       <FilterBar block={block} st={st} />
       {block.props.filterBar && st.singleList && <hr class="lb__hr" />}
       {st.shown.map((e) => {
         const item = e.item as PackageItem;
+        // 편집 화면에서는 신청서 대신 입력 창
+        const onBuy = (tier: Parameters<typeof pricingApplyTarget>[1]) =>
+          edit ? edit.editItem(e.list, item) : ui.openApply(pricingApplyTarget(item, tier));
         return (
           // key: 칩을 바꿔 순서가 달라져도 휴대폰에서 고른 등급(PricingTable 안 상태)이 다른 가격표로 옮겨 가지 않게
           <ItemFrame key={item.id} list={e.list} item={item} block={block}>
-            {/* 편집 화면에서는 신청서 대신 입력 창 */}
-            <PricingTable
-              item={item}
-              onBuy={(tier) => (edit ? edit.editItem(e.list, item) : ui.openApply(pricingApplyTarget(item, tier)))}
-              onDetail={() => ui.openItem(item.id, st.all.map((x) => x.item.id))}
-            />
+            {full ? (
+              <PackageView list={e.list} item={item} inline onBuy={onBuy} />
+            ) : (
+              <PricingTable item={item} onBuy={onBuy} onDetail={() => ui.openItem(item.id, st.all.map((x) => x.item.id))} />
+            )}
           </ItemFrame>
         );
       })}

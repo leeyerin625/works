@@ -24,6 +24,7 @@ export const ID_PREFIX = {
   page: 'pg',
   tier: 't',
   step: 's',
+  question: 'aq',
   shortcut: 'sc',
   contact: 'ct',
 } as const;

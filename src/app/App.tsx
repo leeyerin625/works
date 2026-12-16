@@ -124,6 +124,35 @@ function Footer() {
   );
 }
 
+/** 오른쪽 아래 '맨 위로' 버튼. 한 화면쯤 내려가면 나타난다 */
+function ToTop() {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    const h = () => setShow(window.scrollY > Math.max(480, window.innerHeight * 0.8));
+    h();
+    window.addEventListener('scroll', h, { passive: true });
+    return () => window.removeEventListener('scroll', h);
+  }, []);
+  return (
+    <button
+      type="button"
+      class={`totop${show ? ' totop--on' : ''}`}
+      aria-label="맨 위로"
+      title="맨 위로"
+      tabIndex={show ? 0 : -1}
+      aria-hidden={show ? undefined : 'true'}
+      onClick={() => {
+        const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+        // 키보드로 눌렀으면 맨 위의 '본문 바로가기'부터 다시 읽게
+        document.querySelector<HTMLElement>('.skip')?.focus({ preventScroll: true });
+      }}
+    >
+      <Icon name="arrowUp" size={22} stroke={2.2} />
+    </button>
+  );
+}
+
 // ---------- 줄 · 칸 ----------
 
 function RowView({ row, index }: { row: Row; index: number }) {
@@ -239,14 +268,22 @@ export function App({ data, pageId, base, mediaBase, edit = null, after, syncUrl
   );
 
   const closeModal = useCallback(() => {
+    const drop = () => {
+      const url = new URL(location.href);
+      url.searchParams.delete('item');
+      history.replaceState(null, '', url);
+      setModal(null);
+    };
     if (syncUrl && readItemParam()) {
-      if (history.state?.item) history.back();
-      else {
-        const url = new URL(location.href);
-        url.searchParams.delete('item');
-        history.replaceState(null, '', url);
-        setModal(null);
-      }
+      if (history.state?.item) {
+        history.back();
+        // 뒤로 가기가 이 페이지가 아니라 창 속 영상(iframe)의 방문 기록을 되돌리면 popstate가 오지 않아 창이 그대로 남는다.
+        // 잠시 뒤에도 주소에 item이 남아 있으면 그냥 닫는다.
+        const before = location.href;
+        window.setTimeout(() => {
+          if (location.href === before && readItemParam()) drop();
+        }, 400);
+      } else drop();
     } else setModal(null);
   }, [syncUrl]);
 
@@ -266,6 +303,7 @@ export function App({ data, pageId, base, mediaBase, edit = null, after, syncUrl
         <PageBody page={page} />
         {after}
         <Footer />
+        <ToTop />
         {modal && <ItemModal itemId={modal.id} scope={modal.scope} onClose={closeModal} />}
         {lightbox && <Lightbox entries={lightbox.entries} index={lightbox.index} onClose={() => setLightbox(null)} />}
         {apply && <ApplyForm target={apply} onClose={() => setApply(null)} />}

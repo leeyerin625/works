@@ -39,14 +39,24 @@ afterEach(() => {
 });
 
 describe('가격표 사이 간격', () => {
-  it('가격표가 둘이면 둘째 가격표 위에 56px 간격이 있다', () => {
+  it('표만 보일 때(표 + 자세히 보기) 둘째 가격표 위에 56px 간격이 있다', () => {
+    const style = document.createElement('style');
+    style.textContent = readFileSync('src/styles/main.css', 'utf8');
+    document.head.appendChild(style);
+    mount(h(BlockView, { block: { ...newBlock('pricing', ['l1'], 'package'), variant: 'compact' } as any }));
+    const its = host.querySelectorAll('.lb--pricing .it');
+    expect(its.length).toBe(2);
+    expect(getComputedStyle(its[1]).marginTop).toBe('56px');
+  });
+  it('내용을 모두 펼치면(기본) 패키지 사이를 더 띄우고 선으로 나눈다', () => {
     const style = document.createElement('style');
     style.textContent = readFileSync('src/styles/main.css', 'utf8');
     document.head.appendChild(style);
     mount(h(BlockView, { block: newBlock('pricing', ['l1'], 'package') }));
-    const its = host.querySelectorAll('.lb--pricing .it');
+    const its = host.querySelectorAll('.lb--pricing-full .it');
     expect(its.length).toBe(2);
-    expect(getComputedStyle(its[1]).marginTop).toBe('56px');
+    expect(getComputedStyle(its[1]).marginTop).toBe('72px');
+    expect(getComputedStyle(its[1].querySelector('.kd--inline')!).borderTopWidth).toBe('1px');
   });
 });
 

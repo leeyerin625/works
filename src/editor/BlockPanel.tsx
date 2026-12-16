@@ -2,7 +2,7 @@
 import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import type { Block, ListBlock, ListBlockSettings, ShortcutButton, SourceSort, StillMedia } from '../shared/types';
-import { BLOCK_LABEL, BLOCK_LIST_KINDS, BLOCK_VARIANTS, isListBlockType, LAYOUT_LABEL, LIST_KIND_LABEL, VARIANT_LABEL } from '../shared/defaults';
+import { BLOCK_LABEL, BLOCK_LIST_KINDS, BLOCK_VARIANTS, isListBlockType, LAYOUT_LABEL, LIST_KIND_LABEL, variantLabel } from '../shared/defaults';
 import { ID_PREFIX, newId } from '../shared/ids';
 import { Icon } from '../components/Icon';
 import { ButtonInput, Check, EBtn, EIcon, Field, HrefInput, Input, Note, Radio, Seg, Select, SingleImage, Toggle } from './fields';
@@ -28,7 +28,7 @@ function VariantPicker({ block, set }: { block: Block; set: (variant: string) =>
                 <i />
               ))}
             </span>
-            {VARIANT_LABEL[v] ?? v}
+            {variantLabel(block.type, v)}
           </button>
         ))}
       </div>

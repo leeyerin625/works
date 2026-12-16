@@ -44,3 +44,23 @@ export function resolveHref(ctx: LinkContext, href: Href | null | undefined): Re
 export function safeUrl(u: string): string {
   return /^(https?:|mailto:|tel:|\/|#)/i.test(u.trim()) ? u.trim() : '#';
 }
+
+/** 바깥 주소로 열 수 있게: 프로토콜 없이 쓴 주소(www.example.com)는 https://를 붙인다 */
+export function outUrl(u: string): string {
+  const h = u.trim();
+  if (!h) return '';
+  if (/^(https?:|mailto:|tel:)/i.test(h)) return h;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(h)) return ''; // javascript: 같은 다른 프로토콜은 열지 않는다
+  return `https://${h.replace(/^\/+/, '')}`;
+}
+
+/** 링크 이름: 적은 이름, 없으면 주소의 도메인 (www. 뺌) */
+export function linkLabel(label: string, url: string): string {
+  if (label.trim()) return label.trim();
+  const u = outUrl(url);
+  try {
+    return new URL(u).hostname.replace(/^www\./, '') || url.trim();
+  } catch {
+    return url.trim();
+  }
+}

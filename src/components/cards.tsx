@@ -1,6 +1,5 @@
 /** 목록 항목 카드: 작품 카드, 프리셋 카드, 원형(협업), 게시글, 경력 */
 import type { ComponentChildren } from 'preact';
-import { useState } from 'preact/hooks';
 import { useSite } from '../app/ctx';
 import type { Block, CareerItem, CollabItem, Item, List, PostItem, PresetItem, WorkItem } from '../shared/types';
 import { coverOf, isVideoLink } from '../shared/media';
@@ -150,10 +149,8 @@ export function PresetCard({
   );
 }
 
-/** 원형 이미지 + 이름 + 보조 글씨. 링크가 있으면 링크, 없으면 상세 창 */
+/** 원형 이미지 + 이름 + 보조 글씨. 누르면 연결한 페이지들·협업 혜택이 보이는 창 (편집 화면은 입력 창) */
 export function CircleItem({ list, item, onOpen }: { list: List; item: CollabItem; onOpen: () => void }) {
-  const { edit } = useSite();
-  const [revealed, setRevealed] = useState(false);
   const sub = [...catNames(list, item.categoryIds), AUD_LABEL[item.audience]].filter(Boolean).join(' · ');
   const benefit = item.benefit;
   const inner = (
@@ -171,27 +168,8 @@ export function CircleItem({ list, item, onOpen }: { list: List; item: CollabIte
       )}
     </>
   );
-  if (item.url && !edit) {
-    return (
-      <a
-        class={`circ${revealed ? ' circ--rev' : ''}`}
-        href={safeUrl(item.url)}
-        target="_blank"
-        rel="noopener noreferrer"
-        onClick={(e) => {
-          // 터치 기기: 처음 누르면 혜택 문구, 한 번 더 누르면 링크
-          if (benefit && !revealed && matchMedia('(hover: none)').matches) {
-            e.preventDefault();
-            setRevealed(true);
-          }
-        }}
-      >
-        {inner}
-      </a>
-    );
-  }
   return (
-    <button type="button" class="circ" onClick={onOpen}>
+    <button type="button" class="circ" onClick={onOpen} aria-haspopup="dialog">
       {inner}
     </button>
   );

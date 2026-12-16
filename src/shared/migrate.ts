@@ -6,6 +6,8 @@
  *   형식 2 → 3: 블록 글은 칸마다 정한 해석(toLine의 inline/plain)으로, 항목 긴 글은 toDoc으로 서식 글이 된다.
  *   이미 서식 글이면 정리(sanitize)만 한다.
  *   형식 4 → 5: 가격표 목록·항목(pricing)은 패키지로, 등급의 포함 내용(features)은 설명(desc)으로 읽는다. 시작 가격(priceFrom)은 지운다.
+ *   형식 5 → 6: 작품 썸네일이 갤러리 이미지를 복사해 둔 값이면 지운다(이제 썸네일은 따로 올린 이미지만, 없으면 갤러리 첫 이미지).
+ *   협업의 링크 하나(url)는 페이지 목록(links)으로, 패키지에는 기본 신청서 작성란(applyForm)을 넣는다.
  */
 import { FORMAT_VERSION } from './types';
 import type {
@@ -21,6 +23,7 @@ import type {
 } from './types';
 import { BLOCK_VARIANTS, LAYOUT_CELLS, LIST_BLOCK_TYPES, newBlock, newItem, PRICING_BUTTON_LABEL, PRICING_DESC_LABEL } from './defaults';
 import { cleanRows, PRICING_MAX_COLUMNS } from './pricing';
+import { cleanApplyForm } from './apply';
 import { isEmptyLine, toDoc, toLine } from './rich';
 
 export class FormatError extends Error {}
@@ -189,6 +192,21 @@ export function migrateItem(raw: any, kind: ListKind): Item {
   for (const k of Object.keys(base)) {
     if (Array.isArray(base[k]) && !Array.isArray(item[k])) item[k] = [];
   }
+  if (kind === 'work') {
+    // 형식 5까지는 저장할 때 갤러리 첫 이미지를 썸네일에 복사해 두었다. 그런 값은 '따로 올린 썸네일'이 아니므로 지운다
+    // (따로 올린 썸네일은 새로 올린 파일이라 갤러리와 키가 겹치지 않는다).
+    const thumbKey = raw.thumb?.key;
+    if (!raw.thumb || (thumbKey && item.gallery.some((g: any) => g && g.key === thumbKey))) item.thumb = null;
+    item.link = str(raw.link);
+  }
+  if (kind === 'collab') {
+    const links: any[] = Array.isArray(raw.links) ? raw.links : str(raw.url).trim() ? [{ label: '', url: raw.url }] : [];
+    item.links = links
+      .filter((l) => l && typeof l === 'object')
+      .map((l) => ({ label: str(l.label), url: str(l.url) }))
+      .filter((l) => l.label.trim() || l.url.trim());
+    delete item.url;
+  }
   if (kind === 'preset') {
     item.prices = {
       personal: { price: raw.prices?.personal?.price ?? null, url: str(raw.prices?.personal?.url) },
@@ -225,6 +243,7 @@ export function migrateItem(raw: any, kind: ListKind): Item {
       role: str(m?.role),
     }));
     item.applyOpen = raw.applyOpen !== false;
+    item.applyForm = cleanApplyForm(raw.applyForm);
   }
   return item as Item;
 }

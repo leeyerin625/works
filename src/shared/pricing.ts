@@ -33,7 +33,7 @@ export function pricingTierLabel(tier: PackageTier): string {
 
 /** 신청서에 넘기는 값. 등급을 안 골랐으면(표가 없는 패키지) tier는 빈 글자 */
 export function pricingApplyTarget(item: PackageItem, tier: PackageTier | null): ApplyTarget {
-  return { id: item.id, name: item.name.slice(0, MAX_NAME), tier: tier ? pricingTierLabel(tier) : '', avatar: item.avatar };
+  return { id: item.id, name: item.name.slice(0, MAX_NAME), tier: tier ? pricingTierLabel(tier) : '', avatar: item.avatar, form: item.applyForm };
 }
 
 /** check 칸: 공백이 아닌 값이면 ✓ */

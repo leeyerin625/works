@@ -11,10 +11,12 @@
  *   형식 3: 블록 제목·설명·본문 같은 글은 서식 글(RichLine), 항목의 긴 글은 RichDoc (아래 '서식 글').
  *   형식 4: 가격표 목록(pricing)과 가격표 목록 블록(pricing)을 더했다. 옛 형식에서 바꿀 것은 없다.
  *   형식 5: 가격표 목록을 패키지로 합쳤다(가격표 항목·등급 포함 내용·패키지 원형 블록을 읽을 때 바꾼다).
+ *   형식 6: 작품 썸네일은 따로 올린 이미지만(갤러리 첫 이미지를 복사해 두던 값은 읽을 때 지운다),
+ *           협업의 링크 하나(url) → 페이지 여러 개(links), 패키지마다 신청서 작성란(applyForm).
  * 개발자용 공개 설정은 저장소 루트의 site.config.json(SiteConfig)에, 비밀 값은 .editor/keys.json에 둔다.
  */
 
-export const FORMAT_VERSION = 5;
+export const FORMAT_VERSION = 6;
 
 // ---------- 공통 ----------
 
@@ -312,7 +314,8 @@ export type PresetsBlock = BlockBase<'presets', 'grid4' | 'grid3', ListBlockSett
 export type CirclesBlock = BlockBase<'circles', 'grid5' | 'grid4' | 'carousel', ListBlockSettings>;
 export type PostsBlock = BlockBase<'posts', 'list' | 'cards', ListBlockSettings>;
 export type CareerBlock = BlockBase<'career', 'default', ListBlockSettings>;
-export type PricingBlock = BlockBase<'pricing', 'default', ListBlockSettings>;
+/** default: 패키지 내용(참여 작가·과정·예시·주의사항)을 표와 함께 모두 펼쳐 보인다 / compact: 표만, 나머지는 '자세히 보기' 창 */
+export type PricingBlock = BlockBase<'pricing', 'default' | 'compact', ListBlockSettings>;
 
 export interface ShortcutButton {
   id: string;
@@ -382,7 +385,7 @@ interface ItemBase<K extends ListKind> {
   hidden: boolean;
   /** 휴지통에 넣은 시각 (30일 뒤 편집기가 지운다) */
   deletedAt: string | null;
-  /** 카테고리 (형식 2부터 여러 개). 없으면 빈 배열. 편집기는 협업만 여러 개 고르게 한다 */
+  /** 카테고리 (형식 2부터 여러 개). 없으면 빈 배열. 편집기는 작품·협업만 여러 개 고르게 한다 */
   categoryIds: string[];
 }
 
@@ -392,6 +395,7 @@ export interface WorkItem extends ItemBase<'work'> {
   audience: Audience;
   /** 작업 날짜 YYYY-MM-DD */
   date: string;
+  /** 썸네일로만 쓰는 이미지 (형식 6부터 따로 올린다, 상세 창 이미지에는 안 들어간다). 없으면 갤러리 첫 이미지 */
   thumb: StillMedia | null;
   gallery: GalleryEntry[];
   /** 작업 범위 (선택) */
@@ -429,13 +433,21 @@ export interface PresetItem extends ItemBase<'preset'> {
   notice: string;
 }
 
+/** 협업 작가·업체의 페이지 하나 (예: 포트폴리오, X, 유튜브) */
+export interface CollabLink {
+  /** 보이는 이름. 비면 주소의 도메인을 보여 준다 */
+  label: string;
+  url: string;
+}
+
 export interface CollabItem extends ItemBase<'collab'> {
   name: string;
   avatar: StillMedia | null;
   audience: Audience;
-  /** 협업 혜택 (마우스를 올리면 보임) */
+  /** 협업 혜택 (마우스를 올리면 보이고, 누르면 뜨는 창에도 보인다) */
   benefit: string;
-  url: string;
+  /** 연결한 페이지들 (형식 6부터 여러 개). 누르면 뜨는 창에 이름과 함께 보인다 */
+  links: CollabLink[];
 }
 
 export interface PackageMember {
@@ -461,6 +473,30 @@ export interface PackageTier {
   /** 표의 설명 칸 나머지, 줄바꿈 그대로 */
   desc: string;
   recommended: boolean;
+}
+
+/** 신청서 질문 칸의 종류: 한 줄 글 / 여러 줄 글 / 하나 고르기 / 여러 개 고르기 */
+export type ApplyQuestionType = 'short' | 'long' | 'choice' | 'multi';
+
+/** 신청서 질문 칸 하나. 이름·이메일 칸은 늘 맨 위에 있고 여기에 넣지 않는다 */
+export interface ApplyQuestion {
+  id: string;
+  label: string;
+  type: ApplyQuestionType;
+  required: boolean;
+  /** 입력 칸 안의 흐린 예시 글자 (글 칸만) */
+  placeholder: string;
+  /** 고를 수 있는 보기 (고르기 칸만) */
+  options: string[];
+}
+
+/** 패키지 신청서 작성란 (형식 6). 답은 신청 서버의 '요청 사항' 하나로 묶어 보낸다 */
+export interface ApplyFormConfig {
+  /** 신청서 맨 위 제목 (예: 패키지 신청하기) */
+  title: string;
+  /** 제목 아래 안내 */
+  intro: string;
+  questions: ApplyQuestion[];
 }
 
 export interface PackageStep {
@@ -491,6 +527,8 @@ export interface PackageItem extends ItemBase<'package'> {
   cautions: string;
   refund: string;
   applyOpen: boolean;
+  /** 신청 버튼을 누르면 나오는 작성란 */
+  applyForm: ApplyFormConfig;
 }
 
 export interface PostItem extends ItemBase<'post'> {
@@ -531,6 +569,8 @@ export interface ApplyTarget {
   name: string;
   tier: string;
   avatar: StillMedia | null;
+  /** 작성란. 없으면 기본 작성란 */
+  form?: ApplyFormConfig;
 }
 
 export type ItemOfKind<K extends ListKind> = Extract<Item, { kind: K }>;

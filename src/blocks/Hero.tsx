@@ -2,13 +2,34 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { useSite } from '../app/ctx';
 import type { HeroBlock, RichLine, WorkItem } from '../shared/types';
 import { resolveRef } from '../shared/select';
-import { coverOf, mediaUrl } from '../shared/media';
+import { coverMedia, coverOf, isVideoLink, isYtHiRes, mediaUrl, ytThumbFallback } from '../shared/media';
 import { catNames } from '../components/cards';
 import { CautionView } from '../components/listing';
 import { Btn, IconBtn } from '../components/ui';
 import { RTxt } from '../components/richtext';
 
 const pad2 = (n: number) => String(n).padStart(2, '0');
+
+/** 대표작 큰 그림. YouTube 큰 썸네일이 없는 영상이면 목록용 썸네일로 바꾼다 */
+function HeroImg({ src, alt, eager }: { src: string; alt: string; eager: boolean }) {
+  const ref = useRef<HTMLImageElement>(null);
+  // 미리 만든 HTML의 그림은 화면이 붙기 전에 이미 읽혔을 수 있다
+  useEffect(() => {
+    if (ref.current) ytThumbFallback(ref.current);
+  }, [src]);
+  return (
+    <img
+      ref={ref}
+      class={isYtHiRes(src) ? 'hero__yt' : undefined}
+      src={src}
+      alt={alt}
+      loading={eager ? 'eager' : 'lazy'}
+      decoding="async"
+      onLoad={(e) => ytThumbFallback(e.currentTarget)}
+      onError={(e) => ytThumbFallback(e.currentTarget, true)}
+    />
+  );
+}
 
 /** 히어로 슬라이드: 왼쪽 글, 오른쪽 대표작(잘리지 않게 원본 비율) + 같은 대표작을 흐리게 깐 배경 */
 export function Hero({ block }: { block: HeroBlock }) {
@@ -48,7 +69,13 @@ export function Hero({ block }: { block: HeroBlock }) {
           const w = s.item as WorkItem;
           const big = coverOf(mediaBase, w.thumb, w.gallery, 'full');
           const active = i === idx % n;
-          const ratio = w.heroVideo ? w.heroVideo.w / w.heroVideo.h : w.thumb ? w.thumb.w / w.thumb.h : 16 / 9;
+          // 그림 비율: 히어로 영상 → 썸네일(따로 올린 것, 없으면 갤러리 첫 이미지) → 영상 링크는 16:9
+          const cover = coverMedia(w.thumb, w.gallery);
+          const ratio = w.heroVideo
+            ? w.heroVideo.w / w.heroVideo.h
+            : cover && !isVideoLink(cover) && cover.w > 0 && cover.h > 0
+              ? cover.w / cover.h
+              : 16 / 9;
           return (
             <div class={`hero__slide${active ? ' hero__slide--on' : ''}`} key={w.id}>
               {big && <img class="hero__blur" src={coverOf(mediaBase, w.thumb, w.gallery)} alt="" loading={i === 0 ? 'eager' : 'lazy'} />}
@@ -63,7 +90,7 @@ export function Hero({ block }: { block: HeroBlock }) {
                 {w.heroVideo && active ? (
                   <video src={mediaUrl(mediaBase, w.heroVideo)} poster={big || undefined} autoplay muted loop playsInline preload="metadata" />
                 ) : big ? (
-                  <img src={big} alt={w.title} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
+                  <HeroImg src={big} alt={w.title} eager={i === 0} />
                 ) : null}
               </button>
             </div>

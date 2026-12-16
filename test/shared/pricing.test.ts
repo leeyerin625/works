@@ -1,4 +1,4 @@
-/** 패키지 표 (형식 5): 기본값 · 읽기 변환 · 계산 · 검사 */
+/** 패키지 표 (형식 5~6): 기본값 · 읽기 변환 · 계산 · 검사 */
 import { describe, expect, it } from 'vitest';
 import { FormatError, migrateBlock, migrateItem, migrateList } from '../../src/shared/migrate';
 import { BLOCK_DESC, BLOCK_LABEL, BLOCK_LIST_KINDS, blockFitsCell, LIST_KIND_LABEL, newBlock, newItem } from '../../src/shared/defaults';
@@ -83,13 +83,13 @@ describe('패키지 표 읽기 (migrate)', () => {
     expect([it.tiers, it.rows, it.descLabel, it.buttonLabel, it.applyOpen]).toEqual([[], [], '패키지 설명', '구매하기', true]);
     expect((migrateItem({ id: 'k3', applyOpen: false }, 'package') as PackageItem).applyOpen).toBe(false);
   });
-  it('형식 5로 읽고, 메뉴판 블록의 목록 설정을 채운다', () => {
-    expect(migrateItem({ id: 'k4' }, 'package').format).toBe(5);
+  it('형식 6으로 읽고, 메뉴판 블록의 목록 설정을 채운다', () => {
+    expect(migrateItem({ id: 'k4' }, 'package').format).toBe(6);
     const b = migrateBlock({ id: 'b1', type: 'pricing', props: { source: { mode: 'auto', listIds: ['l1'], sort: 'old' } } });
     expect(b.type).toBe('pricing');
     expect(b.props).toMatchObject({ source: { sort: 'old' }, limit: 0, more: 'none' });
   });
-  it('옛 패키지: 포함 내용은 설명으로, 시작 가격은 지운다, 형식 5', () => {
+  it('옛 패키지: 포함 내용은 설명으로, 시작 가격은 지운다, 형식 6', () => {
     const k = migrateItem(
       {
         format: 3,
@@ -100,7 +100,7 @@ describe('패키지 표 읽기 (migrate)', () => {
       },
       'package',
     ) as PackageItem;
-    expect(k.format).toBe(5);
+    expect(k.format).toBe(6);
     expect(k.tiers[0]).toEqual({ id: 't1', name: 'Standard', price: '₩550,000', note: '약 4주', headline: '', desc: '모델링\n리깅', recommended: true });
     expect('features' in k.tiers[0]).toBe(false);
     expect('priceFrom' in k).toBe(false);
@@ -135,8 +135,8 @@ describe('패키지 표 읽기 (migrate)', () => {
     expect(k.rows).toEqual([{ id: 'pr_1', label: '작업일', type: 'text', cells: { pc_a: '2일' } }]);
     expect('title' in k || 'columns' in k).toBe(false);
   });
-  it('형식 5보다 새 파일은 거절', () => {
-    expect(() => migrateItem({ format: 6, id: 'k1' }, 'package')).toThrow(FormatError);
+  it('형식 6보다 새 파일은 거절', () => {
+    expect(() => migrateItem({ format: 7, id: 'k1' }, 'package')).toThrow(FormatError);
   });
 });
 
@@ -148,11 +148,13 @@ describe('패키지 표 계산', () => {
   });
   it('신청 대상: 패키지 이름·등급 글자, 이름은 100자', () => {
     const t = pricingApplyTarget(item({ id: 'k9', name: 'T'.repeat(120) }), tier('a', 'DELUXE', '220,000원'));
-    expect(t).toEqual({ id: 'k9', name: 'T'.repeat(100), tier: 'DELUXE · 220,000원', avatar: null });
+    expect(t).toMatchObject({ id: 'k9', name: 'T'.repeat(100), tier: 'DELUXE · 220,000원', avatar: null });
+    // 패키지마다 정한 작성란이 함께 간다
+    expect(t.form?.questions.map((q) => q.label)).toEqual(['디스코드 ID', '요청 사항']);
   });
   it('신청 대상: 등급이 없으면 tier가 빈 글자', () => {
     const k = { ...(newItem('package') as PackageItem), id: 'k1', name: '데뷔' };
-    expect(pricingApplyTarget(k, null)).toEqual({ id: 'k1', name: '데뷔', tier: '', avatar: null });
+    expect(pricingApplyTarget(k, null)).toMatchObject({ id: 'k1', name: '데뷔', tier: '', avatar: null });
   });
   it('설명 행은 어느 등급에든 글이 있을 때만', () => {
     expect(hasDescRow(item({ tiers: [tier('a'), tier('b')] }))).toBe(false);

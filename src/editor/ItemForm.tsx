@@ -2,9 +2,12 @@
 import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import type {
+  ApplyFormConfig,
+  ApplyQuestion,
   Audience,
   CareerItem,
   CollabItem,
+  CollabLink,
   GalleryEntry,
   Item,
   ListKind,
@@ -21,6 +24,8 @@ import { LIST_KIND_LABEL, newItem } from '../shared/defaults';
 import { ID_PREFIX, newId } from '../shared/ids';
 import { changeRowType, isChecked, newTier, PRICING_MAX_COLUMNS, pricingStarter, removeColumn } from '../shared/pricing';
 import { isVideoLink } from '../shared/media';
+import { APPLY_MAX_OPTIONS, APPLY_MAX_QUESTIONS, APPLY_TYPE_LABEL, cleanApplyForm, defaultApplyForm, isChoice } from '../shared/apply';
+import { linkLabel } from '../shared/href';
 import { Icon } from '../components/Icon';
 import { Check, Dialog, EBtn, EIcon, Field, HrefInput, Input, MediaGrid, Note, Section, Seg, Select, ShortVideo, SingleImage, TextArea, Toggle } from './fields';
 import { store } from './store';
@@ -74,7 +79,11 @@ export function ItemForm({
     if (!req?.trim()) return setErr(it.kind === 'collab' || it.kind === 'package' ? '이름을 적어 주세요' : '제목을 적어 주세요');
     if (it.kind === 'package' && !it.tiers.length) return setErr('등급을 하나 이상 넣어 주세요');
     if (it.kind === 'package' && it.tiers.some((t) => !t.name.trim())) return setErr('등급 이름을 모두 적어 주세요');
-    if (it.kind === 'work' || it.kind === 'preset') it = { ...it, thumb: firstStill((it as WorkItem).gallery) } as Item;
+    // 작품 썸네일은 따로 올린 이미지만 (비우면 방문자 화면이 갤러리 첫 이미지를 쓴다). 프리셋은 지금처럼 첫 이미지
+    if (it.kind === 'preset') it = { ...it, thumb: firstStill(it.gallery) } as Item;
+    if (it.kind === 'collab') it = { ...it, links: it.links.filter((l) => l.label.trim() || l.url.trim()) } as Item;
+    // 고르기 칸의 빈 보기 줄 같은 것을 정리해서 저장한다 (입력 중에는 빈 줄을 그대로 둔다)
+    if (it.kind === 'package') it = { ...it, applyForm: cleanApplyForm(it.applyForm) } as Item;
     if (isNew) store.addItem(listId, it);
     else store.updateItem(listId, it);
     ed.toast(isNew ? `${josa(LIST_KIND_LABEL[kind], '을', '를')} 추가했어요` : '저장했어요');
@@ -222,8 +231,12 @@ function WorkFields({ d, set, listId }: FP<WorkItem>) {
     <Cols
       left={
         <>
-          <Section title="이미지 · 영상" sub="끌어서 순서를 바꿔요 · 첫 번째 이미지가 썸네일">
-            <MediaGrid value={d.gallery} onChange={(gallery) => set({ gallery } as Partial<Item>)} videoLinks />
+          <Section title="썸네일" sub="선택 · 카드와 히어로 슬라이드에만 보이고, 작업물 이미지에는 들어가지 않아요">
+            <SingleImage value={d.thumb} onChange={(thumb) => set({ thumb } as Partial<Item>)} wide label="썸네일 올리기" />
+            {!d.thumb && <Note>비워 두면 아래 작업물 이미지의 첫 번째 이미지가 썸네일이 돼요.</Note>}
+          </Section>
+          <Section title="작업물 이미지 · 영상" sub="상세 창에 보여요 · 끌어서 순서를 바꿔요">
+            <MediaGrid value={d.gallery} onChange={(gallery) => set({ gallery } as Partial<Item>)} videoLinks firstLabel={d.thumb ? '' : '썸네일'} />
           </Section>
           <Section title="히어로용 짧은 영상" sub="선택 · 히어로 슬라이드 배경에서 재생">
             <ShortVideo value={d.heroVideo} onChange={(heroVideo) => set({ heroVideo } as Partial<Item>)} />
@@ -248,8 +261,8 @@ function WorkFields({ d, set, listId }: FP<WorkItem>) {
               <Input type="date" value={d.date} onChange={(date) => set({ date } as Partial<Item>)} />
             </Field>
           </div>
+          <CategorySelect listId={listId} value={d.categoryIds} onChange={(categoryIds) => set({ categoryIds })} multi />
           <div class="erow2">
-            <CategorySelect listId={listId} value={d.categoryIds} onChange={(categoryIds) => set({ categoryIds })} />
             <Field label="기업 / 개인">
               <Seg value={d.audience} onChange={(audience) => set({ audience } as Partial<Item>)} options={AUD} />
             </Field>
@@ -374,12 +387,25 @@ function CollabFields({ d, set, listId }: FP<CollabItem>) {
               <Seg value={d.audience} onChange={(audience) => set({ audience } as Partial<Item>)} options={AUD} />
             </Field>
           </div>
-          <Field label="협업 혜택" hint="마우스를 올리면 이름 아래에 보여요">
-            <Input value={d.benefit} onChange={(benefit) => set({ benefit } as Partial<Item>)} placeholder="예: Yerin 소개로 오시면 10% 할인" />
+          <Field label="협업 혜택" hint="마우스를 올리면 이름 아래에 보이고, 누르면 뜨는 창에도 보여요">
+            <TextArea value={d.benefit} onChange={(benefit) => set({ benefit } as Partial<Item>)} rows={2} placeholder="예: Yerin 소개로 오시면 10% 할인" />
           </Field>
-          <Field label="작가 · 업체 페이지" hint="누르면 새 탭으로 열려요">
-            <Input value={d.url} onChange={(url) => set({ url } as Partial<Item>)} placeholder="https://…" icon="link" />
-          </Field>
+          <Section title="작가 · 업체 페이지" sub="원을 누르면 뜨는 창에 이 순서로 보이고, 누르면 새 탭으로 열려요">
+            <ListEditor
+              items={d.links}
+              onChange={(links) => set({ links } as Partial<Item>)}
+              add={(): CollabLink => ({ label: '', url: '' })}
+              addLabel="페이지 추가"
+              max={12}
+              render={(l, s) => (
+                <div class="erow2 elinkrow">
+                  <Input value={l.label} onChange={(label) => s({ ...l, label })} placeholder={l.url.trim() ? `페이지 이름 (비우면 ${linkLabel('', l.url)})` : '페이지 이름 (예: 포트폴리오, X)'} maxLength={40} />
+                  <Input value={l.url} onChange={(url) => s({ ...l, url })} placeholder="https://…" icon="link" />
+                </div>
+              )}
+            />
+            {!d.links.length && <Note>페이지를 넣지 않으면 창에 '연결된 페이지가 아직 없어요'가 보여요.</Note>}
+          </Section>
         </>
       }
     />
@@ -515,6 +541,7 @@ function PackageFields({ d, set, listId }: FP<PackageItem>) {
         }
       />
       <MenuFields d={d} p={p} />
+      <ApplyFormFields d={d} p={p} />
     </>
   );
 }
@@ -732,6 +759,116 @@ function MenuFields({ d, p }: { d: PackageItem; p: (patch: Partial<PackageItem>)
         </Field>
         <Toggle on={d.applyOpen} onChange={(applyOpen) => p({ applyOpen })} label="신청 받기" desc="끄면 버튼이 '지금은 신청을 받지 않아요'로 바뀌어요" />
       </div>
+    </div>
+  );
+}
+
+// ---------- 신청서 작성란 ----------
+
+function QuestionRow({ q, set }: { q: ApplyQuestion; set: (v: ApplyQuestion) => void }) {
+  const choice = isChoice(q);
+  return (
+    <div class="eaq">
+      <div class="eaq__top">
+        <Input class="eaq__label" value={q.label} onChange={(label) => set({ ...q, label })} placeholder="칸 이름 (예: 희망 일정)" maxLength={40} />
+        <Select
+          value={q.type}
+          onChange={(type) => set({ ...q, type })}
+          options={(Object.keys(APPLY_TYPE_LABEL) as ApplyQuestion['type'][]).map((t) => ({ value: t, label: APPLY_TYPE_LABEL[t] }))}
+        />
+        <Check on={q.required} onChange={(required) => set({ ...q, required })}>
+          필수
+        </Check>
+      </div>
+      {choice ? (
+        <Field label={`보기 · 한 줄에 하나씩 (최대 ${APPLY_MAX_OPTIONS}개)`}>
+          <TextArea
+            value={q.options.join('\n')}
+            onChange={(v) => set({ ...q, options: v.split('\n').slice(0, APPLY_MAX_OPTIONS) })}
+            rows={Math.min(6, Math.max(2, q.options.length))}
+            placeholder={'예:\n1주 안\n1달 안'}
+          />
+          {!q.options.some((o) => o.trim()) && <span class="eaq__warn">보기를 하나 이상 적어 주세요. 없으면 사이트에 이 칸이 안 보여요.</span>}
+        </Field>
+      ) : (
+        <Field label="칸 안의 흐린 예시 글자 (선택)">
+          <Input value={q.placeholder} onChange={(placeholder) => set({ ...q, placeholder })} placeholder="예: 12월 말까지 받고 싶어요" />
+        </Field>
+      )}
+      {!q.label.trim() && <span class="eaq__warn">칸 이름을 적어 주세요. 비어 있으면 사이트에 이 칸이 안 보여요.</span>}
+    </div>
+  );
+}
+
+/** 표의 신청 버튼(예: 의뢰하기)을 누르면 나오는 작성란. 이름·이메일은 신청 서버가 꼭 받는 칸이라 고정이다 */
+function ApplyFormFields({ d, p }: { d: PackageItem; p: (patch: Partial<PackageItem>) => void }) {
+  const f = d.applyForm;
+  const setF = (patch: Partial<ApplyFormConfig>) => p({ applyForm: { ...f, ...patch } });
+  const others = store
+    .listsOfKind(['package'])
+    .flatMap((lw) => lw.items.filter((i) => !i.deletedAt && i.id !== d.id).map((i) => i as PackageItem))
+    .filter((o) => o.name.trim());
+  const [from, setFrom] = useState('');
+  return (
+    <div class="eaf">
+      <Section
+        title="신청서 작성란"
+        sub={`'${d.buttonLabel.trim() || '신청하기'}' 버튼을 누르면 나오는 칸이에요 · 적은 답은 신청 알림 메일의 '요청 사항'에 칸 이름과 함께 담겨요`}
+      >
+        <div class="eaf__tools">
+          {others.length > 0 && (
+            <div class="eaf__copy">
+              <Select
+                value={from}
+                onChange={setFrom}
+                options={[{ value: '', label: '다른 패키지의 작성란 가져오기…' }, ...others.map((o) => ({ value: o.id, label: o.name }))]}
+              />
+              <EBtn
+                kind="secondary"
+                size="sm"
+                disabled={!from}
+                onClick={() => {
+                  const o = others.find((x) => x.id === from);
+                  if (o) p({ applyForm: structuredClone(o.applyForm) });
+                  setFrom('');
+                }}
+              >
+                가져오기
+              </EBtn>
+            </div>
+          )}
+          <EBtn kind="ghost" size="sm" icon="refresh" onClick={() => p({ applyForm: defaultApplyForm() })}>
+            기본 작성란으로
+          </EBtn>
+        </div>
+        <div class="erow2">
+          <Field label="제목">
+            <Input value={f.title} onChange={(title) => setF({ title })} placeholder="패키지 신청하기" maxLength={40} />
+          </Field>
+          <Field label="제목 아래 안내">
+            <Input value={f.intro} onChange={(intro) => setF({ intro })} placeholder="연락처를 남겨주시면 담당자가 확인 후 연락드려요." maxLength={200} />
+          </Field>
+        </div>
+        <div class="eaf__fixed">
+          <span>
+            <Icon name="lock" size={13} stroke={2.2} />
+            이름 또는 닉네임 *
+          </span>
+          <span>
+            <Icon name="lock" size={13} stroke={2.2} />
+            이메일 *
+          </span>
+          <small>답장을 보낼 곳이라 늘 맨 위에 들어가요</small>
+        </div>
+        <ListEditor
+          items={f.questions}
+          onChange={(questions) => setF({ questions })}
+          add={(): ApplyQuestion => ({ id: newId(ID_PREFIX.question), label: '', type: 'short', required: false, placeholder: '', options: [] })}
+          addLabel="질문 칸 추가"
+          max={APPLY_MAX_QUESTIONS}
+          render={(q, s) => <QuestionRow q={q} set={s} />}
+        />
+      </Section>
     </div>
   );
 }

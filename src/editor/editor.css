@@ -2983,3 +2983,87 @@ html.editor .mwrap {
 .eprow__acts {
   display: flex;
 }
+
+/* ---------- 신청서 작성란 (ItemForm의 ApplyFormFields) ---------- */
+
+.eaf {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.eaf .esec,
+.eaf > * {
+  min-width: 0;
+}
+.eaf__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.eaf__copy {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 240px;
+  max-width: 420px;
+}
+.eaf__copy > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.eaf__fixed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+}
+.eaf__fixed span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--s2);
+  border: 1px dashed var(--line2);
+  color: var(--t2);
+  font-size: 13px;
+  font-weight: 600;
+}
+.eaf__fixed small {
+  color: var(--t3);
+  font-size: 12px;
+}
+.eaq {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.eaq__top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 140px auto;
+  align-items: center;
+  gap: 8px;
+}
+.eaq__warn {
+  color: var(--eo);
+  font-size: 12px;
+}
+.elinkrow {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+}
+@media (max-width: 640px) {
+  .eaq__top {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .eaq__top > :first-child {
+    grid-column: 1 / -1;
+  }
+}
