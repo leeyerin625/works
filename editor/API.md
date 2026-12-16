@@ -123,6 +123,8 @@
 
 `status`: `added` | `modified` | `deleted`. `before`/`after`는 JSON (없으면 null). 화면이 이것으로 요약을 만든다.
 
+`kept`: 받기(시작할 때 받기, 게시 직전 받기)에서 겹쳐 이 PC의 파일을 통째로 남긴 `content/` 파일 중 아직 게시하지 않은 것 (`content/` 기준 경로). 다른 PC에서 게시한 수정이 빠져 있어서, 그대로 게시하면 그 수정을 되돌린다. 편집 막대가 경고하고 게시 창이 확인을 받는다. 기록은 `.editor/kept-local.json`에 있고, 게시할 것이 없어진 파일(버렸거나 `/api/latest`로 맞춘 파일)은 이 요청 때 기록에서 지운다.
+
 `POST /api/discard` → 게시 안 한 수정 버리기: `git checkout HEAD -- content` + `content/`의 추적 안 되는 파일 지우기. `{ ok:true }`
 
 `POST /api/latest` → 최신 게시 받기 (편집 막대의 '최신 게시 받기'). 다른 PC에서 게시한 내용이 이 PC의 게시 안 한 수정에 가려 보이지 않을 때 쓴다.
@@ -133,10 +135,11 @@
 
 `{ ok:true, backup, message }`. `backup`은 1에서 보관했는지. 보관한 수정은 `git stash list`에서 찾아 되살린다.
 
-`POST /api/publish` 요청 `{ "message": "Home: 줄 1개 추가 · 작품 2개 추가" }`
+`POST /api/publish` 요청 `{ "message": "Home: 줄 1개 추가 · 작품 2개 추가" }`. 겹친 파일(`/api/changes`의 `kept`)을 이 PC의 내용으로 게시하려면 `"overwriteKept": true`를 더한다.
 
 순서
 
+0. 겹친 파일이 있는데 `overwriteKept`가 없으면 아무것도 하지 않고 409 `E_KEPT` + `kept`(파일 목록). 이 PC의 내용으로 게시에 성공하면 그 파일들은 기록에서 지운다.
 1. 안전 확인: 스테이지에 `content/` 밖의 파일이 들어가지 않게 `git add -A -- content`만 한다. 스테이지된 파일 중 `.editor/`가 있거나, 스테이지된 내용에 `.editor/keys.json`의 비밀 값 문자열이 들어 있으면 멈추고 `E_SECRET`.
 2. 바뀐 것이 없으면 `{ ok:true, nothing:true }`.
 3. `git commit -m "<message>"` (메시지가 비면 "사이트 내용 수정"). 작성자는 PC의 git 설정. git에 이름·이메일이 없으면 이 저장소에만 `Yerin 편집기` / `editor@localhost`를 설정하지 말고 `E_GIT_IDENTITY`로 알린다.

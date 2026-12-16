@@ -511,6 +511,79 @@ describe('최신 게시로 맞추기 (POST /api/latest)', () => {
   );
 });
 
+describe('겹쳐서 이 PC 쪽을 남긴 파일은 게시 전에 경고한다', () => {
+  /** 다른 PC가 home.json을 고쳐 게시했는데, 이 PC에도 게시 안 한 home.json 수정이 있어서 받기에서 겹친 상태 */
+  async function keptHome() {
+    const { fx, r } = await setup();
+    publishFromOther(fx, 'pages/home.json', { format: 1, id: 'home', title: 'remote', rows: [] });
+    await save(r, fx.pc, 'pages/home.json', { format: 1, id: 'home', title: 'local', rows: [] });
+    expect((await api(r, 'POST', '/api/sync')).body).toMatchObject({ code: 'E_CONFLICT', conflicts: ['pages/home.json'] });
+    return { fx, r };
+  }
+
+  it(
+    '바뀐 곳 목록에 겹친 파일을 알려 준다',
+    async () => {
+      const { r } = await keptHome();
+      const res = await api(r, 'GET', '/api/changes');
+      expect(res.status).toBe(200);
+      expect(res.body.kept).toEqual(['pages/home.json']);
+    },
+    T,
+  );
+
+  it(
+    '확인 없이 게시하면 막고, 확인하면 이 PC의 내용으로 게시한다',
+    async () => {
+      const { fx, r } = await keptHome();
+      const head = remoteHead(fx);
+
+      const refused = await api(r, 'POST', '/api/publish', { message: 'try' });
+      expect(refused.status).toBe(409);
+      expect(refused.body).toMatchObject({ ok: false, code: 'E_KEPT', kept: ['pages/home.json'] });
+      expect(remoteHead(fx)).toBe(head);
+      expect(git(fx.pc, 'rev-list', '--count', 'origin/main..HEAD')).toBe('0');
+
+      const ok = await api(r, 'POST', '/api/publish', { message: 'overwrite', overwriteKept: true });
+      expect(ok.status, JSON.stringify(ok.body)).toBe(200);
+      expect(remoteHead(fx)).not.toBe(head);
+      expect(git(fx.remote, 'show', 'main:content/pages/home.json')).toContain('"local"');
+      expect((await api(r, 'GET', '/api/changes')).body.kept).toEqual([]);
+
+      // 게시한 뒤에 같은 파일을 다시 고치는 건 평범한 수정이다
+      await save(r, fx.pc, 'pages/home.json', { format: 1, id: 'home', title: 'local 2', rows: [] });
+      expect((await api(r, 'GET', '/api/changes')).body.kept).toEqual([]);
+      expect((await api(r, 'POST', '/api/publish', { message: 'normal' })).status).toBe(200);
+    },
+    T,
+  );
+
+  it(
+    '최신 게시 받기나 수정 버리기를 하면 경고가 사라진다',
+    async () => {
+      const { fx, r } = await keptHome();
+      expect((await api(r, 'POST', '/api/latest')).status).toBe(200);
+      expect((await api(r, 'GET', '/api/changes')).body.kept).toEqual([]);
+      // 그다음 같은 파일을 고쳐도 경고하지 않는다
+      await save(r, fx.pc, 'pages/home.json', { format: 1, id: 'home', title: 'after latest', rows: [] });
+      expect((await api(r, 'GET', '/api/changes')).body.kept).toEqual([]);
+    },
+    T,
+  );
+
+  it(
+    '겹친 파일을 손으로 최신 게시와 같게 되돌려도 경고가 사라진다',
+    async () => {
+      const { fx, r } = await keptHome();
+      expect((await api(r, 'POST', '/api/discard')).status).toBe(200);
+      expect((await api(r, 'GET', '/api/changes')).body.kept).toEqual([]);
+      await save(r, fx.pc, 'pages/home.json', { format: 1, id: 'home', title: 'after discard', rows: [] });
+      expect((await api(r, 'GET', '/api/changes')).body.kept).toEqual([]);
+    },
+    T,
+  );
+});
+
 describe('changes without any commit', () => {
   it(
     'reports every content file as added',

@@ -23,6 +23,7 @@ import {
   repoState,
   restore,
   unpublished,
+  keptPaths,
   updateToLatest,
 } from './git';
 import { ApiError, JsonResponse, checkGuard, isObject, readBody, readJson, sendError, sendJson } from './http';
@@ -474,6 +475,7 @@ const routes: Route[] = [
         ok: true,
         files: await contentChanges(ctx.root),
         unpublished: await unpublished(ctx.root, branch),
+        kept: await keptPaths(ctx.root, branch),
       }));
     },
   },
@@ -481,7 +483,7 @@ const routes: Route[] = [
     method: 'POST',
     re: /^\/api\/discard$/,
     run: async (ctx) => {
-      await ctx.lock.run(() => discard(ctx.root));
+      await ctx.lock.run(() => discard(ctx.root, readSiteConfig(ctx.root).branch));
       ctx.log('discard ok');
       return { ok: true };
     },
@@ -507,13 +509,16 @@ const routes: Route[] = [
     run: async (ctx, req) => {
       const body = await readJson(req);
       const message = isObject(body) ? str(body.message, 1000) : '';
+      const overwriteKept = isObject(body) && body.overwriteKept === true;
       const result = await ctx.lock.run(() =>
         publish(ctx.root, {
           message,
           branch: readSiteConfig(ctx.root).branch,
           secrets: secretValues(readKeys(ctx.root)),
+          overwriteKept,
         }),
       );
+      if (overwriteKept) ctx.log('publish: 겹친 파일을 이 PC의 내용으로 게시');
       ctx.log('nothing' in result ? 'publish: nothing to publish' : `publish ok ${result.commit.slice(0, 12)}`);
       // 게시하면서 받은 최신 내용에 새 코드가 섞였을 수 있다
       ctx.updates.afterSync();

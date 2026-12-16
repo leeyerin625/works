@@ -12,11 +12,13 @@ import {
   isLoginProblem,
   keepLocalVersions,
   pinWorkingAccount,
+  readKept,
   rebaseInProgress,
   remoteOwner,
   runGit,
   syncRepo,
   unmergedPaths,
+  writeKept,
   type GitResult,
 } from './sync-core.mjs';
 import { ApiError } from './http';
@@ -284,10 +286,56 @@ export async function restore(root: string, commit: unknown, relPath?: unknown):
 }
 
 /** 게시 안 한 수정 버리기 */
-export async function discard(root: string): Promise<void> {
+export async function discard(root: string, branch = 'main'): Promise<void> {
   await requireRepo(root);
   if (!(await hasHead(root))) throw new ApiError(409, 'E_NO_HISTORY');
   await checkoutContent(root, 'HEAD');
+  await keptPaths(root, branch);
+}
+
+/**
+ * 받기에서 겹쳐 이 PC 쪽을 남긴 content 파일 중 아직 게시하지 않은 것 (content/ 기준 경로).
+ * 그대로 게시하면 다른 곳에서 게시한 수정을 되돌리므로 게시 전에 경고한다.
+ * 게시할 것이 없어진 파일(버렸거나 최신 게시로 맞춘 파일)은 기록에서 지운다.
+ */
+export async function keptPaths(root: string, branch: string): Promise<string[]> {
+  const kept = readKept(root);
+  const keys = Object.keys(kept);
+  if (!keys.length) return [];
+  const prefix = await repoPrefix(root);
+  const toContent = (p: string) => {
+    const full = p.startsWith(prefix) ? p.slice(prefix.length) : p;
+    return full.startsWith(`${CONTENT_DIR}/`) ? full.slice(CONTENT_DIR.length + 1) : null;
+  };
+  // 게시하면 올라갈 것: 고친 파일 + 올리기에 실패해 PC에만 남은 커밋
+  const pending = new Set(await changedContentPaths(root));
+  if ((await aheadCount(root, branch)) > 0) {
+    const d = await git(root, ['diff', '--name-only', '-z', `refs/remotes/origin/${branch}...HEAD`, '--', CONTENT_DIR]);
+    for (const p of d.stdout.split('\0')) {
+      const c = p && toContent(p);
+      if (c) pending.add(c);
+    }
+  }
+  const still: Record<string, string> = {};
+  const out: string[] = [];
+  for (const k of keys) {
+    const c = toContent(k);
+    if (c && pending.has(c)) {
+      still[k] = kept[k]!;
+      out.push(c);
+    }
+  }
+  if (out.length !== keys.length) writeKept(root, still);
+  return out.sort();
+}
+
+/** 겹침 기록에서 content/ 기준 경로들을 지운다 (이 PC의 내용으로 게시하기로 했을 때) */
+async function forgetKept(root: string, paths: string[]): Promise<void> {
+  if (!paths.length) return;
+  const prefix = await repoPrefix(root);
+  const gone = new Set(paths.map((p) => `${prefix}${CONTENT_DIR}/${p}`));
+  const kept = readKept(root);
+  writeKept(root, Object.fromEntries(Object.entries(kept).filter(([k]) => !gone.has(k))));
 }
 
 const LATEST_STASH = '최신 게시로 맞추기 전 보관';
@@ -312,10 +360,12 @@ export async function updateToLatest(root: string, branch: string): Promise<{ ba
     if (st.code !== 0) throw gitFail('E_SYNC', st);
   }
   const r = await syncRepo(root, { branch });
-  if (r.ok) return { backup };
-  const after = (await git(root, ['rev-parse', 'HEAD'])).stdout.trim();
-  // 최신 게시는 받았고 content/ 밖의 파일만 겹쳤다 (개발 PC) → content/는 최신이다
-  if (after !== before) return { backup };
+  const after = r.ok ? '' : (await git(root, ['rev-parse', 'HEAD'])).stdout.trim();
+  // 실패해도 최신 게시는 받았고 content/ 밖의 파일만 겹쳤으면(개발 PC) content/는 최신이다
+  if (r.ok || after !== before) {
+    await keptPaths(root, branch);
+    return { backup };
+  }
   if (backup) await popStash(root, label);
   const code = r.code ?? 'E_SYNC';
   throw new ApiError(gitFail(code).status, code, r.message, {
@@ -385,6 +435,8 @@ export interface PublishOptions {
   branch: string;
   /** .editor/keys.json의 비밀 값들 */
   secrets: string[];
+  /** 받기에서 겹쳐 이 PC 쪽을 남긴 파일이 있어도 이 PC의 내용으로 게시한다 (담당자가 경고를 보고 고른 경우) */
+  overwriteKept?: boolean;
 }
 
 export type PublishResult = { ok: true; nothing: true } | { ok: true; commit: string };
@@ -397,6 +449,10 @@ export async function publish(root: string, opts: PublishOptions): Promise<Publi
   await requireRepo(root);
   await cleanupStaleState(root);
   const branch = opts.branch || 'main';
+
+  // 0. 받기에서 겹쳐 이 PC 쪽을 남긴 파일은 다른 곳의 게시를 되돌린다 → 담당자가 고르기 전에는 올리지 않는다
+  const kept = await keptPaths(root, branch);
+  if (kept.length && !opts.overwriteKept) throw new ApiError(409, 'E_KEPT', undefined, { kept });
 
   // 1. content/만 스테이지
   const add = await git(root, ['add', '-A', '--', CONTENT_DIR]);
@@ -454,6 +510,7 @@ export async function publish(root: string, opts: PublishOptions): Promise<Publi
       throw e.code === 'E_DENIED' ? await withDeniedMessage(root, e) : e;
     }
   }
+  await forgetKept(root, kept);
   const head = await git(root, ['rev-parse', 'HEAD']);
   return { ok: true, commit: head.stdout.trim() };
 }

@@ -24,6 +24,8 @@ export class EditorStore {
   dirty = 0;
   /** 올리기에 실패해 PC에만 남은 게시 */
   unpublished: Unpublished = { count: 0, messages: [] };
+  /** 받기에서 겹쳐 이 PC 쪽이 남은 파일 (content/ 기준). 그대로 게시하면 다른 PC의 게시를 되돌린다 */
+  kept: string[] = [];
   private pending = new Map<string, unknown | null>();
   private timer: ReturnType<typeof setTimeout> | null = null;
   private flushing: Promise<void> | null = null;
@@ -57,9 +59,10 @@ export class EditorStore {
 
   async refreshChanges() {
     try {
-      const r = await api<{ files: unknown[]; unpublished?: Unpublished }>('GET', '/api/changes');
+      const r = await api<{ files: unknown[]; unpublished?: Unpublished; kept?: string[] }>('GET', '/api/changes');
       this.dirty = r.files.length;
       this.unpublished = r.unpublished ?? { count: 0, messages: [] };
+      this.kept = r.kept ?? [];
       this.emit();
     } catch {
       /* 게시 정보는 다음 기회에 */

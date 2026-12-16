@@ -263,7 +263,17 @@ export function EditorApp() {
     else if (a === 'settings') open((c) => <SettingsDialog onClose={c} />);
     else if (a === 'storage') open((c) => <SettingsDialog onClose={c} tab="storage" />);
     else if (a === 'retrySave') void store.flush();
-    else if (a === 'publish') open((c) => <PublishDialog onClose={c} onPublished={(commit) => setPub({ phase: 'publishing', commit, since: Date.now(), slow: false })} />);
+    else if (a === 'publish')
+      open((c) => (
+        <PublishDialog
+          onClose={c}
+          onPublished={(commit) => setPub({ phase: 'publishing', commit, since: Date.now(), slow: false })}
+          onLatest={() => {
+            c();
+            void updateLatest();
+          }}
+        />
+      ));
     else if (a === 'latest') void updateLatest();
   };
 
@@ -397,6 +407,7 @@ export function EditorApp() {
             goPage={goPage}
             dirty={store.dirty}
             unpublished={store.unpublished.count}
+            kept={store.kept.length}
             saving={store.saving}
             saveFailed={!!store.saveError && store.saveError.code !== 'E_CONFLICT_FILE'}
             pub={pub}

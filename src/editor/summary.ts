@@ -58,6 +58,24 @@ function pageLine(rawBefore: unknown, rawAfter: unknown): string[] {
   return out;
 }
 
+/** content/ 기준 경로 → 담당자가 알아볼 이름. 예: "Home", "작품 '봄 일러스트'" */
+export function pathLabel(path: string, files: ChangeFile[] = []): string {
+  const f = files.find((x) => x.path === path);
+  const v = f?.after ?? f?.before;
+  const info = parseContentPath(path);
+  if (info.kind === 'site') return '사이트 설정';
+  if (info.kind === 'page') return v?.title ?? store.pages.find((p) => p.id === info.pageId)?.title ?? info.pageId;
+  if (info.kind === 'list') return v?.name ?? store.lists[info.listId]?.list.name ?? info.listId;
+  if (info.kind === 'item') {
+    const lw = store.lists[info.listId];
+    const unit = lw ? LIST_KIND_LABEL[lw.list.kind] : '항목';
+    const it = lw?.items.find((i) => i.id === info.itemId) as { title?: string } | undefined;
+    const title = v?.title ?? it?.title;
+    return title ? `${unit} '${title}'` : `${lw?.list.name ?? info.listId} ${unit}`;
+  }
+  return path;
+}
+
 export function summarize(files: ChangeFile[]): { lines: SummaryLine[]; message: string } {
   const lines: SummaryLine[] = [];
   const items = new Map<string, { add: number; mod: number; del: number; trash: number; restore: number }>();

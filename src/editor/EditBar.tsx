@@ -22,6 +22,7 @@ export function EditBar({
   goPage,
   dirty,
   unpublished,
+  kept,
   saving,
   saveFailed,
   pub,
@@ -40,6 +41,8 @@ export function EditBar({
   dirty: number;
   /** 올리기에 실패해 PC에만 남은 게시 수 */
   unpublished: number;
+  /** 받기에서 겹쳐 다른 PC의 게시가 빠진 채 남은 파일 수 */
+  kept: number;
   saving: boolean;
   saveFailed: boolean;
   pub: PubState;
@@ -54,6 +57,7 @@ export function EditBar({
   else if (pub.phase === 'publishing') status = pub.slow ? { cls: 'warn', text: '반영이 늦어지고 있어요', spin: true } : { cls: 'run', text: '사이트에 반영하는 중… (1~2분)', spin: true };
   else if (pub.phase === 'stuck') status = { cls: 'warn', text: '반영을 확인하지 못했어요' };
   else if (saving) status = { cls: 'run', text: '저장 중…', spin: true };
+  else if (kept > 0) status = { cls: 'warn', text: '다른 PC의 게시와 겹친 곳이 있어요 · 최신 게시 받기', act: 'latest' };
   else if (dirty > 0) status = { cls: 'dirty', text: `게시 안 한 수정 ${dirty}군데`, act: 'publish' };
   else if (unpublished > 0) status = { cls: 'warn', text: '사이트에 아직 안 올라갔어요 · 다시 게시', act: 'publish' };
   else if (pub.phase === 'done') status = { cls: 'ok', text: '사이트에 반영됐어요' };

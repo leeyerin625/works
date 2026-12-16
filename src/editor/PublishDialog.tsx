@@ -4,14 +4,16 @@ import { api, ApiError, type ChangeFile, type Unpublished } from './api';
 import { Dialog, EBtn, Field, Input, Note } from './fields';
 import { store } from './store';
 import { useEd } from './ectx';
-import { summarize, type SummaryLine } from './summary';
+import { pathLabel, summarize, type SummaryLine } from './summary';
 import { guideFor } from './errors';
 
-export function PublishDialog({ onClose, onPublished }: { onClose: () => void; onPublished: (commit: string) => void }) {
+export function PublishDialog({ onClose, onPublished, onLatest }: { onClose: () => void; onPublished: (commit: string) => void; onLatest: () => void }) {
   const ed = useEd();
   const [files, setFiles] = useState<ChangeFile[] | null>(null);
   /** 지난번 올리기에 실패해 PC에만 남은 게시. 게시하기를 누르면 같이 올라간다 */
   const [pending, setPending] = useState<Unpublished>({ count: 0, messages: [] });
+  /** 받기에서 겹쳐 다른 PC의 게시가 빠진 채 남은 파일. 그대로 게시하면 다른 PC의 게시를 되돌린다 */
+  const [kept, setKept] = useState<string[]>([]);
   const [lines, setLines] = useState<SummaryLine[]>([]);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
@@ -20,10 +22,11 @@ export function PublishDialog({ onClose, onPublished }: { onClose: () => void; o
   const load = async (keepMessage = false) => {
     try {
       await store.flush();
-      const r = await api<{ files: ChangeFile[]; unpublished?: Unpublished }>('GET', '/api/changes');
+      const r = await api<{ files: ChangeFile[]; unpublished?: Unpublished; kept?: string[] }>('GET', '/api/changes');
       const s = summarize(r.files);
       setFiles(r.files);
       setPending(r.unpublished ?? { count: 0, messages: [] });
+      setKept(r.kept ?? []);
       setLines(s.lines);
       if (!keepMessage) setMessage(s.message);
     } catch (e) {
@@ -35,13 +38,28 @@ export function PublishDialog({ onClose, onPublished }: { onClose: () => void; o
     void load();
   }, []);
 
+  const keptNames = [...new Set(kept.map((p) => pathLabel(p, files ?? [])))].join(', ');
+
   const publish = async () => {
     if (store.saveError) return ed.error(store.saveError, '저장되지 않은 수정이 있어요');
+    const overwriteKept = kept.length > 0;
+    if (overwriteKept) {
+      const ok = await ed.confirm({
+        title: '다른 PC에서 게시한 수정을 덮어쓸까요?',
+        body: `${keptNames}에는 다른 PC에서 게시한 수정이 빠져 있어요. 이대로 게시하면 다른 PC에서 게시한 수정이 사이트에서 사라져요.`,
+        ok: '이 PC의 내용으로 게시',
+        danger: true,
+      });
+      if (!ok) return;
+    }
     setBusy(true);
     setErr(null);
     try {
       await store.flush();
-      const r = await api<{ commit?: string; nothing?: boolean }>('POST', '/api/publish', { message: message.trim() || '사이트 내용 수정' });
+      const r = await api<{ commit?: string; nothing?: boolean }>('POST', '/api/publish', {
+        message: message.trim() || '사이트 내용 수정',
+        ...(overwriteKept ? { overwriteKept: true } : {}),
+      });
       if (r.nothing || !r.commit) {
         ed.toast('게시할 수정이 없어요');
         onClose();
@@ -51,7 +69,8 @@ export function PublishDialog({ onClose, onPublished }: { onClose: () => void; o
       onClose();
       void store.refreshChanges();
     } catch (e) {
-      setErr(e as ApiError);
+      // 창을 연 뒤에 겹친 곳이 생겼다 → 아래 경고로 알린다
+      if (!(e instanceof ApiError && e.code === 'E_KEPT')) setErr(e as ApiError);
       // 올리기에서 실패했으면 수정은 '아직 안 올라간 게시'로 PC에 남는다. 그 상태를 다시 읽는다
       void load(true);
       void store.refreshChanges();
@@ -102,14 +121,31 @@ export function PublishDialog({ onClose, onPublished }: { onClose: () => void; o
           <EBtn kind="secondary" onClick={onClose}>
             닫기
           </EBtn>
-          <EBtn icon="send" onClick={publish} disabled={busy || !canPublish}>
-            {busy ? '올리는 중…' : '게시하기'}
-          </EBtn>
+          {kept.length > 0 ? (
+            <>
+              <EBtn kind="danger" icon="send" onClick={publish} disabled={busy}>
+                {busy ? '올리는 중…' : '그래도 게시하기'}
+              </EBtn>
+              <EBtn icon="refresh" onClick={onLatest} disabled={busy}>
+                최신 게시 받기
+              </EBtn>
+            </>
+          ) : (
+            <EBtn icon="send" onClick={publish} disabled={busy || !canPublish}>
+              {busy ? '올리는 중…' : '게시하기'}
+            </EBtn>
+          )}
         </>
       }
     >
       {!files && <p class="emuted">바뀐 곳을 모으는 중…</p>}
       {files && !files.length && !pending.count && !err && <Note>게시할 수정이 없어요. 사이트가 지금 화면과 같아요.</Note>}
+      {kept.length > 0 && (
+        <Note kind="err">
+          <strong>다른 PC의 게시와 겹친 곳이 있어요.</strong> {keptNames}에는 다른 PC에서 게시한 수정이 빠진 채로 이 PC의 수정만 남아 있어요.
+          그대로 게시하면 다른 PC에서 게시한 수정이 사이트에서 사라져요. '최신 게시 받기'로 다른 PC의 내용을 받은 뒤 다시 고쳐 주세요.
+        </Note>
+      )}
       {pending.count > 0 && (
         <Note kind="warn">
           지난번에 게시한 수정{pending.messages[0] ? ` ('${pending.messages[0]}'${pending.count > 1 ? ` 외 ${pending.count - 1}건` : ''})` : ''}이 아직 사이트에

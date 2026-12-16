@@ -251,6 +251,7 @@ export async function unmergedPaths(root) {
 /**
  * 자동 보관(autostash)을 다시 꺼내다 겹친 파일은 이 PC의 수정을 남긴다.
  * (stash apply에서 "theirs"가 보관해 둔 이 PC의 수정이다.) 보관 항목은 만약을 위해 지우지 않는다.
+ * 남긴 파일은 다른 곳에서 받은 수정을 가리므로 기록해 두고, 게시 전에 경고한다 (readKept).
  */
 export async function keepLocalVersions(root, paths) {
   for (const p of paths) {
@@ -262,6 +263,41 @@ export async function keepLocalVersions(root, paths) {
     }
   }
   await runGit(root, ['reset', '-q']);
+  const at = new Date().toISOString();
+  writeKept(root, { ...readKept(root), ...Object.fromEntries(paths.map((p) => [p, at])) });
+}
+
+const keptFile = (root) => path.join(root, '.editor', 'kept-local.json');
+
+/**
+ * 받기에서 겹쳐 이 PC 쪽을 남긴 파일 기록 { 저장소 기준 경로: 남긴 시각 }
+ * @param {string} root
+ * @returns {Record<string, string>}
+ */
+export function readKept(root) {
+  try {
+    const j = JSON.parse(fs.readFileSync(keptFile(root), 'utf8'));
+    return j && typeof j.files === 'object' && j.files ? j.files : {};
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * @param {string} root
+ * @param {Record<string, string>} files 비면 기록 파일을 지운다
+ */
+export function writeKept(root, files) {
+  try {
+    if (!Object.keys(files).length) {
+      fs.rmSync(keptFile(root), { force: true });
+      return;
+    }
+    fs.mkdirSync(path.dirname(keptFile(root)), { recursive: true });
+    fs.writeFileSync(keptFile(root), `${JSON.stringify({ files }, null, 2)}\n`);
+  } catch {
+    /* 기록을 못 남겨도 받기는 계속한다 */
+  }
 }
 
 /** 서버가 꺼지는 등으로 남은 반쯤 된 상태를 정리한다 */
