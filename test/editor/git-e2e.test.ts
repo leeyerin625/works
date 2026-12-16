@@ -413,6 +413,104 @@ describe('sync (최신 내용 받기)', () => {
   );
 });
 
+describe('최신 게시로 맞추기 (POST /api/latest)', () => {
+  const stashes = (root: string) => git(root, 'stash', 'list', '--format=%s');
+
+  it(
+    '게시 안 한 수정은 따로 보관하고, 다른 PC에서 게시한 최신 내용으로 바꾼다',
+    async () => {
+      const { fx, r } = await setup();
+      publishFromOther(fx, 'pages/home.json', { format: 1, id: 'home', title: 'remote', rows: [] });
+      await save(r, fx.pc, 'pages/home.json', { format: 1, id: 'home', title: 'local', rows: [] });
+      await save(r, fx.pc, 'lists/design/items/w_new.json', { format: 1, id: 'w_new' });
+
+      const res = await api(r, 'POST', '/api/latest');
+      expect(res.status, JSON.stringify(res.body)).toBe(200);
+      expect(res.body).toMatchObject({ ok: true, backup: true });
+      expect(readJsonFile(cpath(fx.pc, 'pages/home.json'))).toMatchObject({ title: 'remote' });
+      expect(fs.existsSync(cpath(fx.pc, 'lists/design/items/w_new.json'))).toBe(false);
+      expect(git(fx.pc, 'status', '--porcelain', '--', 'content')).toBe('');
+      // 버린 수정은 stash에 남아 되살릴 수 있다
+      expect(stashes(fx.pc)).toContain('최신 게시로 맞추기 전 보관');
+      expect(git(fx.pc, 'show', 'stash@{0}:content/pages/home.json')).toContain('"local"');
+      expect(git(fx.pc, 'show', 'stash@{0}^3:content/lists/design/items/w_new.json')).toContain('w_new');
+    },
+    T,
+  );
+
+  it(
+    '시작할 때 겹쳐서 이 PC 쪽을 남긴 파일도 최신 게시 내용으로 바꾼다',
+    async () => {
+      const { fx, r } = await setup();
+      publishFromOther(fx, 'pages/home.json', { format: 1, id: 'home', title: 'remote', rows: [] });
+      await save(r, fx.pc, 'pages/home.json', { format: 1, id: 'home', title: 'local', rows: [] });
+      expect((await api(r, 'POST', '/api/sync')).body).toMatchObject({ code: 'E_CONFLICT' });
+      expect(readJsonFile(cpath(fx.pc, 'pages/home.json'))).toMatchObject({ title: 'local' });
+
+      const res = await api(r, 'POST', '/api/latest');
+      expect(res.status, JSON.stringify(res.body)).toBe(200);
+      expect(readJsonFile(cpath(fx.pc, 'pages/home.json'))).toMatchObject({ title: 'remote' });
+      expect(git(fx.pc, 'status', '--porcelain', '--', 'content')).toBe('');
+    },
+    T,
+  );
+
+  it(
+    '게시 안 한 수정이 없으면 받기만 하고 보관하지 않는다',
+    async () => {
+      const { fx, r } = await setup();
+      publishFromOther(fx, 'lists/design/list.json', { format: 1, id: 'design', name: 'Renamed elsewhere' });
+
+      const res = await api(r, 'POST', '/api/latest');
+      expect(res.status, JSON.stringify(res.body)).toBe(200);
+      expect(res.body).toMatchObject({ ok: true, backup: false });
+      expect(readJsonFile(cpath(fx.pc, 'lists/design/list.json'))).toMatchObject({ name: 'Renamed elsewhere' });
+      expect(stashes(fx.pc)).toBe('');
+    },
+    T,
+  );
+
+  it(
+    '올리기에 실패해 PC에만 남은 게시와 content/ 밖의 파일은 그대로 둔다',
+    async () => {
+      const { fx, r } = await setup();
+      writeJson(cpath(fx.pc, 'lists/design/list.json'), { format: 1, id: 'design', name: 'committed here' });
+      git(fx.pc, 'commit', '-q', '-am', 'not uploaded yet');
+      writeJson(path.join(fx.pc, 'site.config.json'), { siteUrl: '', mediaBaseUrl: '', applyUrl: '', branch: 'main', dev: true });
+      publishFromOther(fx, 'pages/home.json', { format: 1, id: 'home', title: 'remote', rows: [] });
+
+      const res = await api(r, 'POST', '/api/latest');
+      expect(res.status, JSON.stringify(res.body)).toBe(200);
+      expect(res.body).toMatchObject({ ok: true, backup: false });
+      expect(readJsonFile(cpath(fx.pc, 'pages/home.json'))).toMatchObject({ title: 'remote' });
+      expect(readJsonFile(cpath(fx.pc, 'lists/design/list.json'))).toMatchObject({ name: 'committed here' });
+      expect(git(fx.pc, 'rev-list', '--count', 'origin/main..HEAD')).toBe('1');
+      expect(readJsonFile(path.join(fx.pc, 'site.config.json'))).toMatchObject({ dev: true });
+    },
+    T,
+  );
+
+  it(
+    '받다가 실패하면 보관한 수정을 되돌려 놓는다',
+    async () => {
+      const { fx, r } = await setup();
+      writeJson(cpath(fx.pc, 'pages/home.json'), { format: 1, id: 'home', title: 'committed here', rows: [] });
+      git(fx.pc, 'commit', '-q', '-am', 'not uploaded yet');
+      await save(r, fx.pc, 'site.json', { format: 1, logoText: 'local draft', pageOrder: ['home'] });
+      publishFromOther(fx, 'pages/home.json', { format: 1, id: 'home', title: 'remote', rows: [] });
+      const before = git(fx.pc, 'rev-parse', 'HEAD');
+
+      const res = await api(r, 'POST', '/api/latest');
+      expect(res.status).toBe(409);
+      expect(res.body).toMatchObject({ ok: false, code: 'E_CONFLICT' });
+      expect(git(fx.pc, 'rev-parse', 'HEAD')).toBe(before);
+      expect(readJsonFile(cpath(fx.pc, 'site.json'))).toMatchObject({ logoText: 'local draft' });
+      expect(stashes(fx.pc)).toBe('');
+    },
+    T,
+  );
+});
+
 describe('changes without any commit', () => {
   it(
     'reports every content file as added',

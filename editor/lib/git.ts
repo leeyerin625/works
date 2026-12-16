@@ -15,6 +15,7 @@ import {
   rebaseInProgress,
   remoteOwner,
   runGit,
+  syncRepo,
   unmergedPaths,
   type GitResult,
 } from './sync-core.mjs';
@@ -287,6 +288,50 @@ export async function discard(root: string): Promise<void> {
   await requireRepo(root);
   if (!(await hasHead(root))) throw new ApiError(409, 'E_NO_HISTORY');
   await checkoutContent(root, 'HEAD');
+}
+
+const LATEST_STASH = '최신 게시로 맞추기 전 보관';
+
+/**
+ * 최신 게시로 맞추기: 이 PC에서 게시 안 한 수정(content/)은 stash에 보관해 두고, GitHub의 최신 게시를 받는다.
+ * 다른 PC에서 게시한 내용이 이 PC의 수정에 가려 보이지 않을 때 쓴다.
+ * 올리기에 실패해 PC에만 남은 게시(커밋)와 content/ 밖의 파일은 그대로 둔다.
+ * 받다가 실패하면 보관한 수정을 되돌려 놓고 던진다.
+ */
+export async function updateToLatest(root: string, branch: string): Promise<{ backup: boolean }> {
+  await requireRepo(root);
+  if (!(await hasHead(root))) throw new ApiError(409, 'E_NO_HISTORY');
+  await cleanupStaleState(root);
+  const status = await git(root, ['status', '--porcelain', '--untracked-files=all', '--', CONTENT_DIR]);
+  if (status.code !== 0) throw gitFail('E_SYNC', status);
+  const backup = status.stdout.trim() !== '';
+  const before = (await git(root, ['rev-parse', 'HEAD'])).stdout.trim();
+  const label = `${LATEST_STASH} ${new Date().toISOString()}`;
+  if (backup) {
+    const st = await git(root, ['stash', 'push', '--include-untracked', '-m', label, '--', CONTENT_DIR]);
+    if (st.code !== 0) throw gitFail('E_SYNC', st);
+  }
+  const r = await syncRepo(root, { branch });
+  if (r.ok) return { backup };
+  const after = (await git(root, ['rev-parse', 'HEAD'])).stdout.trim();
+  // 최신 게시는 받았고 content/ 밖의 파일만 겹쳤다 (개발 PC) → content/는 최신이다
+  if (after !== before) return { backup };
+  if (backup) await popStash(root, label);
+  const code = r.code ?? 'E_SYNC';
+  throw new ApiError(gitFail(code).status, code, r.message, {
+    ...(r.detail ? { detail: r.detail } : {}),
+    ...(r.conflicts ? { conflicts: stripContent(r.conflicts) } : {}),
+  });
+}
+
+/** 메시지가 label인 stash를 꺼낸다 */
+async function popStash(root: string, label: string): Promise<void> {
+  const list = await git(root, ['stash', 'list', '--format=%gd%x1f%s']);
+  const ref = list.stdout
+    .split('\n')
+    .map((l) => l.split('\x1f'))
+    .find(([, s]) => s?.trim().endsWith(label))?.[0];
+  if (ref) await git(root, ['stash', 'pop', '-q', ref]);
 }
 
 async function stagedPaths(root: string): Promise<string[]> {

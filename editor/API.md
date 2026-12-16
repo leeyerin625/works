@@ -125,6 +125,14 @@
 
 `POST /api/discard` → 게시 안 한 수정 버리기: `git checkout HEAD -- content` + `content/`의 추적 안 되는 파일 지우기. `{ ok:true }`
 
+`POST /api/latest` → 최신 게시 받기 (편집 막대의 '최신 게시 받기'). 다른 PC에서 게시한 내용이 이 PC의 게시 안 한 수정에 가려 보이지 않을 때 쓴다.
+
+1. `content/`에 게시 안 한 수정이 있으면 `git stash push --include-untracked -m "최신 게시로 맞추기 전 보관 <시각>" -- content`로 보관한다.
+2. 최신 내용 받기(`/api/sync`와 같은 fetch + `pull --rebase --autostash`). 올리기에 실패해 PC에만 남은 커밋과 `content/` 밖의 파일은 그대로 남는다.
+3. 받다가 실패해 HEAD가 그대로면 1의 보관을 되돌려 놓고 `/api/sync`와 같은 오류(`E_CONFLICT`, `E_OFFLINE` 등)를 돌려준다.
+
+`{ ok:true, backup, message }`. `backup`은 1에서 보관했는지. 보관한 수정은 `git stash list`에서 찾아 되살린다.
+
 `POST /api/publish` 요청 `{ "message": "Home: 줄 1개 추가 · 작품 2개 추가" }`
 
 순서

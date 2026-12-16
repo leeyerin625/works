@@ -264,6 +264,40 @@ export function EditorApp() {
     else if (a === 'storage') open((c) => <SettingsDialog onClose={c} tab="storage" />);
     else if (a === 'retrySave') void store.flush();
     else if (a === 'publish') open((c) => <PublishDialog onClose={c} onPublished={(commit) => setPub({ phase: 'publishing', commit, since: Date.now(), slow: false })} />);
+    else if (a === 'latest') void updateLatest();
+  };
+
+  /** 최신 게시 받기: 이 PC에서 게시 안 한 수정은 보관해 두고, 다른 PC에서 게시한 최신 내용으로 바꾼다 */
+  const [latestBusy, setLatestBusy] = useState(false);
+  const latestRunning = useRef(false);
+  const updateLatest = async () => {
+    if (latestRunning.current) return;
+    if (store.saveError) return error(store.saveError, '저장되지 않은 수정이 있어요');
+    latestRunning.current = true;
+    try {
+      await store.flush();
+      await store.refreshChanges();
+      if (store.dirty > 0) {
+        const ok = await confirm({
+          title: '최신 게시 내용으로 바꿀까요?',
+          body: `이 PC에서 게시 안 한 수정이 ${store.dirty}군데 있어요. 최신 게시 내용으로 바꾸면 이 수정은 화면에서 사라져요. 사라진 수정은 이 PC에 따로 보관해 두어서, 필요하면 개발자가 되살릴 수 있어요.`,
+          ok: '최신 게시로 바꾸기',
+          danger: true,
+        });
+        if (!ok) return;
+      }
+      setLatestBusy(true);
+      const r = await api<{ backup: boolean; message: string }>('POST', '/api/latest');
+      await store.load();
+      setPanelBlockId(null);
+      if (!store.pages.some((p) => p.id === pageId) && store.pages[0]) goPage(store.pages[0].id);
+      toast(r.message, 'ok');
+    } catch (e) {
+      error(e, '최신 게시를 받지 못했어요');
+    } finally {
+      latestRunning.current = false;
+      setLatestBusy(false);
+    }
   };
 
   // 사이트 안 링크는 편집기 안에서 페이지만 바꾼다
@@ -368,6 +402,7 @@ export function EditorApp() {
             pub={pub}
             unread={unread}
             local={state.localMedia}
+            latestBusy={latestBusy}
             onAction={onAction}
           />
           <div class={`ework${showPanel ? ' ework--panel' : ''}${edit ? ' ework--edit' : ''}`}>

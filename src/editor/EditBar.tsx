@@ -10,7 +10,7 @@ export type PubState =
   | { phase: 'sent'; at: number }
   | { phase: 'stuck'; commit: string };
 
-export type BarAction = 'pages' | 'newPage' | 'history' | 'apply' | 'settings' | 'publish' | 'retrySave' | 'storage';
+export type BarAction = 'pages' | 'newPage' | 'history' | 'apply' | 'settings' | 'publish' | 'latest' | 'retrySave' | 'storage';
 
 export function EditBar({
   edit,
@@ -27,6 +27,7 @@ export function EditBar({
   pub,
   unread,
   local,
+  latestBusy,
   onAction,
 }: {
   edit: boolean;
@@ -44,6 +45,8 @@ export function EditBar({
   pub: PubState;
   unread: number | null;
   local: boolean;
+  /** '최신 게시 받기'를 하는 중 */
+  latestBusy: boolean;
   onAction: (a: BarAction) => void;
 }) {
   let status: { cls: string; text: string; spin?: boolean; act?: BarAction } = { cls: 'ok', text: '모두 게시됨' };
@@ -112,6 +115,15 @@ export function EditBar({
         <button type="button" class="ebar__ic" title="사이트 설정" onClick={() => onAction('settings')}>
           <Icon name="settings" size={18} />
         </button>
+        <EBtn
+          kind="secondary"
+          icon="refresh"
+          onClick={() => onAction('latest')}
+          disabled={latestBusy || saving}
+          title="다른 PC에서 게시한 최신 내용으로 바꿔요"
+        >
+          {latestBusy ? '받는 중…' : '최신 게시 받기'}
+        </EBtn>
         <EBtn kind="dark" icon="send" onClick={() => onAction('publish')} disabled={pub.phase === 'publishing' && !dirty}>
           게시하기{dirty > 0 ? ` (${dirty})` : ''}
         </EBtn>

@@ -23,6 +23,7 @@ import {
   repoState,
   restore,
   unpublished,
+  updateToLatest,
 } from './git';
 import { ApiError, JsonResponse, checkGuard, isObject, readBody, readJson, sendError, sendJson } from './http';
 import { createLogger, editorDir, type Logger } from './log';
@@ -483,6 +484,21 @@ const routes: Route[] = [
       await ctx.lock.run(() => discard(ctx.root));
       ctx.log('discard ok');
       return { ok: true };
+    },
+  },
+  {
+    method: 'POST',
+    re: /^\/api\/latest$/,
+    run: async (ctx) => {
+      const r = await ctx.lock.run(() => updateToLatest(ctx.root, readSiteConfig(ctx.root).branch));
+      ctx.log(`latest ok${r.backup ? ' (게시 안 한 수정은 stash에 보관)' : ''}`);
+      // 받은 최신 내용에 새 코드가 섞였을 수 있다
+      ctx.updates.afterSync();
+      return {
+        ok: true,
+        backup: r.backup,
+        message: r.backup ? '최신 게시 내용으로 바꿨어요. 이 PC에서 게시 안 한 수정은 따로 보관해 두었어요.' : '최신 게시 내용을 받았어요.',
+      };
     },
   },
   {
