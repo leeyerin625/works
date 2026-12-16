@@ -310,7 +310,7 @@ function PresetDetail({ list, item, onClose }: { list: List; item: PresetItem; o
 // ---------- 패키지 ----------
 
 /**
- * 패키지 내용: 참여 작가 · 구성 및 가격(표) · 작업 과정 · 예시 · 주의사항/환불.
+ * 패키지 내용: 작업 예시 · 참여 작가 · 구성 및 가격(표) · 작업 과정 · 주의사항/환불.
  * 상세 창과 메뉴판 목록 블록('내용 모두 펼치기')이 함께 쓴다.
  * onBuy가 없으면(상세 창) 표의 버튼이 이 안에서 신청서를 연다.
  */
@@ -364,6 +364,33 @@ export function PackageView({
             {item.summary && <p>{item.summary}</p>}
           </div>
         </>
+      )}
+      {/* 작업 예시는 제목 바로 아래, 구성표보다 먼저 보인다 */}
+      {examples.length > 0 && (
+        <section class="kd__sec">
+          <H class="kd__st">작업 예시</H>
+          <div class="kd__ex">
+            {examples.map((e, i) => (
+              <button
+                type="button"
+                onClick={() =>
+                  ui.openLightbox(
+                    examples.map((x) => ({ list, item: { ...item, gallery: [x] } as unknown as Item })),
+                    i,
+                  )
+                }
+                aria-label={`작업 예시 ${i + 1} 크게 보기`}
+              >
+                <img src={isVideoLink(e) ? videoThumbUrl(mediaBase, e) : mediaUrl(mediaBase, e, 'thumb')} alt="" loading="lazy" />
+                {isVideoLink(e) && (
+                  <span class="playdot">
+                    <Icon name="play" size={18} fill stroke={1.5} />
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
+        </section>
       )}
       {item.members.length > 0 && (
         <section class="kd__sec">
@@ -427,32 +454,6 @@ export function PackageView({
             ))}
           </ol>
           {item.stepsNote && <p class="kd__note">{item.stepsNote}</p>}
-        </section>
-      )}
-      {examples.length > 0 && (
-        <section class="kd__sec">
-          <H class="kd__st">작업 예시</H>
-          <div class="kd__ex">
-            {examples.map((e, i) => (
-              <button
-                type="button"
-                onClick={() =>
-                  ui.openLightbox(
-                    examples.map((x) => ({ list, item: { ...item, gallery: [x] } as unknown as Item })),
-                    i,
-                  )
-                }
-                aria-label={`작업 예시 ${i + 1} 크게 보기`}
-              >
-                <img src={isVideoLink(e) ? videoThumbUrl(mediaBase, e) : mediaUrl(mediaBase, e, 'thumb')} alt="" loading="lazy" />
-                {isVideoLink(e) && (
-                  <span class="playdot">
-                    <Icon name="play" size={18} fill stroke={1.5} />
-                  </span>
-                )}
-              </button>
-            ))}
-          </div>
         </section>
       )}
       {(item.cautions || item.refund) && (
