@@ -1,0 +1,119 @@
+{
+  "format": 6,
+  "id": "k_c1t5hjwlos",
+  "createdAt": "2026-12-16T11:18:40.528Z",
+  "updatedAt": "2026-12-16T11:20:11.113Z",
+  "hidden": false,
+  "deletedAt": null,
+  "categoryIds": [],
+  "kind": "package",
+  "name": "버튜버 데뷔 패키지",
+  "summary": "버튜버로 데뷔하기 위한 첫 단추를 확실하게 끼워드립니다!",
+  "avatar": null,
+  "banner": null,
+  "members": [
+    {
+      "ref": {
+        "listId": "collabs",
+        "itemId": "c_sptkhvo8jh"
+      },
+      "name": "",
+      "avatar": null,
+      "url": "",
+      "role": "로딩 화면, 방송 화면, 데뷔 PPT"
+    },
+    {
+      "ref": {
+        "listId": "collabs",
+        "itemId": "c_f4g1m3xof1"
+      },
+      "name": "",
+      "avatar": null,
+      "url": "",
+      "role": "RT포스터 4장, 패널 4종, 방송 일정표"
+    },
+    {
+      "ref": null,
+      "name": "예린",
+      "avatar": null,
+      "url": "",
+      "role": "로고, 데뷔 홍보 포스터, 쇼츠틀, 다시보기틀"
+    }
+  ],
+  "tiers": [
+    {
+      "id": "t_wasls6o6v6",
+      "name": "버튜버 데뷔 컨설팅 패키지",
+      "price": "0원",
+      "note": "",
+      "headline": "",
+      "desc": "\n[예린 작가]\n-세계관 설정, \n-로고\n-데뷔 홍보 포스터\n-쇼츠틀, 다시보기틀 세트\n\n[Chesha 작가]\n-로딩 화면\n-방송 화면\n-데뷔 PPT\n\n[하쥐 작가]\n-RT포스터 4장\n-패널 4종\n-방송 일정표",
+      "recommended": false
+    },
+    {
+      "id": "t_misk8gy70v",
+      "name": "버튜버 데뷔 디자인 패키지",
+      "price": "0원",
+      "note": "",
+      "headline": "버튜버의 필수 디자인들을 빠르게 받아보세요!",
+      "desc": "\n[예린 작가]\n-로고\n-데뷔 홍보 포스터\n-쇼츠틀, 다시보기틀 세트\n\n[Chesha 작가]\n-로딩 화면\n-방송 화면\n-데뷔 PPT\n\n[하쥐 작가]\n-RT포스터 4장\n-패널 4종\n-방송 일정표",
+      "recommended": true
+    }
+  ],
+  "descLabel": "패키지 설명",
+  "rows": [
+    {
+      "id": "pr_2hp3o2v2fc",
+      "label": "상업적 이용 가능",
+      "type": "check",
+      "cells": {
+        "t_misk8gy70v": "1"
+      }
+    },
+    {
+      "id": "pr_mpmvww0pv9",
+      "label": "작업일",
+      "type": "text",
+      "cells": {
+        "t_misk8gy70v": "0"
+      }
+    },
+    {
+      "id": "pr_v952caoab6",
+      "label": "수정 횟수",
+      "type": "text",
+      "cells": {
+        "t_misk8gy70v": "0"
+      }
+    }
+  ],
+  "buttonLabel": "구매하기",
+  "steps": [],
+  "stepsNote": "",
+  "examples": [],
+  "cautions": "모든 작가님들께서 소통하여 작업물의 분위기를 통일하고 있습니다.\n\n의뢰 시 작가 3인이 동시에 작업 시작하며, 훨씬 빠르게 결과물을 받아보실 수 있습니다.",
+  "refund": "작업 전 & 결제 7일 이내 100% 환불\n작업 시작 후 환불 불가 (여러 작업자가 동시에 진행하며, 한번에 여러 가지를 작업하기 때문에 환불이 불가능합니다.)",
+  "applyOpen": true,
+  "applyForm": {
+    "title": "패키지 신청하기",
+    "intro": "연락처를 남겨주시면 담당자가 확인 후 연락드려요.",
+    "questions": [
+      {
+        "id": "aq_discord",
+        "label": "디스코드 ID",
+        "type": "short",
+        "required": false,
+        "placeholder": "discord_id",
+        "options": []
+      },
+      {
+        "id": "aq_message",
+        "label": "요청 사항",
+        "type": "long",
+        "required": true,
+        "placeholder": "원하는 컨셉, 희망 일정, 참고 자료 링크 등을 자유롭게 적어주세요.",
+        "options": []
+      }
+    ]
+  }
+}

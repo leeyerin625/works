@@ -58,7 +58,7 @@
         {
           "id": "b_6q1gq5xwog",
           "type": "textImage",
-          "variant": "textOnly",
+          "variant": "imageLeft",
           "head": {
             "eyebrow": "",
             "title": {
@@ -96,7 +96,7 @@
             "body": {
               "c": [
                 {
-                  "t": "월정액으로 무제한 수정의 디자인, 영상 의뢰를 맡겨보세요."
+                  "t": "월정액으로 무제한 수정의 기획 & 디자인 & 영상 의뢰를 맡겨보세요."
                 }
               ]
             },
@@ -157,7 +157,7 @@
         {
           "id": "b_zl3swxhify",
           "type": "textImage",
-          "variant": "textOnly",
+          "variant": "imageRight",
           "head": {
             "eyebrow": "",
             "title": {
