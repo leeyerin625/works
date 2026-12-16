@@ -1,5 +1,5 @@
 {
-  "format": 5,
+  "format": 6,
   "id": "home",
   "slug": "",
   "title": "Home",
@@ -81,36 +81,56 @@
             },
             "slides": [
               {
-                "listId": "design",
-                "itemId": "w_0momke6lm5"
-              },
-              {
-                "listId": "design",
-                "itemId": "w_my39nqas0o"
-              },
-              {
-                "listId": "design",
-                "itemId": "w_fnwh4d2sjd"
-              },
-              {
-                "listId": "design",
-                "itemId": "w_ldi24fqo8j"
-              },
-              {
-                "listId": "design",
-                "itemId": "w_m2340tqo1q"
+                "listId": "video",
+                "itemId": "w_wet0xmw58h"
               },
               {
                 "listId": "video",
-                "itemId": "w_wet0xmw58h"
+                "itemId": "w_4arcdctigf"
               },
               {
                 "listId": "video",
                 "itemId": "w_xmcc27hu3p"
               },
               {
-                "listId": "video",
-                "itemId": "w_4arcdctigf"
+                "listId": "design",
+                "itemId": "w_qngfkdgpxf"
+              },
+              {
+                "listId": "design",
+                "itemId": "w_4rstkh14qk"
+              },
+              {
+                "listId": "design",
+                "itemId": "w_1nmc536wli"
+              },
+              {
+                "listId": "design",
+                "itemId": "w_pjo0diq343"
+              },
+              {
+                "listId": "design",
+                "itemId": "w_a64r3a8hy2"
+              },
+              {
+                "listId": "design",
+                "itemId": "w_0gazayh8cx"
+              },
+              {
+                "listId": "design",
+                "itemId": "w_5fvrvecvfd"
+              },
+              {
+                "listId": "design",
+                "itemId": "w_9nrdb5jmat"
+              },
+              {
+                "listId": "design",
+                "itemId": "w_0oy6aqslfp"
+              },
+              {
+                "listId": "design",
+                "itemId": "w_i2m9v1zdsz"
               }
             ],
             "interval": 8
@@ -123,36 +143,6 @@
       "layout": "1-1-1",
       "band": true,
       "cells": [
-        {
-          "id": "b_46qfes9r1v",
-          "type": "shortcuts",
-          "variant": "bigCards",
-          "head": {
-            "eyebrow": "",
-            "title": {
-              "c": []
-            },
-            "desc": {
-              "c": []
-            },
-            "caution": {
-              "c": []
-            }
-          },
-          "props": {
-            "buttons": [
-              {
-                "id": "sc_1ad3lstk3a",
-                "eyebrow": "Project",
-                "label": "프로젝트 포트폴리오",
-                "desc": "주요 프로젝트",
-                "href": "page:project",
-                "image": null,
-                "listId": "l_8bxqcym8pp"
-              }
-            ]
-          }
-        },
         {
           "id": "b_home_sc_design",
           "type": "shortcuts",
@@ -209,6 +199,36 @@
                 "href": "page:video",
                 "image": null,
                 "listId": "video"
+              }
+            ]
+          }
+        },
+        {
+          "id": "b_46qfes9r1v",
+          "type": "shortcuts",
+          "variant": "bigCards",
+          "head": {
+            "eyebrow": "",
+            "title": {
+              "c": []
+            },
+            "desc": {
+              "c": []
+            },
+            "caution": {
+              "c": []
+            }
+          },
+          "props": {
+            "buttons": [
+              {
+                "id": "sc_1ad3lstk3a",
+                "eyebrow": "Project",
+                "label": "프로젝트 포트폴리오",
+                "desc": "주요 프로젝트",
+                "href": "page:project",
+                "image": null,
+                "listId": "l_8bxqcym8pp"
               }
             ]
           }
