@@ -2,7 +2,7 @@
   "format": 6,
   "id": "k_k4t2khk7ay",
   "createdAt": "2026-12-15T19:40:31.664Z",
-  "updatedAt": "2026-12-16T11:53:31.193Z",
+  "updatedAt": "2026-12-16T15:00:07.270Z",
   "hidden": false,
   "deletedAt": null,
   "categoryIds": [],
@@ -15,7 +15,7 @@
   "tiers": [
     {
       "id": "t_5t1l8gr5am",
-      "name": "월정액 기획&디자인 무제한 패키지",
+      "name": "월정액 기획&디자인 무제한",
       "price": "140,000원",
       "note": "건 당 2만원",
       "headline": "기획 1건, 디자인 5건",
@@ -24,7 +24,7 @@
     },
     {
       "id": "t_bqjfm50zqx",
-      "name": "월정액 영상 무제한 패키지",
+      "name": "월정액 영상 무제한",
       "price": "300,000원",
       "note": "건 당 10만원",
       "headline": "영상 3건",
@@ -33,7 +33,7 @@
     },
     {
       "id": "t_3dvaq6l06p",
-      "name": "월정액 디자인&영상 무제한 패키지",
+      "name": "월정액 디자인&영상 무제한",
       "price": "480,000원",
       "note": "건 당 8만원",
       "headline": "기획 2건, 디자인/영상 4건",
