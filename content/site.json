@@ -1,5 +1,5 @@
 {
-  "format": 5,
+  "format": 6,
   "logoText": "Yerin",
   "logoImage": null,
   "tagline": "Graphic Designer · Video Editor · Product Manager",
@@ -34,9 +34,9 @@
   "pageOrder": [
     "home",
     "preset",
-    "project",
     "design",
     "video",
+    "project",
     "collab"
   ],
   "seo": {
