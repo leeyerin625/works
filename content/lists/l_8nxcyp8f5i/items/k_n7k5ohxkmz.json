@@ -2,7 +2,7 @@
   "format": 6,
   "id": "k_n7k5ohxkmz",
   "createdAt": "2026-12-17T04:51:08.360Z",
-  "updatedAt": "2026-12-17T05:48:50.865Z",
+  "updatedAt": "2026-12-17T07:15:01.210Z",
   "hidden": false,
   "deletedAt": null,
   "categoryIds": [],
@@ -116,7 +116,20 @@
   "buttonLabel": "신청하기",
   "steps": [],
   "stepsNote": "의뢰 시 작가 3인이 동시에 작업 시작하며, 훨씬 빠르게 결과물을 받아보실 수 있습니다.",
-  "examples": [],
+  "examples": [
+    {
+      "type": "image",
+      "key": "m/2026/12/vec5kutzdv",
+      "w": 1920,
+      "h": 1080
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/4mzgibpkh5",
+      "w": 1920,
+      "h": 1080
+    }
+  ],
   "cautions": "구성 상품 이외에 영상편집, PV 등 함께 의뢰 희망하시면 말씀해주세요.\n\n수정 횟수는 각 작업 당 1회씩입니다. (컨설팅, 기획은 무제한 수정)",
   "refund": "작업 전 & 결제 7일 이내 100% 환불\n작업 시작 후 환불 불가 (여러 작업자가 동시에 진행하며, 한번에 여러 가지를 작업하기 때문에 환불이 불가능합니다.)",
   "applyOpen": true,

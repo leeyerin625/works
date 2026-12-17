@@ -2,7 +2,7 @@
   "format": 6,
   "id": "k_k4t2khk7ay",
   "createdAt": "2026-12-15T19:40:31.664Z",
-  "updatedAt": "2026-12-17T06:15:52.801Z",
+  "updatedAt": "2026-12-17T07:20:34.210Z",
   "hidden": false,
   "deletedAt": null,
   "categoryIds": [],
@@ -101,21 +101,21 @@
   "examples": [
     {
       "type": "image",
-      "key": "m/2026/12/qbrtfbtu6d",
-      "w": 732,
-      "h": 549
-    },
-    {
-      "type": "image",
-      "key": "m/2026/12/1xprqkvmft",
-      "w": 732,
-      "h": 549
-    },
-    {
-      "type": "image",
-      "key": "m/2026/12/he2n2cdmvv",
+      "key": "m/2026/12/7xx01ujt8p",
       "w": 2400,
-      "h": 1800
+      "h": 1350
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/amg5k01lv3",
+      "w": 2400,
+      "h": 1350
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/tgbsxs3syv",
+      "w": 2400,
+      "h": 1350
     }
   ],
   "cautions": "월 선결제일로부터 4주까지 작업 가능합니다.\n\n모든 패키지의 작업은 작가 판단 하에 작업 거절할 수 있습니다. (너무 복잡한 경우, 외주에 해당하는 경우)",
