@@ -1,4 +1,5 @@
 import { createContext } from 'preact';
+import type { RowBg } from '../shared/rowbg';
 import { useContext } from 'preact/hooks';
 import type { ComponentChildren, FunctionComponent } from 'preact';
 import type { ApplyTarget, Block, Item, List, ListBlock, ListWithItems, Page, RichLine, Row, SiteConfig, SiteSettings } from '../shared/types';
@@ -68,3 +69,6 @@ export const SiteContext = createContext<SiteContextValue>(null as unknown as Si
 export function useSite(): SiteContextValue {
   return useContext(SiteContext);
 }
+
+/** 지금 그리는 줄의 배경 (서식 글의 직접 고른 색을 이 배경에서 읽히게 맞춘다). 줄 밖(상세 창 등)은 null */
+export const RowBgContext = createContext<RowBg | null>(null);

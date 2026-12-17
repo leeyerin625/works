@@ -1,7 +1,7 @@
 /** 사이트 한 페이지 전체: 헤더 + 줄·칸·블록 + 푸터 + 상세 창. 방문자 화면과 편집기가 함께 쓴다. */
 import type { ComponentChildren } from 'preact';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { SiteContext, useSite, type EditApi, type SiteContextValue, type UiApi, type ViewData } from './ctx';
+import { useCallback, useEffect, useMemo, useState } from 'preact/hooks';
+import { RowBgContext, SiteContext, useSite, type EditApi, type SiteContextValue, type UiApi, type ViewData } from './ctx';
 import type { ApplyTarget, Page, Row } from '../shared/types';
 import { cellWidths } from '../shared/defaults';
 import type { Selected } from '../shared/select';
@@ -12,7 +12,7 @@ import { ItemModal, Lightbox } from '../components/modals';
 import { ApplyForm } from '../components/apply';
 import { ContactLink } from '../blocks/basic';
 import { pageUrl } from '../shared/href';
-import { blendTone, parseHex, rowTone, TONES, type Tone, type ToneColors, type ToneSegment } from './tone';
+import { rowBg, type RowBg } from '../shared/rowbg';
 
 // ---------- 헤더 · 푸터 ----------
 
@@ -110,7 +110,7 @@ function Socials() {
 function Footer() {
   const { data } = useSite();
   return (
-    <footer class="ftr" data-tone="deep">
+    <footer class="ftr">
       <div class="ftr__in">
         <div>
           <span class="logo logo--sm">
@@ -156,7 +156,8 @@ function ToTop() {
 
 // ---------- 줄 · 칸 ----------
 
-function RowView({ row, index }: { row: Row; index: number }) {
+/** bg: 줄 배경. edgeTop·edgeBottom: 위·아래 줄과 배경색이 달라 경계가 생기는지 (경계 쪽 여백을 넓힌다) */
+function RowView({ row, index, bg, edgeTop, edgeBottom }: { row: Row; index: number; bg: RowBg; edgeTop: boolean; edgeBottom: boolean }) {
   const { edit } = useSite();
   const widths = cellWidths(row.layout);
   const isHero = row.layout === '1' && row.cells[0]?.type === 'hero';
@@ -177,11 +178,13 @@ function RowView({ row, index }: { row: Row; index: number }) {
   });
   const section = (
     <section
-      class={`row row--l${row.layout.replace(/-/g, '')}${row.band ? ' row--band' : ''}${isHero ? ' row--hero' : ''}`}
+      class={`row row--l${row.layout.replace(/-/g, '')}${isHero ? ' row--hero' : ''}${bg.light ? ' row--light' : ''}${edgeTop ? ' row--et' : ''}${edgeBottom ? ' row--eb' : ''}`}
       data-row={row.id}
-      data-tone={rowTone(row)}
+      style={{ '--rbg': bg.color }}
     >
-      <div class="row__in">{cells}</div>
+      <RowBgContext.Provider value={bg}>
+        <div class="row__in">{cells}</div>
+      </RowBgContext.Provider>
     </section>
   );
   return edit ? (
@@ -193,60 +196,19 @@ function RowView({ row, index }: { row: Row; index: number }) {
   );
 }
 
-/**
- * 스크롤 위치에 따라 사이트 배경(--page)을 줄의 톤 사이에서 섞는다 (tone.ts).
- * 줄과 푸터의 data-tone을 읽으므로 편집기에서 띠를 켜고 끄면 바로 따라간다.
- */
-function useScrollTone(siteRef: { current: HTMLElement | null }, page: Page) {
-  useEffect(() => {
-    const site = siteRef.current;
-    if (!site) return;
-    const css = getComputedStyle(site);
-    const colors = {} as ToneColors;
-    for (const t of TONES) {
-      const c = parseHex(css.getPropertyValue(`--tone-${t}`));
-      if (!c) return;
-      colors[t] = c;
-    }
-    let raf = 0;
-    let last = '';
-    const run = () => {
-      raf = 0;
-      const segs: ToneSegment[] = [];
-      site.querySelectorAll<HTMLElement>('[data-tone]').forEach((el, i) => {
-        segs.push({ start: i === 0 ? 0 : el.getBoundingClientRect().top + window.scrollY, tone: el.dataset.tone as Tone });
-      });
-      const docH = document.documentElement.scrollHeight;
-      const v = `rgb(${blendTone(segs, colors, window.scrollY, window.innerHeight, docH).join(' ')})`;
-      if (v !== last) site.style.setProperty('--page', (last = v));
-    };
-    const req = () => {
-      if (!raf) raf = requestAnimationFrame(run);
-    };
-    run();
-    window.addEventListener('scroll', req, { passive: true });
-    window.addEventListener('resize', req);
-    // 이미지가 늦게 들어와 줄 높이가 바뀌거나, 편집기에서 줄을 고칠 때
-    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(req);
-    ro?.observe(site);
-    const mo = new MutationObserver(req);
-    mo.observe(site, { subtree: true, attributes: true, attributeFilter: ['data-tone'] });
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener('scroll', req);
-      window.removeEventListener('resize', req);
-      ro?.disconnect();
-      mo.disconnect();
-      site.style.removeProperty('--page');
-    };
-  }, [page.id]);
-}
-
 export function PageBody({ page }: { page: Page }) {
+  const bgs = page.rows.map(rowBg);
   return (
     <main id="main" class="page">
       {page.rows.map((r, i) => (
-        <RowView row={r} index={i} key={r.id} />
+        <RowView
+          row={r}
+          index={i}
+          key={r.id}
+          bg={bgs[i]}
+          edgeTop={i > 0 && bgs[i - 1].color !== bgs[i].color}
+          edgeBottom={i === bgs.length - 1 || bgs[i + 1].color !== bgs[i].color}
+        />
       ))}
     </main>
   );
@@ -346,13 +308,10 @@ export function App({ data, pageId, base, mediaBase, edit = null, after, syncUrl
     [data, page, base, mediaBase, ui, edit],
   );
   const overHero = page.rows[0]?.cells[0]?.type === 'hero' && page.rows[0].layout === '1';
-  const siteRef = useRef<HTMLDivElement>(null);
-  useScrollTone(siteRef, page);
 
   return (
     <SiteContext.Provider value={ctx}>
-      {/* data-top-tone: 스크립트가 붙기 전 첫 화면 배경 (첫 줄의 톤) */}
-      <div ref={siteRef} class={`site${overHero ? ' site--hero' : ''}${edit ? ' site--edit' : ''}`} data-top-tone={page.rows[0] ? rowTone(page.rows[0]) : 'deep'}>
+      <div class={`site${overHero ? ' site--hero' : ''}${edit ? ' site--edit' : ''}`}>
         <a class="skip" href="#main">
           본문 바로가기
         </a>

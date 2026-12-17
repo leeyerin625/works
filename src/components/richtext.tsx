@@ -4,7 +4,9 @@
  *   색 이름표·글꼴·크기는 클래스(rt-c-*, rt-f-*, rt-s-*), 직접 고른 색만 style. 정렬은 감싸는 태그의 rt-a-* 클래스.
  */
 import type { ComponentChildren } from 'preact';
-import { useSite } from '../app/ctx';
+import { useContext } from 'preact/hooks';
+import { RowBgContext, useSite } from '../app/ctx';
+import { readableOn, type RowBg } from '../shared/rowbg';
 import type { Align, Marks, RichBlock, RichDoc, RichImage, RichLine, Span } from '../shared/types';
 import { isEmptyLine } from '../shared/rich';
 import { mediaUrl } from '../shared/media';
@@ -14,10 +16,11 @@ import { A, type TagName } from './ui';
 const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(' ') || undefined;
 const alignClass = (a?: Align) => (a ? `rt-a-${a}` : '');
 
-function styled(t: string, m: Marks | undefined): ComponentChildren {
+function styled(t: string, m: Marks | undefined, bg: RowBg | null): ComponentChildren {
   if (!m) return t;
   let n: ComponentChildren = t;
-  const custom = m.color?.startsWith('#') ? m.color : undefined;
+  // 직접 고른 색은 지금 줄 배경에서 읽히게 맞춘다 (밝은 줄에 옅은 색, 어두운 줄에 짙은 색)
+  const custom = m.color?.startsWith('#') ? (bg ? readableOn(m.color, bg) : m.color) : undefined;
   const cls = cx(m.color && !custom && `rt-c-${m.color}`, m.font && `rt-f-${m.font}`, m.size && `rt-s-${m.size}`);
   if (cls || custom) n = <span class={cls} style={custom ? { color: custom } : undefined}>{n}</span>;
   if (m.s) n = <s>{n}</s>;
@@ -32,7 +35,8 @@ function styled(t: string, m: Marks | undefined): ComponentChildren {
 
 /** 감싸는 태그 없이 글자만 */
 export function RichSpans({ c }: { c: Span[] }) {
-  return <>{c.map((s, i) => ('br' in s ? <br key={i} /> : styled(s.t, s.m)))}</>;
+  const bg = useContext(RowBgContext);
+  return <>{c.map((s, i) => ('br' in s ? <br key={i} /> : styled(s.t, s.m, bg)))}</>;
 }
 
 /** 페이지 글. 빈 글이면 아무것도 그리지 않는다 */

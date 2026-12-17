@@ -11,6 +11,7 @@
 import type { JSONContent } from '@tiptap/core';
 import type { Align, FontId, Marks, RichDoc, RichLine, Span } from '../../shared/types';
 import { FONT_IDS, FONTS, sanitizeDoc, sanitizeLine } from '../../shared/rich';
+import { ROW_BGS } from '../../shared/rowbg';
 
 // ---------- 저장 형식 → 편집기 ----------
 
@@ -169,8 +170,8 @@ export function cssColorToHex(s: string): string | null {
   return `#${n.map((x) => x.toString(16).padStart(2, '0')).join('')}`;
 }
 
-/** 사이트 바탕색 중 가장 밝은 톤 (styles/main.css의 --tone-lift). 여기서 읽히면 어느 줄에서도 읽힌다 */
-const SITE_BG = '#1a2840';
+/** 기본 줄 배경 (남색, shared/rowbg.ts). 어두운 줄에서 읽히는 색만 남긴다 */
+const SITE_BG = ROW_BGS.find((p) => p.id === 'navy')!.color;
 
 const luminance = (hex: string) => {
   const ch = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
