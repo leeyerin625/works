@@ -76,7 +76,7 @@
             },
             "button": {
               "label": "상품 보기",
-              "href": "page:preset"
+              "href": "page:broadcastmenu"
             },
             "slides": [
               {
@@ -132,7 +132,7 @@
                 "itemId": "w_i2m9v1zdsz"
               }
             ],
-            "interval": 8
+            "interval": 5
           }
         }
       ]
