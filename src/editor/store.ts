@@ -315,9 +315,12 @@ export class EditorStore {
     return moved;
   }
 
-  toggleBand(pageId: string, rowIndex: number) {
+  /** 줄 배경색. null이면 기본 배경으로 */
+  setRowBg(pageId: string, rowIndex: number, bg: string | null) {
     this.editPage(pageId, (p) => {
-      p.rows[rowIndex].band = !p.rows[rowIndex].band;
+      const row = p.rows[rowIndex];
+      if (bg) row.bg = bg;
+      else delete row.bg;
     });
   }
 

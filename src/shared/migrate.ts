@@ -8,6 +8,7 @@
  *   형식 4 → 5: 가격표 목록·항목(pricing)은 패키지로, 등급의 포함 내용(features)은 설명(desc)으로 읽는다. 시작 가격(priceFrom)은 지운다.
  *   형식 5 → 6: 작품 썸네일이 갤러리 이미지를 복사해 둔 값이면 지운다(이제 썸네일은 따로 올린 이미지만, 없으면 갤러리 첫 이미지).
  *   협업의 링크 하나(url)는 페이지 목록(links)으로, 패키지에는 기본 신청서 작성란(applyForm)을 넣는다.
+ *   형식 6 → 7: 줄의 '배경 띠'(band: true)는 밝은 회색 배경(bg: 'gray')이 된다.
  */
 import { FORMAT_VERSION } from './types';
 import type {
@@ -25,6 +26,7 @@ import { BLOCK_VARIANTS, LAYOUT_CELLS, LIST_BLOCK_TYPES, newBlock, newItem, PRIC
 import { cleanRows, PRICING_MAX_COLUMNS } from './pricing';
 import { cleanApplyForm } from './apply';
 import { isEmptyLine, toDoc, toLine } from './rich';
+import { cleanRowBg } from './rowbg';
 
 export class FormatError extends Error {}
 
@@ -135,7 +137,8 @@ function migrateRow(raw: any): Row {
   const n = LAYOUT_CELLS[layout];
   const cells = arr<any>(raw.cells).slice(0, n).map((c) => (c ? migrateBlock(c) : null));
   while (cells.length < n) cells.push(null);
-  return { id: str(raw.id), layout, band: bool(raw.band), cells };
+  const bg = cleanRowBg(raw.bg) ?? (raw.band === true ? 'gray' : undefined);
+  return bg ? { id: str(raw.id), layout, bg, cells } : { id: str(raw.id), layout, cells };
 }
 
 export function migratePage(raw: any): Page {

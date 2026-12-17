@@ -1,27 +1,55 @@
 /** 줄 배경색 */
 import { describe, expect, it } from 'vitest';
-import { defaultRowBg, isLightColor, luminance, readableOn, ROW_BGS, rowBg } from '../../src/shared/rowbg';
-import type { Block, Row } from '../../src/shared/types';
+import { cleanRowBg, defaultRowBg, isLightColor, luminance, readableOn, ROW_BGS, rowBg } from '../../src/shared/rowbg';
+import { migratePage } from '../../src/shared/migrate';
+import { FORMAT_VERSION, type Block, type Row } from '../../src/shared/types';
 
 const blk = (type: string) => ({ id: `b_${type}`, type, variant: 'default', props: {} }) as unknown as Block;
-const row = (cells: (Block | null)[], band?: boolean): Row => ({ id: 'r', layout: '1', cells, band });
+const row = (cells: (Block | null)[], bg?: string): Row => ({ id: 'r', layout: '1', cells, ...(bg ? { bg } : {}) });
 const color = (id: string) => ROW_BGS.find((p) => p.id === id)!.color;
 
 describe('따로 고르지 않은 줄의 배경', () => {
   it('히어로 줄은 검정', () => {
     expect(defaultRowBg(row([blk('hero')]))).toBe('black');
   });
-  it('배경 띠를 켠 줄은 밝은 회색', () => {
-    expect(defaultRowBg(row([blk('shortcuts')], true))).toBe('gray');
-  });
   it('나머지 줄과 빈 줄은 남색', () => {
     expect(defaultRowBg(row([blk('pageTitle')]))).toBe('navy');
     expect(defaultRowBg(row([blk('cards'), null]))).toBe('navy');
     expect(defaultRowBg(row([null]))).toBe('navy');
   });
-  it('색과 밝기를 함께 준다', () => {
-    expect(rowBg(row([blk('cards')], true))).toEqual({ color: color('gray'), light: true });
+});
+
+describe('고른 줄 배경', () => {
+  it('준비된 색 이름과 직접 고른 색을 쓴다', () => {
+    expect(rowBg(row([blk('cards')], 'gray'))).toEqual({ color: color('gray'), light: true });
+    expect(rowBg(row([blk('cards')], '#ffd400'))).toEqual({ color: '#ffd400', light: true });
+    expect(rowBg(row([blk('cards')], '#7a1f2b'))).toEqual({ color: '#7a1f2b', light: false });
+  });
+  it('고르지 않았거나 알 수 없는 값이면 기본 배경', () => {
     expect(rowBg(row([blk('cards')]))).toEqual({ color: color('navy'), light: false });
+    expect(rowBg(row([blk('cards')], 'purple'))).toEqual({ color: color('navy'), light: false });
+  });
+  it('저장 값 정리: 색 이름·#rrggbb만 (소문자로)', () => {
+    expect(cleanRowBg('blue')).toBe('blue');
+    expect(cleanRowBg(' #AABBCC ')).toBe('#aabbcc');
+    expect(cleanRowBg('#abc')).toBeUndefined();
+    expect(cleanRowBg('red')).toBeUndefined();
+    expect(cleanRowBg(3)).toBeUndefined();
+  });
+});
+
+describe('형식 7: 줄 배경색 읽기', () => {
+  const page = (format: number, rows: any[]) => migratePage({ format, id: 'p', slug: 'p', title: 'P', rows });
+  it('옛 배경 띠는 밝은 회색이 된다', () => {
+    const p = page(6, [{ id: 'a', layout: '1', band: true, cells: [null] }, { id: 'b', layout: '1', band: false, cells: [null] }]);
+    expect(p.format).toBe(FORMAT_VERSION);
+    expect(p.rows[0]).toEqual({ id: 'a', layout: '1', bg: 'gray', cells: [null] });
+    expect(p.rows[1]).toEqual({ id: 'b', layout: '1', cells: [null] });
+  });
+  it('고른 배경색은 남기고, 이상한 값은 버린다', () => {
+    const p = page(7, [{ id: 'a', layout: '1', bg: '#FFFFFF', cells: [null] }, { id: 'b', layout: '1', bg: 'url(x)', cells: [null] }]);
+    expect(p.rows[0].bg).toBe('#ffffff');
+    expect('bg' in p.rows[1]).toBe(false);
   });
 });
 

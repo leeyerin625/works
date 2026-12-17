@@ -13,10 +13,11 @@
  *   형식 5: 가격표 목록을 패키지로 합쳤다(가격표 항목·등급 포함 내용·패키지 원형 블록을 읽을 때 바꾼다).
  *   형식 6: 작품 썸네일은 따로 올린 이미지만(갤러리 첫 이미지를 복사해 두던 값은 읽을 때 지운다),
  *           협업의 링크 하나(url) → 페이지 여러 개(links), 패키지마다 신청서 작성란(applyForm).
+ *   형식 7: 줄 배경색(bg). 옛 '배경 띠'(band)는 밝은 회색(bg: 'gray')으로 읽는다.
  * 개발자용 공개 설정은 저장소 루트의 site.config.json(SiteConfig)에, 비밀 값은 .editor/keys.json에 둔다.
  */
 
-export const FORMAT_VERSION = 6;
+export const FORMAT_VERSION = 7;
 
 // ---------- 공통 ----------
 
@@ -192,8 +193,8 @@ export type RowLayout = '1' | '1-1' | '2-1' | '1-2' | '1-1-1';
 export interface Row {
   id: string;
   layout: RowLayout;
-  /** 배경 띠. 이 줄을 밝은 회색 배경으로 칠한다 (src/shared/rowbg.ts) */
-  band?: boolean;
+  /** 줄 배경색. 준비된 색 이름(shared/rowbg.ts의 ROW_BGS) 또는 '#rrggbb'. 없으면 기본(히어로는 검정, 나머지는 남색) */
+  bg?: string;
   /** 칸 수만큼. 빈 칸은 null */
   cells: (Block | null)[];
 }

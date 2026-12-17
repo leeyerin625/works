@@ -25,21 +25,28 @@ export interface RowBg {
   light: boolean;
 }
 
-/** 따로 고르지 않은 줄의 배경. 히어로는 검정, 배경 띠를 켠 줄은 밝은 회색, 나머지는 남색 */
+/** 따로 고르지 않은 줄의 배경. 히어로는 검정, 나머지는 남색 */
 export function defaultRowBg(row: Row): string {
-  if (row.cells.some((b) => b?.type === 'hero')) return 'black';
-  if (row.band) return 'gray';
-  return 'navy';
+  return row.cells.some((b) => b?.type === 'hero') ? 'black' : 'navy';
+}
+
+/** 저장된 값 정리: 준비된 색 이름이나 #rrggbb(소문자)만 남긴다 */
+export function cleanRowBg(v: unknown): string | undefined {
+  if (typeof v !== 'string') return undefined;
+  const s = v.trim().toLowerCase();
+  if (ROW_BGS.some((p) => p.id === s)) return s;
+  return /^#[0-9a-f]{6}$/.test(s) ? s : undefined;
+}
+
+/** 색 이름·#rrggbb → #rrggbb */
+export function bgColor(v: string): string {
+  return ROW_BGS.find((p) => p.id === v)?.color ?? (/^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : ROW_BGS[0].color);
 }
 
 /** 줄 배경색과 밝기 */
 export function rowBg(row: Row): RowBg {
-  const color = presetColor(defaultRowBg(row));
+  const color = bgColor(cleanRowBg(row.bg) ?? defaultRowBg(row));
   return { color, light: isLightColor(color) };
-}
-
-function presetColor(id: string): string {
-  return (ROW_BGS.find((p) => p.id === id) ?? ROW_BGS[0]).color;
 }
 
 /** 어두운 글자(#101828)가 밝은 글자(#eef3f8)보다 잘 읽히는 배경인지 */

@@ -1160,6 +1160,134 @@ html.editor body {
   background: var(--eink);
   color: var(--eo);
 }
+/* 줄 배경색 고르기 (frames.tsx RowBgPicker) */
+.erow__tools:has(.ebg) {
+  opacity: 1;
+  transform: none;
+}
+.erow__dd {
+  position: relative;
+}
+.erow__sw {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--eink);
+  box-shadow: inset 0 0 0 1px #ffffff40;
+}
+.ebg {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 40;
+  width: 300px;
+  padding: 14px;
+  border-radius: 14px;
+  background: #18202b;
+  border: 1px solid #2e3a49;
+  box-shadow: 0 16px 40px #000a;
+  color: #eef3f8;
+  font-size: 13px;
+  line-height: 1.4;
+  cursor: default;
+}
+.ebg__t {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.ebg__sws {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+.ebg__sw {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 2px 5px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: #9aa8b7;
+  font: inherit;
+  cursor: pointer;
+}
+.ebg__sw i {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid #ffffff38;
+}
+.ebg__sw small {
+  font-size: 11px;
+  white-space: nowrap;
+}
+.ebg__sw:hover {
+  background: #ffffff0f;
+  color: #eef3f8;
+}
+.ebg__sw.on {
+  color: var(--eo);
+}
+.ebg__sw.on i {
+  outline: 2px solid var(--eo);
+  outline-offset: 2px;
+}
+.ebg__custom {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #ffffff0a;
+  cursor: pointer;
+}
+.ebg__custom.on {
+  color: var(--eo);
+  box-shadow: inset 0 0 0 1px var(--eol);
+}
+.ebg__custom input {
+  width: 30px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.ebg__custom code {
+  margin-left: auto;
+  color: #9aa8b7;
+  font-size: 12px;
+}
+.ebg__note {
+  margin-top: 8px;
+  color: #7f8c9c;
+  font-size: 12px;
+}
+.ebg__reset {
+  width: 100%;
+  margin-top: 10px;
+  padding: 8px 10px;
+  border: 1px solid #2e3a49;
+  border-radius: 10px;
+  background: none;
+  color: #eef3f8;
+  font: inherit;
+  cursor: pointer;
+}
+.ebg__reset:hover:not(:disabled) {
+  border-color: var(--eo);
+  color: var(--eo);
+}
+.ebg__reset:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
 .elay {
   display: inline-flex;
   gap: 2px;

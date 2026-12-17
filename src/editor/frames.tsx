@@ -3,7 +3,7 @@
  * 줄 도구 · 블록 머리표 · 빈 칸 · 항목 버튼 · '+ 추가' 칸 · 카테고리 고치기 · 꺼내 둔 블록
  */
 import type { ComponentChildren } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { EditApi } from '../app/ctx';
 import { Icon } from '../components/Icon';
 import type { Block, Item, List, ListBlock, RowLayout } from '../shared/types';
@@ -16,6 +16,7 @@ import { ItemForm } from './ItemForm';
 import { CategoryDialog } from './Categories';
 import { RichInline } from './rich/RichInline';
 import { plainLine } from '../shared/rich';
+import { defaultRowBg, ROW_BGS, rowBg } from '../shared/rowbg';
 
 // ---------- 끌기 상태 (한 번에 하나) ----------
 
@@ -60,6 +61,61 @@ export function LayoutIcon({ layout, on }: { layout: RowLayout; on?: boolean }) 
 }
 
 // ---------- 줄 ----------
+
+/** 줄 도구의 배경색 고르기. 준비된 색 · 직접 고르기 · 기본으로 */
+function RowBgPicker({ row, index }: { row: import('../shared/types').Row; index: number }) {
+  const ed = useEd();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const down = (e: PointerEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('pointerdown', down);
+    document.addEventListener('keydown', key);
+    return () => {
+      document.removeEventListener('pointerdown', down);
+      document.removeEventListener('keydown', key);
+    };
+  }, [open]);
+  const cur = rowBg(row);
+  const def = ROW_BGS.find((p) => p.id === defaultRowBg(row));
+  const picked = row.bg ?? def?.id;
+  const set = (bg: string | null) => store.setRowBg(ed.pageId, index, bg);
+  return (
+    <div class="erow__dd" ref={ref}>
+      <button type="button" class={`erow__btn${open ? ' erow__btn--on' : ''}`} title="줄 배경색" aria-label="줄 배경색" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+        <span class="erow__sw" style={{ background: cur.color }} />
+      </button>
+      {open && (
+        <div class="ebg" role="dialog" aria-label="줄 배경색">
+          <b class="ebg__t">줄 배경색</b>
+          <div class="ebg__sws">
+            {ROW_BGS.map((p) => (
+              <button type="button" class={`ebg__sw${picked === p.id ? ' on' : ''}`} aria-pressed={picked === p.id} aria-label={p.label} onClick={() => set(p.id)}>
+                <i style={{ background: p.color }} />
+                <small>{p.label}</small>
+              </button>
+            ))}
+          </div>
+          <label class={`ebg__custom${row.bg?.startsWith('#') ? ' on' : ''}`}>
+            <input type="color" aria-label="직접 고르기" value={cur.color} onChange={(e) => set((e.currentTarget as HTMLInputElement).value.toLowerCase())} />
+            <span>직접 고르기</span>
+            {row.bg?.startsWith('#') && <code>{row.bg}</code>}
+          </label>
+          <p class="ebg__note">밝은 색을 고르면 이 줄의 글자가 자동으로 어두워져요.</p>
+          <button type="button" class="ebg__reset" disabled={!row.bg} onClick={() => set(null)}>
+            기본 색으로 ({def?.label})
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
 
 function RowFrame({ row, index, children }: { row: import('../shared/types').Row; index: number; children: ComponentChildren }) {
   const ed = useEd();
@@ -129,9 +185,7 @@ function RowFrame({ row, index, children }: { row: import('../shared/types').Row
           </button>
         ))}
         <i class="erow__sep" />
-        <button type="button" class={`erow__btn${row.band ? ' erow__btn--on' : ''}`} title="배경 띠 (밝은 회색 배경)" onClick={() => store.toggleBand(ed.pageId, index)}>
-          <Icon name="layers" size={15} stroke={2.2} />
-        </button>
+        {!isHero && <RowBgPicker row={row} index={index} />}
         <button type="button" class="erow__btn" title="줄 지우기" onClick={remove}>
           <Icon name="trash" size={15} stroke={2.2} />
         </button>

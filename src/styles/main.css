@@ -716,6 +716,7 @@ select {
     --line2: color-mix(in oklab, var(--rbg), #86aee2 30%);
     --t2: color-mix(in oklab, #eef3f8 70%, var(--rbg));
     --t3: color-mix(in oklab, #eef3f8 59%, var(--rbg));
+    --grad2: color-mix(in oklab, var(--rbg), #1f5f9a 33%);
   }
   .row--light {
     --t2: color-mix(in oklab, #101828 76%, var(--rbg));
@@ -725,6 +726,7 @@ select {
     --s3: color-mix(in oklab, var(--rbg), #0f1c33 8%);
     --line: color-mix(in oklab, var(--rbg), #0f1c33 11%);
     --line2: color-mix(in oklab, var(--rbg), #0f1c33 18%);
+    --grad2: color-mix(in oklab, var(--rbg), #bcd9f7 38%);
   }
 }
 .row--hero {
