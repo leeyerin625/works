@@ -1,0 +1,175 @@
+{
+  "format": 6,
+  "id": "k_n7k5ohxkmz",
+  "createdAt": "2026-12-17T04:51:08.360Z",
+  "updatedAt": "2026-12-17T05:48:50.865Z",
+  "hidden": false,
+  "deletedAt": null,
+  "categoryIds": [],
+  "kind": "package",
+  "name": "버튜버 종합 패키지",
+  "summary": "버튜버분들을 위한 컨설팅, 디자인 작업 패키지입니다.",
+  "avatar": null,
+  "banner": null,
+  "members": [
+    {
+      "ref": {
+        "listId": "collabs",
+        "itemId": "c_sptkhvo8jh"
+      },
+      "name": "",
+      "avatar": null,
+      "url": "",
+      "role": "로딩화면, 방송화면, 데뷔PPT"
+    },
+    {
+      "ref": {
+        "listId": "collabs",
+        "itemId": "c_f4g1m3xof1"
+      },
+      "name": "",
+      "avatar": null,
+      "url": "",
+      "role": "RT포스터, 패널4종, 방송일정표"
+    },
+    {
+      "ref": null,
+      "name": "Yerin",
+      "avatar": {
+        "type": "image",
+        "key": "m/2026/12/mkq7u0vood",
+        "w": 1200,
+        "h": 1200
+      },
+      "url": "",
+      "role": "로고, 데뷔 포스터, 쇼츠틀/다시보기틀"
+    }
+  ],
+  "tiers": [
+    {
+      "id": "t_8y230g7dqu",
+      "name": "버튜버 브랜딩 패키지",
+      "price": "300,000원",
+      "note": "데뷔용 가능",
+      "headline": "버튜버로 브랜딩을 탄탄하게 다지고 싶다면?",
+      "desc": "[예린 작가]\n-세계관 설정, 방송 컨설팅\n-메인 콘텐츠 기획, 제작\n-로고\n\n[Chesha 작가]\n-콘텐츠 PPT\n\n[하쥐 작가]\n- 패널 4종",
+      "recommended": false
+    },
+    {
+      "id": "t_v5ioibthjn",
+      "name": "버튜버 디자인 패키지",
+      "price": "650,000원",
+      "note": "데뷔용 가능",
+      "headline": "버튜버의 필수 디자인들을 빠르게 받아보세요!",
+      "desc": "[예린 작가]\n-로고\n-데뷔 홍보 포스터\n-쇼츠틀 or 다시보기틀\n\n[Chesha 작가]\n-로딩 화면 영상\n-방송 화면 영상\n-데뷔 PPT\n\n[하쥐 작가]\n-RT포스터 4장\n-패널 4종\n-방송 일정표",
+      "recommended": false
+    },
+    {
+      "id": "t_we8egugghx",
+      "name": "버튜버 컨설팅 패키지",
+      "price": "750,000원",
+      "note": "데뷔용 가능",
+      "headline": "버튜버 준비부터 데뷔까지 함께합니다.",
+      "desc": "[예린 작가]\n-세계관 설정, 방송 컨설팅\n-메인 콘텐츠 기획, 제작\n-로고\n-데뷔 홍보 포스터\n-쇼츠틀 or 다시보기틀\n\n[Chesha 작가]\n-로딩 화면 영상\n-방송 화면 영상\n-데뷔 PPT\n\n[하쥐 작가]\n-RT포스터 4장\n-패널 4종\n-방송 일정표",
+      "recommended": true
+    }
+  ],
+  "descLabel": "패키지 구성 상품",
+  "rows": [
+    {
+      "id": "pr_0je88zzp3s",
+      "label": "방송용 이용 가능",
+      "type": "check",
+      "cells": {
+        "t_8y230g7dqu": "1",
+        "t_v5ioibthjn": "1",
+        "t_we8egugghx": "1"
+      }
+    },
+    {
+      "id": "pr_meu9qhkgbq",
+      "label": "상업적 이용 가능",
+      "type": "check",
+      "cells": {}
+    },
+    {
+      "id": "pr_l05km42wio",
+      "label": "작업일",
+      "type": "text",
+      "cells": {
+        "t_8y230g7dqu": "7일",
+        "t_v5ioibthjn": "14일",
+        "t_we8egugghx": "14일"
+      }
+    },
+    {
+      "id": "pr_1wpbwh0a9h",
+      "label": "수정 횟수",
+      "type": "text",
+      "cells": {
+        "t_8y230g7dqu": "3회",
+        "t_v5ioibthjn": "9회",
+        "t_we8egugghx": "9회"
+      }
+    }
+  ],
+  "buttonLabel": "신청하기",
+  "steps": [],
+  "stepsNote": "의뢰 시 작가 3인이 동시에 작업 시작하며, 훨씬 빠르게 결과물을 받아보실 수 있습니다.",
+  "examples": [],
+  "cautions": "구성 상품 이외에 영상편집, PV 등 함께 의뢰 희망하시면 말씀해주세요.\n\n수정 횟수는 각 작업 당 1회씩입니다. (컨설팅, 기획은 무제한 수정)",
+  "refund": "작업 전 & 결제 7일 이내 100% 환불\n작업 시작 후 환불 불가 (여러 작업자가 동시에 진행하며, 한번에 여러 가지를 작업하기 때문에 환불이 불가능합니다.)",
+  "applyOpen": true,
+  "applyForm": {
+    "title": "패키지 신청하기",
+    "intro": "연락처를 남겨주시면 담당자가 확인 후 연락드려요.",
+    "questions": [
+      {
+        "id": "aq_discord",
+        "label": "디스코드 ID",
+        "type": "short",
+        "required": true,
+        "placeholder": "leeyl625 / 없음",
+        "options": []
+      },
+      {
+        "id": "aq_message",
+        "label": "희망 일정",
+        "type": "choice",
+        "required": true,
+        "placeholder": "원하는 컨셉, 희망 일정, 참고 자료 링크 등을 자유롭게 적어주세요.",
+        "options": [
+          "7일 이내 빠른 마감",
+          "14일",
+          "1달",
+          "2달",
+          "날짜 지정"
+        ]
+      },
+      {
+        "id": "aq_xyirwyzyfb",
+        "label": "희망 날짜 (정해진 경우만 적어주세요.)",
+        "type": "short",
+        "required": false,
+        "placeholder": "ex. 2월 25일",
+        "options": []
+      },
+      {
+        "id": "aq_n4r3tnnw13",
+        "label": "원하는 컨셉 설명",
+        "type": "long",
+        "required": true,
+        "placeholder": "ex. 인간을 사랑하게 되어 다리를 얻고 인간 세상에 왔지만 버림받아 흑화한 인어 세이렌 컨셉",
+        "options": []
+      },
+      {
+        "id": "aq_ak6in70zwj",
+        "label": "참고 자료 링크",
+        "type": "short",
+        "required": false,
+        "placeholder": "참고 자료가 있다면 더 수월하게 작업 가능합니다.",
+        "options": []
+      }
+    ]
+  }
+}

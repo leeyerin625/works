@@ -2,7 +2,7 @@
   "format": 6,
   "id": "c_sptkhvo8jh",
   "createdAt": "2026-12-16T10:47:44.692Z",
-  "updatedAt": "2026-12-16T10:48:19.135Z",
+  "updatedAt": "2026-12-17T05:10:36.856Z",
   "hidden": false,
   "deletedAt": null,
   "categoryIds": [
@@ -10,7 +10,12 @@
   ],
   "kind": "collab",
   "name": "Chesha",
-  "avatar": null,
+  "avatar": {
+    "type": "image",
+    "key": "m/2026/12/bv3upzr9yu",
+    "w": 700,
+    "h": 700
+  },
   "audience": "personal",
   "benefit": "",
   "links": [

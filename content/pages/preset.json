@@ -1,8 +1,8 @@
 {
   "format": 6,
   "id": "preset",
-  "slug": "menu",
-  "title": "Menu",
+  "slug": "youtubemenu",
+  "title": "Youtube Menu",
   "showInMenu": true,
   "seo": {
     "image": null
@@ -51,182 +51,6 @@
       ]
     },
     {
-      "id": "row_mwslj3s9b2",
-      "layout": "1",
-      "band": false,
-      "cells": [
-        {
-          "id": "b_6q1gq5xwog",
-          "type": "textImage",
-          "variant": "imageLeft",
-          "head": {
-            "eyebrow": "",
-            "title": {
-              "c": [
-                {
-                  "t": "월정액 의뢰"
-                }
-              ]
-            },
-            "desc": {
-              "c": []
-            },
-            "caution": {
-              "c": [
-                {
-                  "t": "모든 의뢰는 디스코드/이메일/오픈카톡을 통해 진행됩니다."
-                }
-              ]
-            }
-          },
-          "props": {
-            "image": {
-              "type": "image",
-              "key": "m/2026/12/76pmrdut65",
-              "w": 1200,
-              "h": 1200
-            },
-            "subtitle": {
-              "c": [
-                {
-                  "t": "Yerin 작가 개인 의뢰"
-                }
-              ]
-            },
-            "body": {
-              "c": [
-                {
-                  "t": "월정액으로 무제한 수정의 기획 & 디자인 & 영상 의뢰를 맡겨보세요."
-                }
-              ]
-            },
-            "note": {
-              "c": [
-                {
-                  "t": "빠른 마감, 무제한 수정, 원활한 소통으로 믿고 맡길 수 있는 작업을 진행하고 있습니다."
-                }
-              ]
-            }
-          }
-        }
-      ]
-    },
-    {
-      "id": "row_preset_list",
-      "layout": "1",
-      "band": false,
-      "cells": [
-        {
-          "id": "b_oespge09hk",
-          "type": "pricing",
-          "variant": "default",
-          "head": {
-            "eyebrow": "",
-            "title": {
-              "c": []
-            },
-            "desc": {
-              "c": []
-            },
-            "caution": {
-              "c": []
-            }
-          },
-          "props": {
-            "source": {
-              "mode": "auto",
-              "listIds": [
-                "l_wds7q3kyfv"
-              ],
-              "categoryId": null,
-              "sort": "manual"
-            },
-            "filterBar": false,
-            "limit": 0,
-            "more": "none",
-            "open": "detail"
-          }
-        }
-      ]
-    },
-    {
-      "id": "row_bsahmmofw1",
-      "layout": "1",
-      "band": true,
-      "cells": [
-        {
-          "id": "b_zl3swxhify",
-          "type": "textImage",
-          "variant": "imageRight",
-          "head": {
-            "eyebrow": "",
-            "title": {
-              "c": [
-                {
-                  "t": "협업 패키지"
-                }
-              ]
-            },
-            "desc": {
-              "c": []
-            },
-            "caution": {
-              "c": [
-                {
-                  "t": "모든 의뢰는 디스코드/이메일/오픈카톡을 통해 진행 가능합니다.",
-                  "m": {
-                    "b": 1,
-                    "color": "#9aa8b7"
-                  }
-                }
-              ]
-            }
-          },
-          "props": {
-            "image": {
-              "type": "image",
-              "key": "m/2026/12/7v504c80za",
-              "w": 2400,
-              "h": 1350
-            },
-            "subtitle": {
-              "c": [
-                {
-                  "t": "Yerin 작가 + 협업 작가 의뢰"
-                }
-              ]
-            },
-            "body": {
-              "c": [
-                {
-                  "t": "협업 작가/업체와 함께 필요한 패키지를 올인원으로 의뢰하세요."
-                },
-                {
-                  "br": 1
-                },
-                {
-                  "t": "패키지가 없어도 협업 작가님을 지정해 의뢰 문의가 가능합니다."
-                }
-              ]
-            },
-            "note": {
-              "c": [
-                {
-                  "t": "협업 관리도 모두 예린 작가가 직접 진행하기 때문에"
-                },
-                {
-                  "br": 1
-                },
-                {
-                  "t": "위기 상황에 대응 가능하며, 믿고 맡길 수 있습니다."
-                }
-              ]
-            }
-          }
-        }
-      ]
-    },
-    {
       "id": "row_qie0qfc5m0",
       "layout": "1",
       "band": true,
@@ -236,12 +60,28 @@
           "type": "pricing",
           "variant": "default",
           "head": {
-            "eyebrow": "",
+            "eyebrow": "YERIN 작가 X 협업 의뢰",
             "title": {
               "c": []
             },
             "desc": {
-              "c": []
+              "c": [
+                {
+                  "t": "협업 작가/업체와 함께 필요한 패키지를 올인원으로 의뢰하세요."
+                },
+                {
+                  "br": 1
+                },
+                {
+                  "t": "협업 관리도 모두 예린 작가가 직접 진행하기 때문에 위기 상황에 대응 가능하며, 믿고 맡길 수 있습니다."
+                },
+                {
+                  "br": 1
+                },
+                {
+                  "t": "모든 의뢰는 디스코드/이메일/오픈카톡을 통해 진행 가능합니다"
+                }
+              ]
             },
             "caution": {
               "c": []
@@ -266,13 +106,13 @@
     },
     {
       "id": "row_9qj50boyqi",
-      "layout": "1-1",
+      "layout": "1",
       "band": false,
       "cells": [
         {
           "id": "b_6ylr81s5x3",
           "type": "contact",
-          "variant": "cards",
+          "variant": "panel",
           "head": {
             "eyebrow": "CONTACT",
             "title": {
@@ -292,17 +132,24 @@
           "props": {
             "contactIds": []
           }
-        },
+        }
+      ]
+    },
+    {
+      "id": "row_1mj5eu76ho",
+      "layout": "1",
+      "band": false,
+      "cells": [
         {
-          "id": "b_kgsn1fuiwh",
-          "type": "career",
-          "variant": "default",
+          "id": "b_6zfvk1nh19",
+          "type": "circles",
+          "variant": "grid5",
           "head": {
-            "eyebrow": "CAREER",
+            "eyebrow": "",
             "title": {
               "c": [
                 {
-                  "t": "경력"
+                  "t": "협업 작가·업체"
                 }
               ]
             },
@@ -315,29 +162,16 @@
           },
           "props": {
             "source": {
-              "mode": "manual",
-              "refs": [
-                {
-                  "listId": "career",
-                  "itemId": "r_4d2uts3od1"
-                },
-                {
-                  "listId": "career",
-                  "itemId": "r_vs9l86b31v"
-                },
-                {
-                  "listId": "career",
-                  "itemId": "r_8w3dicvve6"
-                },
-                {
-                  "listId": "career",
-                  "itemId": "r_8ul14xgtzl"
-                }
-              ]
+              "mode": "auto",
+              "listIds": [
+                "collabs"
+              ],
+              "categoryId": null,
+              "sort": "manual"
             },
-            "filterBar": false,
-            "limit": 4,
-            "more": "none",
+            "filterBar": true,
+            "limit": 10,
+            "more": "loadMore",
             "open": "detail"
           }
         }
@@ -652,6 +486,310 @@
             }
           ]
         }
+      }
+    },
+    {
+      "id": "b_vidoue1x5b",
+      "type": "pricing",
+      "variant": "default",
+      "head": {
+        "eyebrow": "",
+        "title": {
+          "c": [
+            {
+              "t": "패키지"
+            }
+          ]
+        },
+        "desc": {
+          "c": []
+        },
+        "caution": {
+          "c": []
+        }
+      },
+      "props": {
+        "source": {
+          "mode": "auto",
+          "listIds": [
+            "packages"
+          ],
+          "categoryId": null,
+          "sort": "manual"
+        },
+        "filterBar": true,
+        "limit": 0,
+        "more": "none",
+        "open": "detail"
+      }
+    },
+    {
+      "id": "b_6q1gq5xwog",
+      "type": "textImage",
+      "variant": "imageLeft",
+      "head": {
+        "eyebrow": "",
+        "title": {
+          "c": [
+            {
+              "t": "월정액 의뢰"
+            }
+          ]
+        },
+        "desc": {
+          "c": []
+        },
+        "caution": {
+          "c": [
+            {
+              "t": "모든 의뢰는 디스코드/이메일/오픈카톡을 통해 진행됩니다."
+            }
+          ]
+        }
+      },
+      "props": {
+        "image": {
+          "type": "image",
+          "key": "m/2026/12/76pmrdut65",
+          "w": 1200,
+          "h": 1200
+        },
+        "subtitle": {
+          "c": [
+            {
+              "t": "Yerin 작가 개인 의뢰"
+            }
+          ]
+        },
+        "body": {
+          "c": [
+            {
+              "t": "월정액으로 무제한 수정의 기획 & 디자인 & 영상 의뢰를 맡겨보세요."
+            }
+          ]
+        },
+        "note": {
+          "c": [
+            {
+              "t": "빠른 마감, 무제한 수정, 원활한 소통으로 믿고 맡길 수 있는 작업을 진행하고 있습니다."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "b_oespge09hk",
+      "type": "pricing",
+      "variant": "default",
+      "head": {
+        "eyebrow": "",
+        "title": {
+          "c": []
+        },
+        "desc": {
+          "c": []
+        },
+        "caution": {
+          "c": []
+        }
+      },
+      "props": {
+        "source": {
+          "mode": "auto",
+          "listIds": [
+            "l_wds7q3kyfv"
+          ],
+          "categoryId": null,
+          "sort": "manual"
+        },
+        "filterBar": false,
+        "limit": 0,
+        "more": "none",
+        "open": "detail"
+      }
+    },
+    {
+      "id": "b_zl3swxhify",
+      "type": "textImage",
+      "variant": "imageRight",
+      "head": {
+        "eyebrow": "",
+        "title": {
+          "c": [
+            {
+              "t": "협업 패키지"
+            }
+          ]
+        },
+        "desc": {
+          "c": []
+        },
+        "caution": {
+          "c": [
+            {
+              "t": "모든 의뢰는 디스코드/이메일/오픈카톡을 통해 진행 가능합니다.",
+              "m": {
+                "b": 1,
+                "color": "#9aa8b7"
+              }
+            }
+          ]
+        }
+      },
+      "props": {
+        "image": {
+          "type": "image",
+          "key": "m/2026/12/7v504c80za",
+          "w": 2400,
+          "h": 1350
+        },
+        "subtitle": {
+          "c": [
+            {
+              "t": "Yerin 작가 + 협업 작가 의뢰"
+            }
+          ]
+        },
+        "body": {
+          "c": [
+            {
+              "t": "협업 작가/업체와 함께 필요한 패키지를 올인원으로 의뢰하세요."
+            },
+            {
+              "br": 1
+            },
+            {
+              "t": "패키지가 없어도 협업 작가님을 지정해 의뢰 문의가 가능합니다."
+            }
+          ]
+        },
+        "note": {
+          "c": [
+            {
+              "t": "협업 관리도 모두 예린 작가가 직접 진행하기 때문에"
+            },
+            {
+              "br": 1
+            },
+            {
+              "t": "위기 상황에 대응 가능하며, 믿고 맡길 수 있습니다."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "b_t3m35mg86w",
+      "type": "pricing",
+      "variant": "default",
+      "head": {
+        "eyebrow": "",
+        "title": {
+          "c": [
+            {
+              "t": "콘텐츠 패키지"
+            }
+          ]
+        },
+        "desc": {
+          "c": []
+        },
+        "caution": {
+          "c": []
+        }
+      },
+      "props": {
+        "source": {
+          "mode": "auto",
+          "listIds": [
+            "l_s93r5tq1wh"
+          ],
+          "categoryId": null,
+          "sort": "manual"
+        },
+        "filterBar": true,
+        "limit": 0,
+        "more": "none",
+        "open": "detail"
+      }
+    },
+    {
+      "id": "b_2joodem09x",
+      "type": "pricing",
+      "variant": "default",
+      "head": {
+        "eyebrow": "",
+        "title": {
+          "c": []
+        },
+        "desc": {
+          "c": []
+        },
+        "caution": {
+          "c": []
+        }
+      },
+      "props": {
+        "source": {
+          "mode": "auto",
+          "listIds": [
+            "l_8nxcyp8f5i"
+          ],
+          "categoryId": null,
+          "sort": "manual"
+        },
+        "filterBar": false,
+        "limit": 0,
+        "more": "none",
+        "open": "detail"
+      }
+    },
+    {
+      "id": "b_kgsn1fuiwh",
+      "type": "career",
+      "variant": "default",
+      "head": {
+        "eyebrow": "CAREER",
+        "title": {
+          "c": [
+            {
+              "t": "경력"
+            }
+          ]
+        },
+        "desc": {
+          "c": []
+        },
+        "caution": {
+          "c": []
+        }
+      },
+      "props": {
+        "source": {
+          "mode": "manual",
+          "refs": [
+            {
+              "listId": "career",
+              "itemId": "r_4d2uts3od1"
+            },
+            {
+              "listId": "career",
+              "itemId": "r_vs9l86b31v"
+            },
+            {
+              "listId": "career",
+              "itemId": "r_8w3dicvve6"
+            },
+            {
+              "listId": "career",
+              "itemId": "r_8ul14xgtzl"
+            }
+          ]
+        },
+        "filterBar": false,
+        "limit": 4,
+        "more": "none",
+        "open": "detail"
       }
     }
   ]

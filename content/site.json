@@ -33,11 +33,11 @@
   },
   "pageOrder": [
     "home",
+    "broadcastmenu",
     "preset",
     "design",
     "video",
-    "project",
-    "collab"
+    "project"
   ],
   "seo": {
     "title": "Yerin ",

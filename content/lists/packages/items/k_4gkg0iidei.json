@@ -2,8 +2,8 @@
   "format": 6,
   "id": "k_4gkg0iidei",
   "createdAt": "2026-12-15T11:28:11.267Z",
-  "updatedAt": "2026-12-16T14:55:32.662Z",
-  "hidden": false,
+  "updatedAt": "2026-12-17T06:04:24.545Z",
+  "hidden": true,
   "deletedAt": null,
   "categoryIds": [],
   "kind": "package",
@@ -31,6 +31,18 @@
       "avatar": null,
       "url": "",
       "role": "음향"
+    },
+    {
+      "ref": null,
+      "name": "Yerin",
+      "avatar": {
+        "type": "image",
+        "key": "m/2026/12/8jdvekogan",
+        "w": 1200,
+        "h": 1200
+      },
+      "url": "",
+      "role": "영상, 디자인"
     }
   ],
   "tiers": [
@@ -40,7 +52,7 @@
       "price": "문의 필요",
       "note": "방송용/상업용 신청 가능",
       "headline": "필요한 작업만 골라서!",
-      "desc": "아래 작업 중 필요한 작업들만 선택하실 수 있습니다.\n\n[Stand Alone Sound Studio]\n-녹음&디렉팅\n-믹싱&마스터링\n\n[Kasumi 작가]\n-LD 전신 일러스트 방송용\n-LD 전신 일러스트 상업용\n-LD 반신 일러스트 방송용\n-LD 반신 일러스트 상업용\n\n[예린 작가]\n-영상\n-썸네일 디자인",
+      "desc": "아래 작업 중 필요한 작업들만 선택하실 수 있습니다.\n\n[Stand Alone Sound Studio]\n-녹음&디렉팅\n-믹싱&마스터링\n\n[Kasumi 작가]\n-LD 전신 일러스트 방송용\n-LD 전신 일러스트 상업용\n-LD 반신 일러스트 방송용\n-LD 반신 일러스트 상업용\n\n[예린 작가]\n-간단 영상\n-복잡 영상\n-썸네일 디자인",
       "recommended": false
     },
     {
@@ -49,7 +61,7 @@
       "price": "0원",
       "note": "상업용",
       "headline": "녹음본만 있다면?",
-      "desc": "녹음본만 정해진 형식에 맞춰 보내주시면 완성까지 작업해드립니다.\n\n[Stand Alone Sound Studio]\n-녹음&디렉팅\n-믹싱&마스터링\n\n[Kasumi 작가]\n-LD 반신 일러스트\n\n[예린 작가]\n-영상\n-썸네일 디자인",
+      "desc": "녹음본만 정해진 형식에 맞춰 보내주시면 완성까지 작업해드립니다.\n\n[Stand Alone Sound Studio]\n-녹음&디렉팅\n-믹싱&마스터링\n\n[Kasumi 작가]\n-LD 전신 일러스트 상업용\n\n[예린 작가]\n-복잡 영상 상업용\n-썸네일 디자인",
       "recommended": false
     },
     {
@@ -58,19 +70,29 @@
       "price": "0원",
       "note": "상업용",
       "headline": "녹음부터 완성까지!",
-      "desc": "녹음부터 완성까지 모든 과정이 포함되어 있습니다.\n\n[Stand Alone Sound Studio]\n-녹음&디렉팅\n-믹싱&마스터링\n\n[Kasumi 작가]\n-LD 전신 일러스트\n\n[예린 작가]\n-영상\n-썸네일 디자인",
+      "desc": "녹음부터 완성까지 모든 과정이 포함되어 있습니다.\n\n[Stand Alone Sound Studio]\n-녹음&디렉팅\n-믹싱&마스터링\n\n[Kasumi 작가]\n-LD 전신 일러스트 상업용\n\n[예린 작가]\n-복잡 영상 상업용\n-썸네일 디자인",
       "recommended": true
     }
   ],
   "descLabel": "패키지 설명",
   "rows": [
     {
+      "id": "pr_h4wgzga8e2",
+      "label": "방송용 이용 가능",
+      "type": "check",
+      "cells": {
+        "t_t4kvwvt09p": "1",
+        "t_e9ue63hl89": "1",
+        "t_rjo1msi06h": "1"
+      }
+    },
+    {
       "id": "pr_p2l7xm0n4k",
       "label": "상업적 이용 가능",
       "type": "check",
       "cells": {
-        "t_e9ue63hl89": "1",
-        "t_rjo1msi06h": "1"
+        "t_e9ue63hl89": "",
+        "t_rjo1msi06h": ""
       }
     },
     {
@@ -119,7 +141,7 @@
   ],
   "stepsNote": "전체 과정 예시이며, 각 패키지에 해당하는 작업만 진행됩니다.",
   "examples": [],
-  "cautions": "녹음~완성까지 최대 5주 소요되며, 정확한 마감일자는 의뢰 시 상담을 통해 정합니다.\n부득이하게 일정 조정이 필요할 경우 협의를 통해 마감기간을 조정할 수 있습니다.\n수정 횟수는 작업 단계에 상관없이 적용됩니다.\n",
+  "cautions": "녹음~완성까지 최대 5주 소요되며, 정확한 마감일자는 의뢰 시 상담을 통해 정합니다.\n부득이하게 일정 조정이 필요할 경우 협의를 통해 마감기간을 조정할 수 있습니다.\n수정 횟수는 작업 단계에 상관없이 적용됩니다.\n일러스트/영상은 상업용으로, 커버곡 이외에 상업적 활용이 가능합니다. (셀렉 패키지 제외)\n믹싱본/디자인은 방송용으로, 상업적 활용이 불가능합니다.",
   "refund": "작업자의 과실로 인한 환불 80%\n작업 시작 전 100% 환불 가능\n작업 시작 후 단순 변심으로 인한 환불은 불가합니다. (여러 작가가 동시 진행이기 때문)",
   "applyOpen": true,
   "applyForm": {
@@ -191,6 +213,14 @@
           "영상",
           "썸네일 디자인"
         ]
+      },
+      {
+        "id": "aq_ua9k2n3sv7",
+        "label": "기타 사항",
+        "type": "long",
+        "required": false,
+        "placeholder": "기타 문의 내용이나 요청 사항을 적어주세요.",
+        "options": []
       }
     ]
   }

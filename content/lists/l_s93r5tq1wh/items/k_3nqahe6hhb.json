@@ -1,0 +1,94 @@
+{
+  "format": 6,
+  "id": "k_3nqahe6hhb",
+  "createdAt": "2026-12-17T05:07:01.001Z",
+  "updatedAt": "2026-12-17T05:07:01.001Z",
+  "hidden": false,
+  "deletedAt": null,
+  "categoryIds": [],
+  "kind": "package",
+  "name": "콘텐츠 완성 패키지",
+  "summary": "",
+  "avatar": null,
+  "banner": null,
+  "members": [],
+  "tiers": [
+    {
+      "id": "t_c96jqmoux2",
+      "name": "STANDARD",
+      "price": "",
+      "note": "",
+      "headline": "",
+      "desc": "",
+      "recommended": false
+    },
+    {
+      "id": "t_bgblr9w0id",
+      "name": "DELUXE",
+      "price": "",
+      "note": "",
+      "headline": "",
+      "desc": "",
+      "recommended": false
+    },
+    {
+      "id": "t_nbdfiv401i",
+      "name": "PREMIUM",
+      "price": "",
+      "note": "",
+      "headline": "",
+      "desc": "",
+      "recommended": false
+    }
+  ],
+  "descLabel": "패키지 설명",
+  "rows": [
+    {
+      "id": "pr_mjfml73574",
+      "label": "상업적 이용 가능",
+      "type": "check",
+      "cells": {}
+    },
+    {
+      "id": "pr_1uakrd0e51",
+      "label": "작업일",
+      "type": "text",
+      "cells": {}
+    },
+    {
+      "id": "pr_1ewzf3fswk",
+      "label": "수정 횟수",
+      "type": "text",
+      "cells": {}
+    }
+  ],
+  "buttonLabel": "구매하기",
+  "steps": [],
+  "stepsNote": "",
+  "examples": [],
+  "cautions": "",
+  "refund": "",
+  "applyOpen": true,
+  "applyForm": {
+    "title": "패키지 신청하기",
+    "intro": "연락처를 남겨주시면 담당자가 확인 후 연락드려요.",
+    "questions": [
+      {
+        "id": "aq_discord",
+        "label": "디스코드 ID",
+        "type": "short",
+        "required": false,
+        "placeholder": "discord_id",
+        "options": []
+      },
+      {
+        "id": "aq_message",
+        "label": "요청 사항",
+        "type": "long",
+        "required": true,
+        "placeholder": "원하는 컨셉, 희망 일정, 참고 자료 링크 등을 자유롭게 적어주세요.",
+        "options": []
+      }
+    ]
+  }
+}
