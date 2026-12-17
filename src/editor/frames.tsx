@@ -129,7 +129,7 @@ function RowFrame({ row, index, children }: { row: import('../shared/types').Row
           </button>
         ))}
         <i class="erow__sep" />
-        <button type="button" class={`erow__btn${row.band ? ' erow__btn--on' : ''}`} title="배경 띠 (조금 밝은 배경)" onClick={() => store.toggleBand(ed.pageId, index)}>
+        <button type="button" class={`erow__btn${row.band ? ' erow__btn--on' : ''}`} title="배경 띠: 이 줄로 스크롤하면 사이트 배경이 밝은 남색으로 바뀌어요" onClick={() => store.toggleBand(ed.pageId, index)}>
           <Icon name="layers" size={15} stroke={2.2} />
         </button>
         <button type="button" class="erow__btn" title="줄 지우기" onClick={remove}>

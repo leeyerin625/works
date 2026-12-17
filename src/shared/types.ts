@@ -192,7 +192,7 @@ export type RowLayout = '1' | '1-1' | '2-1' | '1-2' | '1-1-1';
 export interface Row {
   id: string;
   layout: RowLayout;
-  /** 보조 배경 띠 (화면 끝까지 이어지는 조금 밝은 배경) */
+  /** 배경 띠. 이 줄로 스크롤하면 사이트 배경이 밝은 남색(lift 톤)으로 바뀐다 (src/app/tone.ts) */
   band?: boolean;
   /** 칸 수만큼. 빈 칸은 null */
   cells: (Block | null)[];

@@ -169,8 +169,8 @@ export function cssColorToHex(s: string): string | null {
   return `#${n.map((x) => x.toString(16).padStart(2, '0')).join('')}`;
 }
 
-/** 사이트 바탕색 (styles/main.css의 --bg). 사이트는 어두운 화면 하나뿐이다 */
-const SITE_BG = '#0a0d12';
+/** 사이트 바탕색 중 가장 밝은 톤 (styles/main.css의 --tone-lift). 여기서 읽히면 어느 줄에서도 읽힌다 */
+const SITE_BG = '#1a2840';
 
 const luminance = (hex: string) => {
   const ch = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));

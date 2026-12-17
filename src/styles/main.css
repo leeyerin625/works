@@ -1,10 +1,10 @@
 /* Yerin 포트폴리오 — 방문자 화면 스타일
    다크 모드 + 연하늘 포인트. 토큰은 design/README.md와 같다.
+   사이트 배경(--page)은 스크롤에 따라 줄의 톤(--tone-*) 사이에서 바뀐다 (src/app/tone.ts).
    블록은 화면 폭이 아니라 자기가 들어간 칸의 폭에 맞춘다 (container query). */
 
 :root {
   --bg: #0a0d12;
-  --bg2: #0e1218;
   --s1: #121821;
   --s2: #18202b;
   --s3: #202a37;
@@ -12,7 +12,7 @@
   --line2: #2e3a49;
   --t1: #eef3f8;
   --t2: #9aa8b7;
-  --t3: #6b7888;
+  --t3: #7f8c9c;
   --ac: #8fd3ff;
   --ac2: #bde6ff;
   --acd: #4fa9dd;
@@ -20,6 +20,11 @@
   --acs: #8fd3ff1f;
   --acb: #8fd3ff59;
   --danger: #ff8a8a;
+  /* 줄의 배경 톤 (#rrggbb로만 적는다. 스크립트가 읽어 섞는다)
+     deep: 히어로·페이지 제목·푸터 / base: 보통 줄 / lift: 배경 띠를 켠 줄 */
+  --tone-deep: #0a0d12;
+  --tone-base: #121a26;
+  --tone-lift: #1a2840;
   --font: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR',
     'Malgun Gothic', system-ui, sans-serif;
   --cw: 1200px;
@@ -656,6 +661,32 @@ select {
 
 /* ---------- 페이지 · 줄 · 칸 ---------- */
 
+/* 사이트 배경. 스크립트가 스크롤 위치에 맞춰 --page를 바꾼다. 그 전에는 첫 줄의 톤 */
+.site {
+  --page: var(--tone-deep);
+  background: var(--page);
+}
+.site[data-top-tone='base'] {
+  --page: var(--tone-base);
+}
+.site[data-top-tone='lift'] {
+  --page: var(--tone-lift);
+}
+/* 카드·선은 배경에서 조금 밝게 섞어, 밝은 줄에서도 배경보다 한 단계 떠 보이게 한다.
+   가장 어두운 배경(--tone-deep)에서는 원래 토큰 값과 거의 같다 */
+@supports (color: color-mix(in oklab, red, blue)) {
+  .site {
+    --s1: color-mix(in oklab, var(--page), #86aee2 9%);
+    --s2: color-mix(in oklab, var(--page), #86aee2 15%);
+    --s3: color-mix(in oklab, var(--page), #86aee2 21%);
+    --line: color-mix(in oklab, var(--page), #86aee2 22%);
+    --line2: color-mix(in oklab, var(--page), #86aee2 30%);
+  }
+  .hdr::before {
+    background: color-mix(in srgb, var(--page) 90%, transparent);
+  }
+}
+
 .page {
   min-height: 50vh;
 }
@@ -668,8 +699,8 @@ select {
 .row:last-child {
   padding-bottom: 120px;
 }
+/* 배경 띠: 색은 사이트 배경이 바뀌는 것으로 보여 준다 (lift 톤). 여기서는 여백만 */
 .row--band {
-  background: var(--bg2);
   padding-top: 120px;
   padding-bottom: 120px;
   margin: 60px 0;
@@ -1386,6 +1417,19 @@ select {
   pointer-events: none;
   background: linear-gradient(90deg, var(--bg) 0%, var(--bg) 30%, #0a0d12c7 45%, #0a0d1200 64%),
     linear-gradient(180deg, #0a0d12cc 0%, #0a0d1200 20%, #0a0d1200 66%, var(--bg) 100%);
+}
+/* 히어로 가장자리는 지금 사이트 배경으로 녹인다 (아래 줄로 넘어갈 때 경계가 생기지 않게) */
+@supports (color: color-mix(in oklab, red, blue)) {
+  .hero__fade {
+    background: linear-gradient(
+        90deg,
+        var(--page) 0%,
+        var(--page) 30%,
+        color-mix(in srgb, var(--page) 78%, transparent) 45%,
+        transparent 64%
+      ),
+      linear-gradient(180deg, color-mix(in srgb, var(--page) 80%, transparent) 0%, transparent 20%, transparent 66%, var(--page) 100%);
+  }
 }
 .hero__in {
   position: relative;
@@ -3304,6 +3348,17 @@ a.mcard:hover {
   }
   .hero__fade {
     background: linear-gradient(180deg, #0a0d1266 0%, #0a0d1200 30%, #0a0d1200 60%, var(--bg) 100%);
+  }
+  @supports (color: color-mix(in oklab, red, blue)) {
+    .hero__fade {
+      background: linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--page) 40%, transparent) 0%,
+        transparent 30%,
+        transparent 60%,
+        var(--page) 100%
+      );
+    }
   }
   .hero__in {
     padding: 28px 20px 0;
