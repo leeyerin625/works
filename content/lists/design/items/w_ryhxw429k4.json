@@ -1,0 +1,38 @@
+{
+  "format": 7,
+  "id": "w_ryhxw429k4",
+  "createdAt": "2026-12-17T16:37:00.154Z",
+  "updatedAt": "2026-12-17T16:37:14.538Z",
+  "hidden": false,
+  "deletedAt": null,
+  "categoryIds": [
+    "cat_d1"
+  ],
+  "kind": "work",
+  "title": "크리스마스 무료 프리셋 로고",
+  "client": "-",
+  "audience": "personal",
+  "date": "2026-12-18",
+  "thumb": null,
+  "gallery": [
+    {
+      "type": "image",
+      "key": "m/2026/12/3a1nuv4i27",
+      "w": 1000,
+      "h": 1000
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/lcyvs7iq8j",
+      "w": 1000,
+      "h": 560
+    }
+  ],
+  "scope": "",
+  "body": {
+    "blocks": []
+  },
+  "duration": "",
+  "heroVideo": null,
+  "link": ""
+}

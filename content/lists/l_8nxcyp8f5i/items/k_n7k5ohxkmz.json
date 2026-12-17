@@ -1,8 +1,8 @@
 {
-  "format": 6,
+  "format": 7,
   "id": "k_n7k5ohxkmz",
   "createdAt": "2026-12-17T04:51:08.360Z",
-  "updatedAt": "2026-12-17T07:15:01.210Z",
+  "updatedAt": "2026-12-17T16:35:02.243Z",
   "hidden": false,
   "deletedAt": null,
   "categoryIds": [],
@@ -12,6 +12,18 @@
   "avatar": null,
   "banner": null,
   "members": [
+    {
+      "ref": null,
+      "name": "Yerin",
+      "avatar": {
+        "type": "image",
+        "key": "m/2026/12/mkq7u0vood",
+        "w": 1200,
+        "h": 1200
+      },
+      "url": "",
+      "role": "로고, 데뷔 포스터, 쇼츠틀/다시보기틀"
+    },
     {
       "ref": {
         "listId": "collabs",
@@ -31,18 +43,6 @@
       "avatar": null,
       "url": "",
       "role": "RT포스터, 패널4종, 방송일정표"
-    },
-    {
-      "ref": null,
-      "name": "Yerin",
-      "avatar": {
-        "type": "image",
-        "key": "m/2026/12/mkq7u0vood",
-        "w": 1200,
-        "h": 1200
-      },
-      "url": "",
-      "role": "로고, 데뷔 포스터, 쇼츠틀/다시보기틀"
     }
   ],
   "tiers": [

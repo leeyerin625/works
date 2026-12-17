@@ -11,7 +11,7 @@
     {
       "id": "row_er1jr2sn0c",
       "layout": "1",
-      "bg": "black",
+      "bg": "gray",
       "cells": [
         {
           "id": "b_16qazceu1p",
@@ -53,7 +53,7 @@
     {
       "id": "row_qie0qfc5m0",
       "layout": "1",
-      "bg": "navy",
+      "bg": "black",
       "cells": [
         {
           "id": "b_ui8gvylifn",
@@ -91,6 +91,7 @@
     {
       "id": "row_2xxv96lpzn",
       "layout": "1",
+      "bg": "navy",
       "cells": [
         {
           "id": "b_40ryvd0134",
@@ -152,6 +153,7 @@
     {
       "id": "row_9qj50boyqi",
       "layout": "1",
+      "bg": "navy",
       "cells": [
         {
           "id": "b_6ylr81s5x3",
