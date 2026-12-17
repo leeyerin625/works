@@ -1,8 +1,8 @@
 {
-  "format": 6,
+  "format": 7,
   "id": "k_k4t2khk7ay",
   "createdAt": "2026-12-15T19:40:31.664Z",
-  "updatedAt": "2026-12-17T07:20:34.210Z",
+  "updatedAt": "2026-12-17T16:19:20.578Z",
   "hidden": false,
   "deletedAt": null,
   "categoryIds": [],
@@ -69,7 +69,7 @@
       "type": "check",
       "cells": {
         "t_5t1l8gr5am": "",
-        "t_bqjfm50zqx": "",
+        "t_bqjfm50zqx": "1",
         "t_3dvaq6l06p": "",
         "t_pqg7ngwcsa": "1"
       }

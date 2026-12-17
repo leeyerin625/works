@@ -1,5 +1,5 @@
 {
-  "format": 6,
+  "format": 7,
   "id": "home",
   "slug": "",
   "title": "Home",
@@ -11,7 +11,6 @@
     {
       "id": "row_home_hero",
       "layout": "1",
-      "band": false,
       "cells": [
         {
           "id": "b_home_hero",
@@ -141,7 +140,7 @@
     {
       "id": "row_home_shortcuts",
       "layout": "1-1-1",
-      "band": true,
+      "bg": "black",
       "cells": [
         {
           "id": "b_home_sc_design",
@@ -238,7 +237,7 @@
     {
       "id": "row_home_contact",
       "layout": "1",
-      "band": false,
+      "bg": "navy",
       "cells": [
         {
           "id": "b_home_contact",
@@ -279,7 +278,7 @@
     {
       "id": "row_vg5zcdm2qw",
       "layout": "1",
-      "band": false,
+      "bg": "navy",
       "cells": [
         {
           "id": "b_1x7vxmlnim",
@@ -321,7 +320,7 @@
     {
       "id": "row_1qus8jm9ix",
       "layout": "1",
-      "band": false,
+      "bg": "black",
       "cells": [
         {
           "id": "b_11w21jys9w",
@@ -337,6 +336,9 @@
               ]
             },
             "desc": {
+              "c": []
+            },
+            "caution": {
               "c": []
             }
           },

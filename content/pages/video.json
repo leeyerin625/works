@@ -1,5 +1,5 @@
 {
-  "format": 5,
+  "format": 7,
   "id": "video",
   "slug": "video",
   "title": "Video",
@@ -11,7 +11,7 @@
     {
       "id": "row_video_title",
       "layout": "1",
-      "band": false,
+      "bg": "gray",
       "cells": [
         {
           "id": "b_video_title",
@@ -48,7 +48,6 @@
     {
       "id": "row_video_list",
       "layout": "1",
-      "band": false,
       "cells": [
         {
           "id": "b_video_list",
@@ -81,7 +80,8 @@
             "open": "detail"
           }
         }
-      ]
+      ],
+      "bg": "black"
     }
   ],
   "shelf": []

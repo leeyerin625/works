@@ -1,9 +1,9 @@
 {
-  "format": 6,
+  "format": 7,
   "id": "k_3nqahe6hhb",
   "createdAt": "2026-12-17T05:07:01.001Z",
-  "updatedAt": "2026-12-17T07:09:04.466Z",
-  "hidden": true,
+  "updatedAt": "2026-12-17T15:31:37.025Z",
+  "hidden": false,
   "deletedAt": null,
   "categoryIds": [],
   "kind": "package",

@@ -1,5 +1,5 @@
 {
-  "format": 6,
+  "format": 7,
   "id": "broadcastmenu",
   "slug": "generalmenu",
   "title": "General Menu",
@@ -11,7 +11,7 @@
     {
       "id": "row_mbonh5sea6",
       "layout": "1",
-      "band": false,
+      "bg": "black",
       "cells": [
         {
           "id": "b_g6rwiiny6z",
@@ -53,7 +53,7 @@
     {
       "id": "row_3mcs1sklrs",
       "layout": "1",
-      "band": true,
+      "bg": "navy",
       "cells": [
         {
           "id": "b_lnwuvvvrph",
@@ -107,7 +107,7 @@
     {
       "id": "row_c7wschmkcw",
       "layout": "1",
-      "band": false,
+      "bg": "black",
       "cells": [
         {
           "id": "b_rmyi49hgv8",
@@ -161,7 +161,7 @@
     {
       "id": "row_pgylsl73mf",
       "layout": "1",
-      "band": true,
+      "bg": "navy",
       "cells": [
         {
           "id": "b_nz9usiy41w",
@@ -215,7 +215,6 @@
     {
       "id": "row_pz9yj6gbed",
       "layout": "1",
-      "band": false,
       "cells": [
         {
           "id": "b_5mutzpy2is",
@@ -246,7 +245,7 @@
     {
       "id": "row_zjbz4ytbt8",
       "layout": "1",
-      "band": true,
+      "bg": "black",
       "cells": [
         {
           "id": "b_gk1y8wcvv7",

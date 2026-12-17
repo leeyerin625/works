@@ -1,0 +1,94 @@
+{
+  "format": 7,
+  "id": "k_vl0guoqc4s",
+  "createdAt": "2026-12-17T16:15:28.714Z",
+  "updatedAt": "2026-12-17T16:18:13.098Z",
+  "hidden": true,
+  "deletedAt": null,
+  "categoryIds": [],
+  "kind": "package",
+  "name": "방송영상 패키지",
+  "summary": "고정 편집자를 구하기 어렵고, 믿을 만한 정기 작업이 필요하다면?",
+  "avatar": null,
+  "banner": null,
+  "members": [],
+  "tiers": [
+    {
+      "id": "t_e3cxtazp4w",
+      "name": "STANDARD",
+      "price": "",
+      "note": "",
+      "headline": "",
+      "desc": "",
+      "recommended": false
+    },
+    {
+      "id": "t_aythflvhkp",
+      "name": "DELUXE",
+      "price": "",
+      "note": "",
+      "headline": "",
+      "desc": "",
+      "recommended": false
+    },
+    {
+      "id": "t_qc500dp31q",
+      "name": "PREMIUM",
+      "price": "",
+      "note": "",
+      "headline": "",
+      "desc": "",
+      "recommended": false
+    }
+  ],
+  "descLabel": "패키지 설명",
+  "rows": [
+    {
+      "id": "pr_8vgxshkk8c",
+      "label": "상업적 이용 가능",
+      "type": "check",
+      "cells": {}
+    },
+    {
+      "id": "pr_rqah9fna44",
+      "label": "작업일",
+      "type": "text",
+      "cells": {}
+    },
+    {
+      "id": "pr_h8ree8jbtf",
+      "label": "수정 횟수",
+      "type": "text",
+      "cells": {}
+    }
+  ],
+  "buttonLabel": "구매하기",
+  "steps": [],
+  "stepsNote": "",
+  "examples": [],
+  "cautions": "모든 작업은 선결제로 진행됩니다.\n",
+  "refund": "",
+  "applyOpen": true,
+  "applyForm": {
+    "title": "패키지 신청하기",
+    "intro": "연락처를 남겨주시면 담당자가 확인 후 연락드려요.",
+    "questions": [
+      {
+        "id": "aq_discord",
+        "label": "디스코드 ID",
+        "type": "short",
+        "required": false,
+        "placeholder": "discord_id",
+        "options": []
+      },
+      {
+        "id": "aq_message",
+        "label": "요청 사항",
+        "type": "long",
+        "required": true,
+        "placeholder": "원하는 컨셉, 희망 일정, 참고 자료 링크 등을 자유롭게 적어주세요.",
+        "options": []
+      }
+    ]
+  }
+}

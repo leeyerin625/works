@@ -1,5 +1,5 @@
 {
-  "format": 5,
+  "format": 7,
   "id": "design",
   "slug": "design",
   "title": "Design",
@@ -11,7 +11,7 @@
     {
       "id": "row_design_title",
       "layout": "1",
-      "band": false,
+      "bg": "gray",
       "cells": [
         {
           "id": "b_design_title",
@@ -48,7 +48,7 @@
     {
       "id": "row_design_list",
       "layout": "1",
-      "band": false,
+      "bg": "black",
       "cells": [
         {
           "id": "b_design_list",

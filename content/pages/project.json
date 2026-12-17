@@ -1,5 +1,5 @@
 {
-  "format": 6,
+  "format": 7,
   "id": "project",
   "slug": "project",
   "title": "Project",
@@ -11,7 +11,7 @@
     {
       "id": "row_q3u4soeooe",
       "layout": "1",
-      "band": false,
+      "bg": "gray",
       "cells": [
         {
           "id": "b_ak6igvw8uv",
@@ -48,7 +48,6 @@
     {
       "id": "row_97lujrim2o",
       "layout": "1",
-      "band": false,
       "cells": [
         {
           "id": "b_0o8ma1rjl7",
@@ -81,7 +80,8 @@
             "open": "detail"
           }
         }
-      ]
+      ],
+      "bg": "black"
     }
   ],
   "shelf": []
