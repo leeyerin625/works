@@ -163,53 +163,7 @@
       "layout": "1",
       "bg": "black",
       "cells": [
-        {
-          "id": "b_nz9usiy41w",
-          "type": "pricing",
-          "variant": "default",
-          "head": {
-            "eyebrow": "YERIN 작가 X 협업 의뢰",
-            "title": {
-              "c": []
-            },
-            "desc": {
-              "c": [
-                {
-                  "t": "협업 작가/업체와 함께 필요한 패키지를 올인원으로 의뢰하세요."
-                },
-                {
-                  "br": 1
-                },
-                {
-                  "t": "협업 관리도 모두 예린 작가가 직접 진행하기 때문에 위기 상황에 대응 가능하며, 믿고 맡길 수 있습니다."
-                },
-                {
-                  "br": 1
-                },
-                {
-                  "t": "모든 의뢰는 디스코드/이메일/오픈카톡을 통해 진행 가능합니다"
-                }
-              ]
-            },
-            "caution": {
-              "c": []
-            }
-          },
-          "props": {
-            "source": {
-              "mode": "auto",
-              "listIds": [
-                "l_s93r5tq1wh"
-              ],
-              "categoryId": null,
-              "sort": "manual"
-            },
-            "filterBar": false,
-            "limit": 0,
-            "more": "none",
-            "open": "detail"
-          }
-        }
+        null
       ]
     },
     {
@@ -486,6 +440,53 @@
         },
         "filterBar": false,
         "limit": 4,
+        "more": "none",
+        "open": "detail"
+      }
+    },
+    {
+      "id": "b_nz9usiy41w",
+      "type": "pricing",
+      "variant": "default",
+      "head": {
+        "eyebrow": "YERIN 작가 X 협업 의뢰",
+        "title": {
+          "c": []
+        },
+        "desc": {
+          "c": [
+            {
+              "t": "협업 작가/업체와 함께 필요한 패키지를 올인원으로 의뢰하세요."
+            },
+            {
+              "br": 1
+            },
+            {
+              "t": "협업 관리도 모두 예린 작가가 직접 진행하기 때문에 위기 상황에 대응 가능하며, 믿고 맡길 수 있습니다."
+            },
+            {
+              "br": 1
+            },
+            {
+              "t": "모든 의뢰는 디스코드/이메일/오픈카톡을 통해 진행 가능합니다"
+            }
+          ]
+        },
+        "caution": {
+          "c": []
+        }
+      },
+      "props": {
+        "source": {
+          "mode": "auto",
+          "listIds": [
+            "l_s93r5tq1wh"
+          ],
+          "categoryId": null,
+          "sort": "manual"
+        },
+        "filterBar": false,
+        "limit": 0,
         "more": "none",
         "open": "detail"
       }

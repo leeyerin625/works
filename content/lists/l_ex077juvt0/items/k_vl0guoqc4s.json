@@ -2,8 +2,8 @@
   "format": 7,
   "id": "k_vl0guoqc4s",
   "createdAt": "2026-12-17T16:15:28.714Z",
-  "updatedAt": "2026-12-17T16:18:13.098Z",
-  "hidden": true,
+  "updatedAt": "2026-12-18T12:16:46.718Z",
+  "hidden": false,
   "deletedAt": null,
   "categoryIds": [],
   "kind": "package",
@@ -14,71 +14,91 @@
   "members": [],
   "tiers": [
     {
-      "id": "t_e3cxtazp4w",
-      "name": "STANDARD",
-      "price": "",
+      "id": "t_er32tg6mg2",
+      "name": "방송영상 소스 패키지",
+      "price": "150,000원",
       "note": "",
-      "headline": "",
-      "desc": "",
+      "headline": "영상 제작에 필요한 소스들만 모아보세요.",
+      "desc": "-자막바\n-다시보기 틀\n-캐릭터 맞춤 꾸밈 요소\n-전용 자막 세트",
+      "recommended": false
+    },
+    {
+      "id": "t_e3cxtazp4w",
+      "name": "방송영상 단건 패키지",
+      "price": "분당 18,000원",
+      "note": "썸네일 포함 금액",
+      "headline": "빠르게 영상과 썸네일이 필요해요!",
+      "desc": "7일 이내로 빠르게 영상편집과 썸네일을 제작해드립니다.\n\n영상에 필요한 소스들은 제공해주셔야 합니다.\n\n원본영상 3시간 기준 8분짜리 편집영상으로 제작 가능합니다.",
       "recommended": false
     },
     {
       "id": "t_aythflvhkp",
-      "name": "DELUXE",
-      "price": "",
-      "note": "",
-      "headline": "",
-      "desc": "",
-      "recommended": false
-    },
-    {
-      "id": "t_qc500dp31q",
-      "name": "PREMIUM",
-      "price": "",
-      "note": "",
-      "headline": "",
-      "desc": "",
-      "recommended": false
+      "name": "방송영상 정기 패키지",
+      "price": "분당 15,000원",
+      "note": "썸네일 포함 금액",
+      "headline": "필요한 소스와 영상 작업을 한번에!",
+      "desc": "주기적으로 정해진 요일에 영상 완성본을 받아보실 수 있습니다.\n\n영상에 필요한 소스들은 직접 제작하여 작업합니다.\n\n원본영상 3시간 기준 8분짜리 편집영상으로 제작 가능합니다.",
+      "recommended": true
     }
   ],
   "descLabel": "패키지 설명",
   "rows": [
     {
+      "id": "pr_bziad6i7ls",
+      "label": "방송용 이용 가능",
+      "type": "check",
+      "cells": {
+        "t_er32tg6mg2": "1",
+        "t_e3cxtazp4w": "1",
+        "t_aythflvhkp": "1"
+      }
+    },
+    {
       "id": "pr_8vgxshkk8c",
       "label": "상업적 이용 가능",
       "type": "check",
-      "cells": {}
+      "cells": {
+        "t_er32tg6mg2": "1"
+      }
     },
     {
       "id": "pr_rqah9fna44",
       "label": "작업일",
       "type": "text",
-      "cells": {}
+      "cells": {
+        "t_er32tg6mg2": "7일",
+        "t_e3cxtazp4w": "7일",
+        "t_aythflvhkp": "협의"
+      }
     },
     {
       "id": "pr_h8ree8jbtf",
       "label": "수정 횟수",
       "type": "text",
-      "cells": {}
+      "cells": {
+        "t_er32tg6mg2": "3회",
+        "t_e3cxtazp4w": "2회",
+        "t_aythflvhkp": "2회"
+      }
     }
   ],
-  "buttonLabel": "구매하기",
+  "buttonLabel": "의뢰하기",
   "steps": [],
   "stepsNote": "",
   "examples": [],
   "cautions": "모든 작업은 선결제로 진행됩니다.\n",
-  "refund": "",
+  "refund": "작업 전 & 결제 7일 이내 100% 환불\n수정 1회 이후 환불 불가",
   "applyOpen": true,
   "applyForm": {
-    "title": "패키지 신청하기",
-    "intro": "연락처를 남겨주시면 담당자가 확인 후 연락드려요.",
+    "title": "방송영상 패키지 신청하기",
+    "intro": "방송영상 제작을 위한 패키지입니다.",
     "questions": [
       {
         "id": "aq_discord",
         "label": "디스코드 ID",
         "type": "short",
         "required": false,
-        "placeholder": "discord_id",
+        "placeholder": "leeyl625 / 없음",
         "options": []
       },
       {
@@ -88,6 +108,22 @@
         "required": true,
         "placeholder": "원하는 컨셉, 희망 일정, 참고 자료 링크 등을 자유롭게 적어주세요.",
         "options": []
+      },
+      {
+        "id": "aq_aelb4stv0k",
+        "label": "희망 정기 작업 요일 (정기 패키지만 해당)",
+        "type": "multi",
+        "required": false,
+        "placeholder": "",
+        "options": [
+          "월",
+          "화",
+          "수",
+          "목",
+          "금",
+          "토",
+          "일"
+        ]
       }
     ]
   }
