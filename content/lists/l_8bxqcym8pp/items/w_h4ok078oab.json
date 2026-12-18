@@ -1,0 +1,101 @@
+{
+  "format": 7,
+  "id": "w_h4ok078oab",
+  "createdAt": "2026-12-18T20:35:03.832Z",
+  "updatedAt": "2026-12-18T20:39:55.985Z",
+  "hidden": false,
+  "deletedAt": null,
+  "categoryIds": [
+    "cat_657at5bzp9"
+  ],
+  "kind": "work",
+  "title": "마크 서버 '별농일기2' 총괄 기획, 디자인",
+  "client": "김루야",
+  "audience": "personal",
+  "date": "2025-09-20",
+  "thumb": {
+    "type": "image",
+    "key": "m/2026/12/q5dl2rxww1",
+    "w": 965,
+    "h": 543
+  },
+  "gallery": [
+    {
+      "type": "youtube",
+      "id": "Ihc73jzS0Ac",
+      "url": "https://youtu.be/Ihc73jzS0Ac?si=OqjiD8Sqsc_JsnfJ"
+    },
+    {
+      "type": "youtube",
+      "id": "E8hAZOjBJfw",
+      "url": "https://youtu.be/E8hAZOjBJfw?si=1aVaZ2rAzg9hne25"
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/c6ewhp061e",
+      "w": 837,
+      "h": 716
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/kph72dafam",
+      "w": 818,
+      "h": 690
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/vutway0mtp",
+      "w": 827,
+      "h": 793
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/lxmtpo83og",
+      "w": 830,
+      "h": 498
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/hw8rkq5c3a",
+      "w": 832,
+      "h": 492
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/3g6yhoybhs",
+      "w": 815,
+      "h": 572
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/gu5zdxu4b3",
+      "w": 817,
+      "h": 575
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/rbb28t8w23",
+      "w": 822,
+      "h": 785
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/0j5mbpqzm6",
+      "w": 822,
+      "h": 741
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/s3xdakv6x8",
+      "w": 820,
+      "h": 678
+    }
+  ],
+  "scope": "기획, 기획PM, 디자인, 영상",
+  "body": {
+    "blocks": []
+  },
+  "duration": "",
+  "heroVideo": null,
+  "link": ""
+}

@@ -2,90 +2,121 @@
   "format": 7,
   "id": "k_3nqahe6hhb",
   "createdAt": "2026-12-17T05:07:01.001Z",
-  "updatedAt": "2026-12-18T18:43:26.178Z",
-  "hidden": true,
+  "updatedAt": "2026-12-18T20:02:44.548Z",
+  "hidden": false,
   "deletedAt": null,
   "categoryIds": [],
   "kind": "package",
   "name": "월정액 콘텐츠 패키지",
-  "summary": "",
+  "summary": "월마다 원하는 콘텐츠를 운영해보세요.",
   "avatar": null,
   "banner": null,
   "members": [],
   "tiers": [
     {
       "id": "t_c96jqmoux2",
-      "name": "STANDARD",
-      "price": "",
+      "name": "월정액 콘텐츠 1건",
+      "price": "200,000원",
       "note": "",
-      "headline": "",
-      "desc": "",
+      "headline": "월 1건 콘텐츠 기획부터 운영까지 맡아드립니다.",
+      "desc": "월에 1건의 콘텐츠를 기획, 제작, 운영해드리며, 작업에 필요한 일러스트, 영상, 3D, 개발, 디자인 등을 10만원에 맞춰 직접 제작해서 준비해드립니다.",
       "recommended": false
     },
     {
       "id": "t_bgblr9w0id",
-      "name": "DELUXE",
-      "price": "",
+      "name": "월정액 콘텐츠 2건",
+      "price": "500,000원",
       "note": "",
-      "headline": "",
-      "desc": "",
-      "recommended": false
+      "headline": "월 2건 콘텐츠 기획부터 운영까지 맡아드립니다.",
+      "desc": "월에 2건의 콘텐츠를 기획, 제작, 운영해드리며, 작업에 필요한 일러스트, 영상, 3D, 개발, 디자인 등을 1건 당 15만원에 맞춰 직접 제작해서 준비해드립니다.",
+      "recommended": true
     },
     {
       "id": "t_nbdfiv401i",
-      "name": "PREMIUM",
-      "price": "",
+      "name": "월정액 콘텐츠 무제한",
+      "price": "150,000원~",
       "note": "",
-      "headline": "",
-      "desc": "",
+      "headline": "원할 때 콘텐츠를 제작할 수 있습니다.",
+      "desc": "월에 원하는 만큼의 콘텐츠를 기획, 제작 운영해드리며, 작업에 필요한 일러스트, 영상, 3D, 개발, 디자인 등은 원하시는 금액에 맞춰 직접 제작해서 준비해드립니다.",
       "recommended": false
     }
   ],
   "descLabel": "패키지 설명",
   "rows": [
     {
+      "id": "pr_1cjlsi1n9f",
+      "label": "방송용 사용 가능",
+      "type": "check",
+      "cells": {
+        "t_c96jqmoux2": "1",
+        "t_bgblr9w0id": "1",
+        "t_nbdfiv401i": "1"
+      }
+    },
+    {
       "id": "pr_mjfml73574",
       "label": "상업적 이용 가능",
       "type": "check",
-      "cells": {}
-    },
-    {
-      "id": "pr_1uakrd0e51",
-      "label": "작업일",
-      "type": "text",
-      "cells": {}
+      "cells": {
+        "t_c96jqmoux2": "1",
+        "t_bgblr9w0id": "1",
+        "t_nbdfiv401i": "1"
+      }
     },
     {
       "id": "pr_1ewzf3fswk",
       "label": "수정 횟수",
       "type": "text",
-      "cells": {}
+      "cells": {
+        "t_c96jqmoux2": "무제한",
+        "t_bgblr9w0id": "무제한",
+        "t_nbdfiv401i": "무제한"
+      }
     }
   ],
-  "buttonLabel": "구매하기",
+  "buttonLabel": "의뢰하기",
   "steps": [],
   "stepsNote": "",
-  "examples": [],
-  "cautions": "",
-  "refund": "",
+  "examples": [
+    {
+      "type": "image",
+      "key": "m/2026/12/sg0e75dpxy",
+      "w": 1000,
+      "h": 1000
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/tbkte019ku",
+      "w": 1000,
+      "h": 1000
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/z3bqpsflxh",
+      "w": 1000,
+      "h": 560
+    }
+  ],
+  "cautions": "모든 콘텐츠의 작업들은 예린 작가 또는 협업 작가님과 함께 제작됩니다.\n콘텐츠 기획, 제작, 운영까지 예린 작가가 맡아 진행을 도와드립니다.\n샘플 이미지들은 기획 외 콘텐츠 디자인 작업물입니다.",
+  "refund": "작업 전 & 결제 7일 이내 100% 환불\n작업 시작 이후 환불 불가",
   "applyOpen": true,
   "applyForm": {
-    "title": "패키지 신청하기",
-    "intro": "연락처를 남겨주시면 담당자가 확인 후 연락드려요.",
+    "title": "월정액 콘텐츠 신청하기",
+    "intro": "한 달에 원하는 만큼의 콘텐츠를 기획, 제작, 운영해드립니다.",
     "questions": [
       {
         "id": "aq_discord",
         "label": "디스코드 ID",
         "type": "short",
-        "required": false,
-        "placeholder": "discord_id",
+        "required": true,
+        "placeholder": "leeyl625 / 없음",
         "options": []
       },
       {
         "id": "aq_message",
         "label": "요청 사항",
         "type": "long",
-        "required": true,
+        "required": false,
         "placeholder": "원하는 컨셉, 희망 일정, 참고 자료 링크 등을 자유롭게 적어주세요.",
         "options": []
       }

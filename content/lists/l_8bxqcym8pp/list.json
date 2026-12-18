@@ -1,5 +1,5 @@
 {
-  "format": 3,
+  "format": 7,
   "id": "l_8bxqcym8pp",
   "kind": "work",
   "name": "프로젝트 작품",
@@ -7,9 +7,14 @@
     {
       "id": "cat_jnxdzhkzau",
       "name": "유튜브"
+    },
+    {
+      "id": "cat_657at5bzp9",
+      "name": "마인크래프트"
     }
   ],
   "order": [
+    "w_h4ok078oab",
     "w_rsc3ll5157"
   ],
   "thumbRatio": "4:3"

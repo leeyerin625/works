@@ -2,7 +2,7 @@
   "format": 7,
   "id": "k_cavdvkc5o4",
   "createdAt": "2026-12-18T17:53:56.314Z",
-  "updatedAt": "2026-12-18T18:45:10.291Z",
+  "updatedAt": "2026-12-18T20:30:43.632Z",
   "hidden": false,
   "deletedAt": null,
   "categoryIds": [],
@@ -130,7 +130,14 @@
   "buttonLabel": "의뢰하기",
   "steps": [],
   "stepsNote": "",
-  "examples": [],
+  "examples": [
+    {
+      "type": "image",
+      "key": "m/2026/12/p7bq1ovaup",
+      "w": 1920,
+      "h": 1080
+    }
+  ],
   "cautions": "기획이 필요하면 의뢰 시 말씀해주세요.\n\n굿즈에 사용된 모든 일러스트는 상업용으로, 굿즈 이외에 상업적 활용이 가능합니다. (상세페이지 제외)",
   "refund": "작업 전 & 결제 7일 이내 100% 환불\n수정 1회 후 70% 환불\n수정 2회 후 환불 불가",
   "applyOpen": true,
