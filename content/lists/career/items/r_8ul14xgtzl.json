@@ -1,14 +1,14 @@
 {
-  "format": 5,
+  "format": 7,
   "id": "r_8ul14xgtzl",
   "createdAt": "2026-12-07T18:29:12.347Z",
-  "updatedAt": "2026-12-15T10:09:23.211Z",
+  "updatedAt": "2026-12-18T17:36:53.609Z",
   "hidden": false,
   "deletedAt": null,
   "categoryIds": [],
   "kind": "career",
   "ym": "2025-04",
-  "title": "버튜버 '김루야'",
+  "title": "버튜버 '김루야' 마인크래프트 팀",
   "desc": "6개월",
   "tag": "마인크래프트 기획"
 }

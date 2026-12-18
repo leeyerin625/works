@@ -1,8 +1,10 @@
 {
-  "format": 5,
+  "format": 7,
   "id": "l_kkwk0j36nc",
   "kind": "package",
   "name": "long-term 프로젝트",
   "categories": [],
-  "order": []
+  "order": [
+    "k_cavdvkc5o4"
+  ]
 }

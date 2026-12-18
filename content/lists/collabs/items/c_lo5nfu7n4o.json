@@ -1,0 +1,17 @@
+{
+  "format": 7,
+  "id": "c_lo5nfu7n4o",
+  "createdAt": "2026-12-18T18:27:04.052Z",
+  "updatedAt": "2026-12-18T18:27:04.052Z",
+  "hidden": false,
+  "deletedAt": null,
+  "categoryIds": [
+    "cat_c3"
+  ],
+  "kind": "collab",
+  "name": "유자차",
+  "avatar": null,
+  "audience": "personal",
+  "benefit": "",
+  "links": []
+}

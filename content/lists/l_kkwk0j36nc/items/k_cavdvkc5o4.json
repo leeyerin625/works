@@ -1,0 +1,186 @@
+{
+  "format": 7,
+  "id": "k_cavdvkc5o4",
+  "createdAt": "2026-12-18T17:53:56.314Z",
+  "updatedAt": "2026-12-18T18:45:10.291Z",
+  "hidden": false,
+  "deletedAt": null,
+  "categoryIds": [],
+  "kind": "package",
+  "name": "굿즈 패키지",
+  "summary": "굿즈 제작의 기획부터 제작까지 함께합니다.",
+  "avatar": null,
+  "banner": null,
+  "members": [
+    {
+      "ref": {
+        "listId": "collabs",
+        "itemId": "c_lo5nfu7n4o"
+      },
+      "name": "",
+      "avatar": null,
+      "url": "",
+      "role": "SD 일러스트"
+    },
+    {
+      "ref": {
+        "listId": "collabs",
+        "itemId": "c_qrhnax4jp3"
+      },
+      "name": "",
+      "avatar": null,
+      "url": "",
+      "role": "LD 일러스트"
+    },
+    {
+      "ref": null,
+      "name": "Yerin",
+      "avatar": {
+        "type": "image",
+        "key": "m/2026/12/ch4u5wa1j1",
+        "w": 1200,
+        "h": 1200
+      },
+      "url": "",
+      "role": "상세페이지 디자인"
+    }
+  ],
+  "tiers": [
+    {
+      "id": "t_3wz1ic73u8",
+      "name": "SD 굿즈 패키지",
+      "price": "준비중입니다.",
+      "note": "SD+상세페이지",
+      "headline": "SD 굿즈 기획부터 상세페이지까지",
+      "desc": "굿즈 제작 어떻게 해야할 지 모르겠다면 굿즈 제작 업체 선정, 상품 기획까지 도와드립니다.\n\n-굿즈 SD, 디자인 제작\n-상세 페이지 디자인",
+      "recommended": false
+    },
+    {
+      "id": "t_gx53m7cd1g",
+      "name": "LD 굿즈 패키지",
+      "price": "준비중입니다.",
+      "note": "LD+상세페이지",
+      "headline": "LD 굿즈 기획부터 상세페이지까지",
+      "desc": "굿즈 제작 어떻게 해야할 지 모르겠다면 굿즈 제작 업체 선정, 상품 기획까지 도와드립니다.\n\n-굿즈 LD, 디자인 제작\n-상세 페이지 디자인",
+      "recommended": false
+    },
+    {
+      "id": "t_fwbif4d62i",
+      "name": "올인원 굿즈 패키지",
+      "price": "준비중입니다.",
+      "note": "SD+LD+상세페이지",
+      "headline": "굿즈 기획부터 상세페이지까지",
+      "desc": "굿즈 제작 어떻게 해야할 지 모르겠다면 굿즈 제작 업체 선정, 상품 기획까지 도와드립니다.\n\n-굿즈 SD,LD,디자인 제작\n-상세 페이지 디자인",
+      "recommended": true
+    }
+  ],
+  "descLabel": "패키지 설명",
+  "rows": [
+    {
+      "id": "pr_6otjdo3vhb",
+      "label": "방송용 이용 가능",
+      "type": "check",
+      "cells": {
+        "t_3wz1ic73u8": "1",
+        "t_gx53m7cd1g": "1",
+        "t_fwbif4d62i": "1"
+      }
+    },
+    {
+      "id": "pr_te92k6zfrp",
+      "label": "상업적 이용 가능",
+      "type": "check",
+      "cells": {
+        "t_3wz1ic73u8": "1",
+        "t_gx53m7cd1g": "1",
+        "t_fwbif4d62i": "1"
+      }
+    },
+    {
+      "id": "pr_zsbm6xpjdh",
+      "label": "작업일",
+      "type": "text",
+      "cells": {
+        "t_3wz1ic73u8": "개수에 따라 상이",
+        "t_gx53m7cd1g": "개수에 따라 상이",
+        "t_fwbif4d62i": "개수에 따라 상이"
+      }
+    },
+    {
+      "id": "pr_3hd5lg5l66",
+      "label": "굿즈 수정 횟수",
+      "type": "text",
+      "cells": {
+        "t_3wz1ic73u8": "2개 당 1회",
+        "t_gx53m7cd1g": "2개 당 1회",
+        "t_fwbif4d62i": "2개 당 1회"
+      }
+    },
+    {
+      "id": "pr_zlixf15p1h",
+      "label": "상세페이지 수정 횟수",
+      "type": "text",
+      "cells": {
+        "t_3wz1ic73u8": "무제한",
+        "t_gx53m7cd1g": "무제한",
+        "t_fwbif4d62i": "무제한"
+      }
+    }
+  ],
+  "buttonLabel": "의뢰하기",
+  "steps": [],
+  "stepsNote": "",
+  "examples": [],
+  "cautions": "기획이 필요하면 의뢰 시 말씀해주세요.\n\n굿즈에 사용된 모든 일러스트는 상업용으로, 굿즈 이외에 상업적 활용이 가능합니다. (상세페이지 제외)",
+  "refund": "작업 전 & 결제 7일 이내 100% 환불\n수정 1회 후 70% 환불\n수정 2회 후 환불 불가",
+  "applyOpen": true,
+  "applyForm": {
+    "title": "굿즈 패키지 신청하기",
+    "intro": "일러스트와 상세페이지 디자인을 함께 받아보실 수 있는 패키지입니다.",
+    "questions": [
+      {
+        "id": "aq_discord",
+        "label": "디스코드 ID",
+        "type": "short",
+        "required": true,
+        "placeholder": "leeyl625 / 없음",
+        "options": []
+      },
+      {
+        "id": "aq_message",
+        "label": "굿즈 기획 도움이 필요하신가요?",
+        "type": "choice",
+        "required": true,
+        "placeholder": "원하는 컨셉, 희망 일정, 참고 자료 링크 등을 자유롭게 적어주세요.",
+        "options": [
+          "네",
+          "아니요"
+        ]
+      },
+      {
+        "id": "aq_9bnjrjiv9s",
+        "label": "원하는 굿즈 개수",
+        "type": "short",
+        "required": false,
+        "placeholder": "ex. 5개",
+        "options": []
+      },
+      {
+        "id": "aq_nhsp34w8uk",
+        "label": "굿즈 상세 설명",
+        "type": "long",
+        "required": false,
+        "placeholder": "원하시는 굿즈 상품 종류와 일러스트, 상세페이지 구상 내용을 적어주세요.",
+        "options": []
+      },
+      {
+        "id": "aq_y2pjgr9kpd",
+        "label": "기타 사항",
+        "type": "short",
+        "required": false,
+        "placeholder": "기타 요청 내용이나 문의 사항을 적어주세요.",
+        "options": []
+      }
+    ]
+  }
+}

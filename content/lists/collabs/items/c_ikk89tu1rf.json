@@ -1,0 +1,17 @@
+{
+  "format": 7,
+  "id": "c_ikk89tu1rf",
+  "createdAt": "2026-12-18T18:46:10.820Z",
+  "updatedAt": "2026-12-18T18:46:10.820Z",
+  "hidden": false,
+  "deletedAt": null,
+  "categoryIds": [
+    "cat_c2"
+  ],
+  "kind": "collab",
+  "name": "이월",
+  "avatar": null,
+  "audience": "personal",
+  "benefit": "",
+  "links": []
+}
