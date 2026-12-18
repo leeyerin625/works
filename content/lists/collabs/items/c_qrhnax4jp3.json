@@ -2,14 +2,30 @@
   "format": 7,
   "id": "c_qrhnax4jp3",
   "createdAt": "2026-12-18T18:27:17.333Z",
-  "updatedAt": "2026-12-18T18:27:17.333Z",
+  "updatedAt": "2026-12-18T23:33:20.638Z",
   "hidden": false,
   "deletedAt": null,
-  "categoryIds": [],
+  "categoryIds": [
+    "cat_c3"
+  ],
   "kind": "collab",
   "name": "라쿤벤더",
-  "avatar": null,
+  "avatar": {
+    "type": "image",
+    "key": "m/2026/12/dgtm9gla7l",
+    "w": 1842,
+    "h": 2400
+  },
   "audience": "personal",
   "benefit": "",
-  "links": []
+  "links": [
+    {
+      "label": "X(트위터)",
+      "url": "https://x.com/Laven_1126"
+    },
+    {
+      "label": "아트머그",
+      "url": "https://artmug.kr/index.php?channel=view&uid=50242"
+    }
+  ]
 }
