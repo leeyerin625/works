@@ -1,5 +1,5 @@
 {
-  "format": 5,
+  "format": 7,
   "id": "notices",
   "kind": "post",
   "name": "공지",
@@ -14,6 +14,7 @@
     }
   ],
   "order": [
+    "n_4ejvkyct2u",
     "n_m52pvhqql1"
   ]
 }
