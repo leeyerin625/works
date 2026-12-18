@@ -5,12 +5,16 @@
   "name": "프로젝트 작품",
   "categories": [
     {
-      "id": "cat_jnxdzhkzau",
-      "name": "유튜브"
+      "id": "cat_657at5bzp9",
+      "name": "마인크래프트 콘텐츠"
     },
     {
-      "id": "cat_657at5bzp9",
-      "name": "마인크래프트"
+      "id": "cat_lj7si5kx5v",
+      "name": "방송 콘텐츠"
+    },
+    {
+      "id": "cat_q1rceklzm3",
+      "name": "유튜브 콘텐츠"
     }
   ],
   "order": [

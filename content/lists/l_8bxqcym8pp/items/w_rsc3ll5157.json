@@ -1,13 +1,11 @@
 {
-  "format": 5,
+  "format": 7,
   "id": "w_rsc3ll5157",
   "createdAt": "2026-12-09T11:54:09.493Z",
   "updatedAt": "2026-12-10T08:11:26.606Z",
   "hidden": false,
   "deletedAt": "2026-12-10T08:11:26.606Z",
-  "categoryIds": [
-    "cat_jnxdzhkzau"
-  ],
+  "categoryIds": [],
   "kind": "work",
   "title": "2024년 놀이광장 절기축제 소개 유튜브 프로젝트",
   "client": "송파어린이문화회관",

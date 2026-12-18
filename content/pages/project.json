@@ -48,6 +48,7 @@
     {
       "id": "row_97lujrim2o",
       "layout": "1",
+      "bg": "black",
       "cells": [
         {
           "id": "b_0o8ma1rjl7",
@@ -74,14 +75,13 @@
               "categoryId": null,
               "sort": "new"
             },
-            "filterBar": false,
+            "filterBar": true,
             "limit": 4,
             "more": "loadMore",
             "open": "detail"
           }
         }
-      ],
-      "bg": "black"
+      ]
     }
   ],
   "shelf": []
