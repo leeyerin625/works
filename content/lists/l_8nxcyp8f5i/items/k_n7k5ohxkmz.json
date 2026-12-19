@@ -2,7 +2,7 @@
   "format": 7,
   "id": "k_n7k5ohxkmz",
   "createdAt": "2026-12-17T04:51:08.360Z",
-  "updatedAt": "2026-12-18T17:55:30.151Z",
+  "updatedAt": "2026-12-19T14:57:54.185Z",
   "hidden": false,
   "deletedAt": null,
   "categoryIds": [],
@@ -50,7 +50,7 @@
       "id": "t_8y230g7dqu",
       "name": "버튜버 브랜딩 패키지",
       "price": "300,000원",
-      "note": "데뷔용 가능",
+      "note": "최대 14일 이내 완성",
       "headline": "버튜버로 브랜딩을 탄탄하게 다지고 싶다면?",
       "desc": "[예린 작가]\n-세계관 설정, 방송 컨설팅\n-메인 콘텐츠 기획, 제작\n-로고\n\n[Chesha 작가]\n-콘텐츠 PPT\n\n[하쥐 작가]\n- 패널 4종",
       "recommended": false
@@ -59,7 +59,7 @@
       "id": "t_v5ioibthjn",
       "name": "버튜버 디자인 패키지",
       "price": "650,000원",
-      "note": "데뷔용 가능",
+      "note": "최대 14일 이내 완성",
       "headline": "버튜버의 필수 디자인들을 빠르게 받아보세요!",
       "desc": "[예린 작가]\n-로고\n-데뷔 홍보 포스터\n-쇼츠틀 or 다시보기틀\n\n[Chesha 작가]\n-로딩 화면 영상\n-방송 화면 영상\n-데뷔 PPT\n\n[하쥐 작가]\n-RT포스터 4장\n-패널 4종\n-방송 일정표",
       "recommended": false
@@ -68,7 +68,7 @@
       "id": "t_we8egugghx",
       "name": "버튜버 컨설팅 패키지",
       "price": "750,000원",
-      "note": "데뷔용 가능",
+      "note": "최대 14일 이내 완성",
       "headline": "버튜버 준비부터 데뷔까지 함께합니다.",
       "desc": "[예린 작가]\n-세계관 설정, 방송 컨설팅\n-메인 콘텐츠 기획, 제작\n-로고\n-데뷔 홍보 포스터\n-쇼츠틀 or 다시보기틀\n\n[Chesha 작가]\n-로딩 화면 영상\n-방송 화면 영상\n-데뷔 PPT\n\n[하쥐 작가]\n-RT포스터 4장\n-패널 4종\n-방송 일정표",
       "recommended": true

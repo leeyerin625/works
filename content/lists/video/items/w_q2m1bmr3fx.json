@@ -1,0 +1,31 @@
+{
+  "format": 7,
+  "id": "w_q2m1bmr3fx",
+  "createdAt": "2026-12-19T15:02:53.945Z",
+  "updatedAt": "2026-12-19T15:02:53.945Z",
+  "hidden": false,
+  "deletedAt": null,
+  "categoryIds": [
+    "cat_xgvruumfwy"
+  ],
+  "kind": "work",
+  "title": "우리 집에 초대할게~💌 어서와!",
+  "client": "mint민트",
+  "audience": "personal",
+  "date": "2026-12-15",
+  "thumb": null,
+  "gallery": [
+    {
+      "type": "youtube",
+      "id": "31e6lwcMR8A",
+      "url": "https://youtu.be/31e6lwcMR8A?si=oBeaBKcMf2ERDrfD"
+    }
+  ],
+  "scope": "",
+  "body": {
+    "blocks": []
+  },
+  "duration": "",
+  "heroVideo": null,
+  "link": ""
+}
