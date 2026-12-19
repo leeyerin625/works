@@ -2,7 +2,7 @@
   "format": 7,
   "id": "c_ikk89tu1rf",
   "createdAt": "2026-12-18T18:46:10.820Z",
-  "updatedAt": "2026-12-18T18:46:10.820Z",
+  "updatedAt": "2026-12-19T14:47:03.256Z",
   "hidden": false,
   "deletedAt": null,
   "categoryIds": [
@@ -10,8 +10,18 @@
   ],
   "kind": "collab",
   "name": "이월",
-  "avatar": null,
+  "avatar": {
+    "type": "image",
+    "key": "m/2026/12/dkmm4t4jz9",
+    "w": 500,
+    "h": 500
+  },
   "audience": "personal",
   "benefit": "",
-  "links": []
+  "links": [
+    {
+      "label": "노션",
+      "url": "https://zany-record-f61.notion.site/eeworiee-256676344b4c80989faec6a2d55fec05"
+    }
+  ]
 }
