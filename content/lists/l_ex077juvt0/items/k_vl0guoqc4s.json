@@ -2,7 +2,7 @@
   "format": 9,
   "id": "k_vl0guoqc4s",
   "createdAt": "2026-12-17T16:15:28.714Z",
-  "updatedAt": "2026-12-20T18:03:33.648Z",
+  "updatedAt": "2026-12-20T19:17:01.898Z",
   "hidden": false,
   "deletedAt": null,
   "categoryIds": [],
@@ -197,7 +197,9 @@
       "label": "상업적 이용 가능",
       "type": "check",
       "cells": {
-        "t_er32tg6mg2": "1"
+        "t_er32tg6mg2": "1",
+        "t_e3cxtazp4w": "1",
+        "t_aythflvhkp": "1"
       }
     },
     {

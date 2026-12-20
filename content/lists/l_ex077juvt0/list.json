@@ -1,8 +1,8 @@
 {
-  "format": 7,
+  "format": 9,
   "id": "l_ex077juvt0",
   "kind": "package",
-  "name": "방송영상",
+  "name": "방송영상 패키지",
   "categories": [],
   "order": [
     "k_vl0guoqc4s"

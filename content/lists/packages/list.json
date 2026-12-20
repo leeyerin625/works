@@ -1,8 +1,8 @@
 {
-  "format": 6,
+  "format": 9,
   "id": "packages",
   "kind": "package",
-  "name": "패키지",
+  "name": "커버곡 패키지",
   "categories": [],
   "order": [
     "k_c1t5hjwlos",
