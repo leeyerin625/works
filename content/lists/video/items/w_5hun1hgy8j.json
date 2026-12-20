@@ -1,8 +1,8 @@
 {
-  "format": 5,
+  "format": 9,
   "id": "w_5hun1hgy8j",
   "createdAt": "2026-12-08T07:52:59.860Z",
-  "updatedAt": "2026-12-15T21:46:30.321Z",
+  "updatedAt": "2026-12-20T16:14:23.207Z",
   "hidden": false,
   "deletedAt": null,
   "categoryIds": [
@@ -27,5 +27,6 @@
   },
   "duration": "",
   "heroVideo": null,
-  "link": "https://youtu.be/1phVWTnsgiA?si=sVcD5pAEQ8_tiSQJ"
+  "link": "https://youtu.be/1phVWTnsgiA?si=sVcD5pAEQ8_tiSQJ",
+  "menus": []
 }

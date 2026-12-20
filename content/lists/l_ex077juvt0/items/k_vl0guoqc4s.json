@@ -1,8 +1,8 @@
 {
-  "format": 7,
+  "format": 9,
   "id": "k_vl0guoqc4s",
   "createdAt": "2026-12-17T16:15:28.714Z",
-  "updatedAt": "2026-12-19T14:46:14.000Z",
+  "updatedAt": "2026-12-20T16:19:38.751Z",
   "hidden": false,
   "deletedAt": null,
   "categoryIds": [],
@@ -43,7 +43,62 @@
       "note": "",
       "headline": "영상 제작에 필요한 소스들만 모아보세요.",
       "desc": "-자막바\n-다시보기 틀\n-쇼츠 틀\n-캐릭터 맞춤 꾸밈 요소\n-전용 자막 세트",
-      "recommended": false
+      "recommended": false,
+      "form": {
+        "title": "방송영상 패키지 신청하기",
+        "intro": "방송영상 제작을 위한 패키지입니다.",
+        "questions": [
+          {
+            "id": "aq_discord",
+            "label": "디스코드 ID",
+            "type": "short",
+            "required": false,
+            "placeholder": "leeyl625 / 없음",
+            "options": []
+          },
+          {
+            "id": "aq_message",
+            "label": "요청 사항",
+            "type": "long",
+            "required": true,
+            "placeholder": "원하는 컨셉, 희망 일정, 참고 자료 링크 등을 자유롭게 적어주세요.",
+            "options": []
+          },
+          {
+            "id": "aq_aelb4stv0k",
+            "label": "희망 정기 작업 요일 (정기 패키지만 해당)",
+            "type": "multi",
+            "required": false,
+            "placeholder": "",
+            "options": [
+              "월",
+              "화",
+              "수",
+              "목",
+              "금",
+              "토",
+              "일"
+            ]
+          },
+          {
+            "id": "aq_eq5961g2pl",
+            "label": "쇼츠 추가 개수",
+            "type": "choice",
+            "required": true,
+            "placeholder": "",
+            "options": [
+              "0개",
+              "1개",
+              "2개",
+              "3개",
+              "4개",
+              "5개",
+              "6개 이상",
+              "영상 확인 후 추가 요청"
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "t_e3cxtazp4w",
@@ -52,7 +107,62 @@
       "note": "썸네일 포함 금액",
       "headline": "빠르게 영상과 썸네일이 필요해요!",
       "desc": "7일 이내로 빠르게 영상편집과 썸네일을 제작해드립니다.\n\n영상에 필요한 소스들은 제공해주셔야 합니다.\n\n원본영상 3시간 기준 8분짜리 편집영상으로 제작 가능합니다.\n\n(쇼츠 추가 시 최대 70초 1개 당 1.5만원 추가됩니다.)",
-      "recommended": false
+      "recommended": false,
+      "form": {
+        "title": "방송영상 패키지 신청하기",
+        "intro": "방송영상 제작을 위한 패키지입니다.",
+        "questions": [
+          {
+            "id": "aq_discord",
+            "label": "디스코드 ID",
+            "type": "short",
+            "required": false,
+            "placeholder": "leeyl625 / 없음",
+            "options": []
+          },
+          {
+            "id": "aq_message",
+            "label": "요청 사항",
+            "type": "long",
+            "required": true,
+            "placeholder": "원하는 컨셉, 희망 일정, 참고 자료 링크 등을 자유롭게 적어주세요.",
+            "options": []
+          },
+          {
+            "id": "aq_aelb4stv0k",
+            "label": "희망 정기 작업 요일 (정기 패키지만 해당)",
+            "type": "multi",
+            "required": false,
+            "placeholder": "",
+            "options": [
+              "월",
+              "화",
+              "수",
+              "목",
+              "금",
+              "토",
+              "일"
+            ]
+          },
+          {
+            "id": "aq_eq5961g2pl",
+            "label": "쇼츠 추가 개수",
+            "type": "choice",
+            "required": true,
+            "placeholder": "",
+            "options": [
+              "0개",
+              "1개",
+              "2개",
+              "3개",
+              "4개",
+              "5개",
+              "6개 이상",
+              "영상 확인 후 추가 요청"
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "t_aythflvhkp",
@@ -61,7 +171,62 @@
       "note": "썸네일 포함 금액",
       "headline": "필요한 소스와 영상 작업을 한번에!",
       "desc": "주기적으로 정해진 요일에 영상 완성본을 받아보실 수 있습니다.\n\n영상에 필요한 소스들은 직접 제작하여 작업합니다.\n\n원본영상 3시간 기준 8분짜리 편집영상으로 제작 가능합니다.\n\n(쇼츠 추가 시 최대 70초 1개 당 1.5만원 추가됩니다.)",
-      "recommended": true
+      "recommended": true,
+      "form": {
+        "title": "방송영상 패키지 신청하기",
+        "intro": "방송영상 제작을 위한 패키지입니다.",
+        "questions": [
+          {
+            "id": "aq_discord",
+            "label": "디스코드 ID",
+            "type": "short",
+            "required": false,
+            "placeholder": "leeyl625 / 없음",
+            "options": []
+          },
+          {
+            "id": "aq_message",
+            "label": "요청 사항",
+            "type": "long",
+            "required": true,
+            "placeholder": "원하는 컨셉, 희망 일정, 참고 자료 링크 등을 자유롭게 적어주세요.",
+            "options": []
+          },
+          {
+            "id": "aq_aelb4stv0k",
+            "label": "희망 정기 작업 요일 (정기 패키지만 해당)",
+            "type": "multi",
+            "required": false,
+            "placeholder": "",
+            "options": [
+              "월",
+              "화",
+              "수",
+              "목",
+              "금",
+              "토",
+              "일"
+            ]
+          },
+          {
+            "id": "aq_eq5961g2pl",
+            "label": "쇼츠 추가 개수",
+            "type": "choice",
+            "required": true,
+            "placeholder": "",
+            "options": [
+              "0개",
+              "1개",
+              "2개",
+              "3개",
+              "4개",
+              "5개",
+              "6개 이상",
+              "영상 확인 후 추가 요청"
+            ]
+          }
+        ]
+      }
     }
   ],
   "descLabel": "패키지 설명",
@@ -110,22 +275,14 @@
   "stepsNote": "",
   "examples": [
     {
-      "type": "image",
-      "key": "m/2026/12/obgs4p5p64",
-      "w": 1000,
-      "h": 560
+      "type": "youtube",
+      "id": "Bx5XNwn7oS0",
+      "url": "https://www.youtube.com/shorts/Bx5XNwn7oS0"
     },
     {
-      "type": "image",
-      "key": "m/2026/12/bm7r3k080o",
-      "w": 1000,
-      "h": 560
-    },
-    {
-      "type": "image",
-      "key": "m/2026/12/06x83o4332",
-      "w": 1000,
-      "h": 560
+      "type": "youtube",
+      "id": "BT9_yU_Gl0k",
+      "url": "https://www.youtube.com/shorts/BT9_yU_Gl0k"
     }
   ],
   "cautions": "모든 작업은 선결제로 진행됩니다.\n원본 영상만 보내주시면 편집점 및 컷편집부터 작업해드립니다.\n단건, 정기 패키지 신청 시 쇼츠 추가가 가능합니다.\n일러스트 썸네일은 그리지 않으며, 디자인 썸네일을 제작해 드립니다.\n요청 시 AI를 활용하여 썸네일 일러스트 생성도 가능합니다.",

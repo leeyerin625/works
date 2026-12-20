@@ -1,8 +1,8 @@
 {
-  "format": 7,
+  "format": 9,
   "id": "w_q2m1bmr3fx",
   "createdAt": "2026-12-19T15:02:53.945Z",
-  "updatedAt": "2026-12-19T15:02:53.945Z",
+  "updatedAt": "2026-12-20T16:09:03.431Z",
   "hidden": false,
   "deletedAt": null,
   "categoryIds": [
@@ -27,5 +27,11 @@
   },
   "duration": "",
   "heroVideo": null,
-  "link": ""
+  "link": "",
+  "menus": [
+    {
+      "listId": "l_ex077juvt0",
+      "itemId": "k_vl0guoqc4s"
+    }
+  ]
 }

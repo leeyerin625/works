@@ -1,14 +1,14 @@
 {
-  "format": 7,
+  "format": 9,
   "id": "k_cavdvkc5o4",
   "createdAt": "2026-12-18T17:53:56.314Z",
-  "updatedAt": "2026-12-18T23:49:51.559Z",
+  "updatedAt": "2026-12-20T16:58:29.144Z",
   "hidden": false,
   "deletedAt": null,
   "categoryIds": [],
   "kind": "package",
   "name": "굿즈 패키지",
-  "summary": "굿즈 제작의 기획부터 제작까지 함께합니다.",
+  "summary": "굿즈 기획부터 제작까지! 모든 일러스트는 굿즈 외 상업적 활용이 가능합니다.",
   "avatar": null,
   "banner": null,
   "members": [
@@ -49,11 +49,60 @@
     {
       "id": "t_3wz1ic73u8",
       "name": "SD 굿즈 패키지",
-      "price": "준비중입니다.",
+      "price": "150,000~",
       "note": "SD+상세페이지",
       "headline": "SD 굿즈 기획부터 상세페이지까지",
-      "desc": "굿즈 제작 어떻게 해야할 지 모르겠다면 굿즈 제작 업체 선정, 상품 기획까지 도와드립니다.\n\n-굿즈 SD, 디자인 제작\n-상세 페이지 디자인\n\n[SD 일러스트 + 상세페이지]\n",
-      "recommended": false
+      "desc": "굿즈 제작 어떻게 해야할 지 모르겠다면 굿즈 제작 업체 선정, 상품 기획까지 도와드립니다.\n\n-굿즈 SD 전신, 디자인 제작\n-상세 페이지 디자인\n\n배경 추가ㅣ1만원\n팬캐릭터 추가ㅣ1만원",
+      "recommended": false,
+      "form": {
+        "title": "굿즈 패키지 신청하기",
+        "intro": "일러스트와 상세페이지 디자인을 함께 받아보실 수 있는 패키지입니다.",
+        "questions": [
+          {
+            "id": "aq_discord",
+            "label": "디스코드 ID",
+            "type": "short",
+            "required": true,
+            "placeholder": "leeyl625 / 없음",
+            "options": []
+          },
+          {
+            "id": "aq_message",
+            "label": "굿즈 기획 도움이 필요하신가요?",
+            "type": "choice",
+            "required": true,
+            "placeholder": "원하는 컨셉, 희망 일정, 참고 자료 링크 등을 자유롭게 적어주세요.",
+            "options": [
+              "네",
+              "아니요"
+            ]
+          },
+          {
+            "id": "aq_9bnjrjiv9s",
+            "label": "원하는 굿즈 개수",
+            "type": "short",
+            "required": false,
+            "placeholder": "ex. 5개",
+            "options": []
+          },
+          {
+            "id": "aq_nhsp34w8uk",
+            "label": "굿즈 상세 설명",
+            "type": "long",
+            "required": false,
+            "placeholder": "원하시는 굿즈 상품 종류와 일러스트, 상세페이지 구상 내용을 적어주세요.",
+            "options": []
+          },
+          {
+            "id": "aq_y2pjgr9kpd",
+            "label": "기타 사항",
+            "type": "short",
+            "required": false,
+            "placeholder": "기타 요청 내용이나 문의 사항을 적어주세요.",
+            "options": []
+          }
+        ]
+      }
     },
     {
       "id": "t_gx53m7cd1g",
@@ -61,17 +110,115 @@
       "price": "200,000~",
       "note": "LD+상세페이지",
       "headline": "LD 굿즈 기획부터 상세페이지까지",
-      "desc": "굿즈 제작 어떻게 해야할 지 모르겠다면 굿즈 제작 업체 선정, 상품 기획까지 도와드립니다.\n\n-굿즈 LD, 디자인 제작\n-상세 페이지 디자인\n\n[LD일러스트 + 상세페이지]\n두상ㅣ200,000원\n흉상ㅣ280,000원\n반신ㅣ340,000원\n전신ㅣ400,000원\n배경ㅣ80,000원",
-      "recommended": false
+      "desc": "굿즈 제작 어떻게 해야할 지 모르겠다면 굿즈 제작 업체 선정, 상품 기획까지 도와드립니다.\n\n-굿즈 LD, 디자인 제작\n-상세 페이지 디자인\n\n[LD일러스트 + 상세페이지]\n두상ㅣ20만원\n흉상ㅣ28만원\n반신ㅣ34만원\n전신ㅣ40만원\n배경ㅣ8만원",
+      "recommended": false,
+      "form": {
+        "title": "굿즈 패키지 신청하기",
+        "intro": "일러스트와 상세페이지 디자인을 함께 받아보실 수 있는 패키지입니다.",
+        "questions": [
+          {
+            "id": "aq_discord",
+            "label": "디스코드 ID",
+            "type": "short",
+            "required": true,
+            "placeholder": "leeyl625 / 없음",
+            "options": []
+          },
+          {
+            "id": "aq_message",
+            "label": "굿즈 기획 도움이 필요하신가요?",
+            "type": "choice",
+            "required": true,
+            "placeholder": "원하는 컨셉, 희망 일정, 참고 자료 링크 등을 자유롭게 적어주세요.",
+            "options": [
+              "네",
+              "아니요"
+            ]
+          },
+          {
+            "id": "aq_9bnjrjiv9s",
+            "label": "원하는 굿즈 개수",
+            "type": "short",
+            "required": false,
+            "placeholder": "ex. 5개",
+            "options": []
+          },
+          {
+            "id": "aq_nhsp34w8uk",
+            "label": "굿즈 상세 설명",
+            "type": "long",
+            "required": false,
+            "placeholder": "원하시는 굿즈 상품 종류와 일러스트, 상세페이지 구상 내용을 적어주세요.",
+            "options": []
+          },
+          {
+            "id": "aq_y2pjgr9kpd",
+            "label": "기타 사항",
+            "type": "short",
+            "required": false,
+            "placeholder": "기타 요청 내용이나 문의 사항을 적어주세요.",
+            "options": []
+          }
+        ]
+      }
     },
     {
       "id": "t_fwbif4d62i",
       "name": "올인원 굿즈 패키지",
-      "price": "준비중입니다.",
+      "price": "350,000~",
       "note": "SD+LD+상세페이지",
       "headline": "굿즈 기획부터 상세페이지까지",
-      "desc": "굿즈 제작 어떻게 해야할 지 모르겠다면 굿즈 제작 업체 선정, 상품 기획까지 도와드립니다.\n\n-굿즈 SD,LD,디자인 제작\n-상세 페이지 디자인\n\n[LD일러스트 + 상세페이지]\n두상ㅣ200,000원\n흉상ㅣ280,000원\n반신ㅣ340,000원\n전신ㅣ400,000원\n배경ㅣ80,000원",
-      "recommended": true
+      "desc": "굿즈 제작 어떻게 해야할 지 모르겠다면 굿즈 제작 업체 선정, 상품 기획까지 도와드립니다.\n\n-굿즈 SD,LD,디자인 제작\n-상세 페이지 디자인\n\n[SD일러스트 + 상세페이지]\n기본 전신ㅣ15만원\n배경 추가ㅣ1만원\n팬캐릭터 추가ㅣ1만원\n\n[LD일러스트 + 상세페이지]\n두상ㅣ20만원\n흉상ㅣ28만원\n반신ㅣ34만원\n전신ㅣ40만원\n배경ㅣ8만원",
+      "recommended": true,
+      "form": {
+        "title": "굿즈 패키지 신청하기",
+        "intro": "일러스트와 상세페이지 디자인을 함께 받아보실 수 있는 패키지입니다.",
+        "questions": [
+          {
+            "id": "aq_discord",
+            "label": "디스코드 ID",
+            "type": "short",
+            "required": true,
+            "placeholder": "leeyl625 / 없음",
+            "options": []
+          },
+          {
+            "id": "aq_message",
+            "label": "굿즈 기획 도움이 필요하신가요?",
+            "type": "choice",
+            "required": true,
+            "placeholder": "원하는 컨셉, 희망 일정, 참고 자료 링크 등을 자유롭게 적어주세요.",
+            "options": [
+              "네",
+              "아니요"
+            ]
+          },
+          {
+            "id": "aq_9bnjrjiv9s",
+            "label": "원하는 굿즈 개수",
+            "type": "short",
+            "required": false,
+            "placeholder": "ex. 5개",
+            "options": []
+          },
+          {
+            "id": "aq_nhsp34w8uk",
+            "label": "굿즈 상세 설명",
+            "type": "long",
+            "required": false,
+            "placeholder": "원하시는 굿즈 상품 종류와 일러스트, 상세페이지 구상 내용을 적어주세요.",
+            "options": []
+          },
+          {
+            "id": "aq_y2pjgr9kpd",
+            "label": "기타 사항",
+            "type": "short",
+            "required": false,
+            "placeholder": "기타 요청 내용이나 문의 사항을 적어주세요.",
+            "options": []
+          }
+        ]
+      }
     }
   ],
   "descLabel": "패키지 설명",
@@ -131,6 +278,12 @@
   "steps": [],
   "stepsNote": "",
   "examples": [
+    {
+      "type": "image",
+      "key": "m/2026/12/awtze44mw3",
+      "w": 1920,
+      "h": 1080
+    },
     {
       "type": "image",
       "key": "m/2026/12/pps79pheqe",

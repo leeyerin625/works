@@ -1,8 +1,8 @@
 {
-  "format": 5,
+  "format": 9,
   "id": "w_4arcdctigf",
   "createdAt": "2026-12-08T07:42:01.908Z",
-  "updatedAt": "2026-12-15T21:45:47.713Z",
+  "updatedAt": "2026-12-20T16:12:35.519Z",
   "hidden": false,
   "deletedAt": null,
   "categoryIds": [
@@ -27,5 +27,11 @@
   },
   "duration": "",
   "heroVideo": null,
-  "link": "https://youtu.be/6Q2eSbgdHU0?si=BJuUuU9si-ZQbVf_"
+  "link": "https://youtu.be/6Q2eSbgdHU0?si=BJuUuU9si-ZQbVf_",
+  "menus": [
+    {
+      "listId": "l_ex077juvt0",
+      "itemId": "k_vl0guoqc4s"
+    }
+  ]
 }

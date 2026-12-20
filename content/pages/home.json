@@ -1,8 +1,9 @@
 {
-  "format": 7,
+  "format": 9,
   "id": "home",
   "slug": "",
   "title": "Home",
+  "kind": "basic",
   "showInMenu": false,
   "seo": {
     "image": null
@@ -103,10 +104,6 @@
               {
                 "listId": "design",
                 "itemId": "w_pjo0diq343"
-              },
-              {
-                "listId": "design",
-                "itemId": "w_a64r3a8hy2"
               },
               {
                 "listId": "design",
@@ -532,7 +529,7 @@
         "title": {
           "c": [
             {
-              "t": "long-term 프로젝트"
+              "t": "굿즈 패키지"
             }
           ]
         },

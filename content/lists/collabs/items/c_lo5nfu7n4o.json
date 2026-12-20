@@ -1,8 +1,8 @@
 {
-  "format": 7,
+  "format": 9,
   "id": "c_lo5nfu7n4o",
   "createdAt": "2026-12-18T18:27:04.052Z",
-  "updatedAt": "2026-12-18T18:27:04.052Z",
+  "updatedAt": "2026-12-20T15:54:43.790Z",
   "hidden": false,
   "deletedAt": null,
   "categoryIds": [
@@ -10,8 +10,26 @@
   ],
   "kind": "collab",
   "name": "유자차",
-  "avatar": null,
+  "avatar": {
+    "type": "image",
+    "key": "m/2026/12/lu9shbsc61",
+    "w": 400,
+    "h": 400
+  },
   "audience": "personal",
   "benefit": "",
-  "links": []
+  "links": [
+    {
+      "label": "노션",
+      "url": "https://yuzucha030.notion.site/"
+    },
+    {
+      "label": "X(트위터)",
+      "url": "https://x.com/YUZUCHA_030"
+    },
+    {
+      "label": "VGEN",
+      "url": "https://vgen.co/YuzudesuOWO"
+    }
+  ]
 }
