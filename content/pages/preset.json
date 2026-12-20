@@ -141,7 +141,7 @@
               "categoryId": null,
               "sort": "manual"
             },
-            "filterBar": true,
+            "filterBar": false,
             "limit": 0,
             "more": "none",
             "open": "detail"
@@ -184,7 +184,7 @@
               "categoryId": null,
               "sort": "manual"
             },
-            "filterBar": true,
+            "filterBar": false,
             "limit": 0,
             "more": "none",
             "open": "detail"
