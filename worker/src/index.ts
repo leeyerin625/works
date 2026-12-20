@@ -9,11 +9,12 @@
 import { corsHeaders, isAllowedOrigin, preflightHeaders } from "./cors";
 import {
   cleanupOldRows,
-  cleanupReviews,
   countApplications,
   countPendingReviews,
   deleteApplication,
+  deleteReviews,
   deleteSetting,
+  findExpiredReviews,
   getApplication,
   getSetting,
   insertApplication,
@@ -274,8 +275,10 @@ async function runCleanup(env: Env, now = Date.now()): Promise<void> {
     `정기 정리 완료: 신청서 ${removed.applications}건(보관 ${days}일), 신청 횟수 기록 ${removed.rateLimits}건 삭제`,
   );
   try {
-    const ids = await cleanupReviews(env.DB, new Date(now - PUBLISHED_REVIEW_KEEP_MS).toISOString(), applicationsBefore);
+    const ids = await findExpiredReviews(env.DB, new Date(now - PUBLISHED_REVIEW_KEEP_MS).toISOString(), applicationsBefore);
+    // 사진을 먼저 지운다: 실패하면 행이 남아 있어서 다음 정리 때 다시 시도한다 (행만 지워지고 사진이 남지 않게)
     await cleanupReviewImages(env, ids);
+    await deleteReviews(env.DB, ids);
     console.log(`후기 정리 완료: ${ids.length}건 삭제`);
   } catch (err) {
     console.error("후기 정리 중 오류:", err);

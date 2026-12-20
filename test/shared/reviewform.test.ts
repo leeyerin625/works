@@ -161,6 +161,40 @@ describe('후기 쓰기 창', () => {
     expect(imgs.map((f) => f.name)).toEqual(['review-1.jpg', 'review-2.jpg']);
   });
 
+  it('확인 칸을 불러오지 못하면 그 자리에 안내하고, 보내기를 눌러도 같은 안내 (보내지 않음)', async () => {
+    (window as any).turnstile.render = (_el: HTMLElement, o: Record<string, () => void>) => {
+      setTimeout(() => o['error-callback']!(), 0);
+      return 'w1';
+    };
+    const el = mount();
+    await flush();
+    const msg = '확인 칸을 불러오지 못했어요. 광고 차단을 잠시 끄거나 다른 브라우저에서 다시 열어 주세요.';
+    expect(el.textContent).toContain(msg);
+    await fillValid(el);
+    await submit(el);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(el.textContent).not.toContain('잠시 기다려 주세요');
+    expect(el.textContent).toContain(msg);
+  });
+
+  it('확인 칸이 오류 뒤 다시 시도해 성공하면 안내가 사라지고 보낼 수 있다', async () => {
+    (window as any).turnstile.render = (_el: HTMLElement, o: Record<string, (t?: string) => void>) => {
+      setTimeout(() => o['error-callback']!(), 0);
+      setTimeout(() => o.callback!('tok2'), 5);
+      return 'w1';
+    };
+    const el = mount();
+    await flush();
+    await act(async () => {
+      await wait(10);
+    });
+    expect(el.textContent).not.toContain('확인 칸을 불러오지 못했어요');
+    await fillValid(el);
+    respond(200, { ok: true });
+    await submit(el);
+    expect((fetchMock.mock.calls[0]![1].body as FormData).get('turnstileToken')).toBe('tok2');
+  });
+
   it('긴 추적 꼬리표(?fbclid=…)로 들어와도 page는 경로만 보내 거절되지 않는다', async () => {
     const before = location.href;
     history.replaceState(null, '', '/review?fbclid=' + 'x'.repeat(300));

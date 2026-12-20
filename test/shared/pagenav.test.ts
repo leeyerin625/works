@@ -105,6 +105,60 @@ describe('PageNav', () => {
     expect(btns()).toEqual([null, 'true']);
   });
 
+  describe('페이지 끝', () => {
+    const setScroll = (scrollY: number, scrollHeight: number) => {
+      Object.defineProperty(window, 'scrollY', { value: scrollY, configurable: true });
+      Object.defineProperty(window, 'innerHeight', { value: 800, configurable: true });
+      Object.defineProperty(document.documentElement, 'scrollHeight', { value: scrollHeight, configurable: true });
+    };
+    const current = (el: HTMLElement) => el.querySelector('[aria-current="true"]')?.textContent;
+    const scroll = async () =>
+      act(async () => {
+        window.dispatchEvent(new Event('scroll'));
+        await wait();
+      });
+    afterEach(() => {
+      setScroll(0, 0);
+      vi.restoreAllMocks();
+    });
+
+    it('문서 끝까지 내리면 화면에 보이는 마지막 항목을 강조한다', async () => {
+      // 마지막 두 줄이 짧아서 위 끝이 헤더 아래까지 올라오지 못한다
+      addRowEls([-1500, -600, 300, 550]);
+      setScroll(2000, 2800);
+      const el = mount(menuPage(['공지', '굿즈 패키지', 'Contact', '협업']));
+      await scroll();
+      expect(current(el)).toBe('협업');
+    });
+
+    it('스크롤이 없는 짧은 페이지에서는 첫 항목 그대로', async () => {
+      addRowEls([0, 300]);
+      setScroll(0, 800);
+      const el = mount(menuPage(['공지', 'Contact']));
+      await scroll();
+      expect(current(el)).toBe('공지');
+    });
+
+    it('페이지 끝에서도 누른 항목을 유지하고, 위로 스크롤하면 다시 위치로 계산한다', async () => {
+      addRowEls([-1500, -600, 300, 550]);
+      setScroll(2000, 2800);
+      window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
+      const el = mount(menuPage(['공지', '굿즈 패키지', 'Contact', '협업']));
+      act(() => el.querySelectorAll<HTMLButtonElement>('.pnav__it')[2]!.click());
+      await scroll();
+      expect(current(el)).toBe('Contact');
+      // 스크롤 애니메이션이 끝난 뒤에도 끝에 머물러 있고 그 줄이 보이면 그대로
+      const now = Date.now();
+      vi.spyOn(Date, 'now').mockReturnValue(now + 5000);
+      await scroll();
+      expect(current(el)).toBe('Contact');
+      // 사용자가 위로 올리면 위치로 계산
+      setScroll(1200, 2800);
+      await scroll();
+      expect(current(el)).toBe('굿즈 패키지');
+    });
+  });
+
   it('마우스 · 터치로 눌러 이동하면 버튼 포커스를 풀어 박스가 펼친 채 남지 않는다 (키보드는 포커스 유지)', () => {
     addRowEls([0, 900]);
     window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;

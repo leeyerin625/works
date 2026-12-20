@@ -12,6 +12,9 @@ declare global {
   }
 }
 
+/** 확인 칸을 불러오지 못했을 때(광고 차단 · 일부 앱 안 브라우저) 칸 자리에 보이는 안내 */
+export const TURNSTILE_FAIL = '확인 칸을 불러오지 못했어요. 광고 차단을 잠시 끄거나 다른 브라우저에서 다시 열어 주세요.';
+
 let turnstileLoading: Promise<void> | null = null;
 export function loadTurnstile(): Promise<void> {
   if (window.turnstile) return Promise.resolve();
@@ -50,7 +53,11 @@ export function useTurnstile(ref: RefObject<HTMLElement>, siteKey: string, enabl
           sitekey: siteKey,
           theme: 'dark',
           language: 'ko',
-          callback: (t: string) => alive && setToken(t),
+          callback: (t: string) => {
+            if (!alive) return;
+            setToken(t);
+            setError(false);
+          },
           'expired-callback': () => alive && setToken(''),
           'error-callback': () => {
             if (!alive) return;

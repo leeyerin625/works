@@ -247,7 +247,7 @@ export function buildReviewMail(r: ReviewForMail): NotificationContent {
   const excerpt = chars.length > 200 ? `${chars.slice(0, 200).join("")}…` : r.body;
   const received = formatKst(r.createdAt);
   const lines = [
-    "새 후기가 들어왔어요. 편집기의 받은 신청서 · 후기 창에서 확인하고 공개할 수 있어요.",
+    "새 후기가 들어왔어요. 편집기의 받은 편지함에서 확인하고 공개할 수 있어요.",
     "",
     `닉네임: ${r.name}`,
     `메뉴: ${r.menuName ?? "-"}`,
@@ -268,7 +268,7 @@ export function buildReviewMail(r: ReviewForMail): NotificationContent {
 <div style="font-size:20px;font-weight:700;color:#ffffff;margin-top:6px;">${e(r.name)}</div>
 <div style="font-size:14px;color:#a9b0bb;margin-top:8px;">메뉴 ${e(r.menuName ?? "-")} · 사진 ${r.imageCount}장 · ${e(received)}</div>
 <div style="margin-top:16px;background:#14161a;border:1px solid #2c3038;border-radius:8px;padding:14px 16px;font-size:14px;line-height:1.7;word-break:break-word;">${e(excerpt).replace(/\r?\n/g, "<br>")}</div>
-<div style="margin-top:16px;font-size:13px;color:#a9b0bb;">편집기의 받은 신청서 · 후기 창에서 확인하고 공개할 수 있어요.<br><span style="color:#6f7682;">후기 번호 ${e(r.id)}</span></div>
+<div style="margin-top:16px;font-size:13px;color:#a9b0bb;">편집기의 받은 편지함에서 확인하고 공개할 수 있어요.<br><span style="color:#6f7682;">후기 번호 ${e(r.id)}</span></div>
 </div>
 </body>
 </html>`;

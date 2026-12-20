@@ -21,7 +21,7 @@ import { Btn, IconBtn, Img } from './ui';
 import { Icon } from './Icon';
 import { copyText } from '../blocks/basic';
 import { useEscape } from './modals';
-import { useTurnstile } from './turnstile';
+import { TURNSTILE_FAIL, useTurnstile } from './turnstile';
 
 const PRIVACY = '수집 항목: 이름, 이메일, 신청서에 적은 내용 · 목적: 신청 확인과 연락 · 보관: 1년';
 
@@ -43,7 +43,7 @@ export function ApplyForm({ target, onClose }: { target: ApplyTarget; onClose: (
   const [failReason, setFailReason] = useState('');
   const [copied, setCopied] = useState(false);
   const tsRef = useRef<HTMLDivElement>(null);
-  const { token } = useTurnstile(tsRef, turnstileSiteKey, online && phase === 'form');
+  const { token, error: tsError } = useTurnstile(tsRef, turnstileSiteKey, online && phase === 'form');
   const dlg = useRef<HTMLDivElement>(null);
   useEscape(onClose);
 
@@ -105,7 +105,7 @@ export function ApplyForm({ target, onClose }: { target: ApplyTarget; onClose: (
       return;
     }
     if (!token) {
-      setErrs((o) => ({ ...o, bot: '아래 확인 칸이 끝날 때까지 잠시 기다려 주세요' }));
+      setErrs((o) => ({ ...o, bot: tsError ? TURNSTILE_FAIL : '아래 확인 칸이 끝날 때까지 잠시 기다려 주세요' }));
       return;
     }
     setPhase('sending');
@@ -124,7 +124,8 @@ export function ApplyForm({ target, onClose }: { target: ApplyTarget; onClose: (
           message,
           consent: true,
           turnstileToken: token,
-          page: location.pathname + location.search,
+          // 경로만 보낸다: 추적 꼬리표(?fbclid= 등)는 필요 없고 길어서 거절될 수 있다
+          page: location.pathname.slice(0, 200),
         }),
       });
       const j = await res.json().catch(() => ({}));
@@ -222,7 +223,7 @@ export function ApplyForm({ target, onClose }: { target: ApplyTarget; onClose: (
             </label>
             <p class="ap__priv">{PRIVACY}</p>
             {online && <div class="ap__ts" ref={tsRef} />}
-            {errs.bot && <p class="ferr">{errs.bot}</p>}
+            {(errs.bot || (online && tsError)) && <p class="ferr">{errs.bot || TURNSTILE_FAIL}</p>}
             <Btn type="submit" size="lg" iconRight={online ? 'send' : 'mail'} class="w100" disabled={phase === 'sending'}>
               {phase === 'sending' ? '보내는 중…' : online ? '신청 보내기' : '메일로 신청하기'}
             </Btn>

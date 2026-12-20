@@ -3818,15 +3818,32 @@ html.locked .totop {
 
 /* ---------- 후기 목록 (벽돌 카드) ---------- */
 
+/* 열 수는 블록 폭으로 정한다: 300px 미만 1열, 900px 미만 2열, 그 이상 3열 (서버에서 그린 화면도 처음부터 맞는 열 수) */
+.rvl {
+  container-type: inline-size;
+}
 .rvl__grid {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
   align-items: start;
 }
-.rvl__col {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
+@container (min-width: 300px) {
+  .rvl__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (min-width: 900px) {
+  .rvl__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+/* 카드 높이를 잰 뒤: 4px 줄에 카드마다 span을 매겨 빈틈 없이 쌓는다 (세로 간격은 span에 들어 있다) */
+.rvl__grid.rvl__grid--m {
+  grid-auto-rows: 4px;
+  row-gap: 0;
+}
+.rvl__grid > .it {
   min-width: 0;
 }
 .rvc {
@@ -4045,8 +4062,7 @@ html.locked .totop {
     width: 100%;
     justify-content: center;
   }
-  .rvl__grid,
-  .rvl__col {
+  .rvl__grid {
     gap: 12px;
   }
   .rvc__b {

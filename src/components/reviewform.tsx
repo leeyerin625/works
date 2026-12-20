@@ -10,7 +10,7 @@ import { Btn, IconBtn } from './ui';
 import { Icon } from './Icon';
 import { Field } from './apply';
 import { useEscape } from './modals';
-import { useTurnstile } from './turnstile';
+import { TURNSTILE_FAIL, useTurnstile } from './turnstile';
 
 const SHRINK_SIDE = 2000;
 /** 신청 서버가 받는 사진 한 장 크기(4MB)보다 조금 작게 */
@@ -173,7 +173,7 @@ export function ReviewForm({ onClose, shrink = shrinkImage }: { onClose: () => v
     if (edit) return setErrs({ form: '편집기에서는 보낼 수 없어요' });
     if (!online) return setErrs({ form: failMessage(404, '') });
     if (busy) return setErrs({ form: '사진을 줄이는 중이에요. 잠시만 기다려 주세요' });
-    if (!ts.token) return setErrs({ bot: '아래 확인 칸이 끝날 때까지 잠시 기다려 주세요' });
+    if (!ts.token) return setErrs({ bot: ts.error ? TURNSTILE_FAIL : '아래 확인 칸이 끝날 때까지 잠시 기다려 주세요' });
     const menu = menus.find((m) => m.id === v.menu);
     const fd = new FormData();
     fd.append('name', v.name.trim());
@@ -283,7 +283,7 @@ export function ReviewForm({ onClose, shrink = shrinkImage }: { onClose: () => v
               </label>
               {errs.agree && <p class="ferr">{errs.agree}</p>}
               {online && <div class="ap__ts" ref={tsRef} />}
-              {errs.bot && <p class="ferr">{errs.bot}</p>}
+              {(errs.bot || (online && ts.error)) && <p class="ferr">{errs.bot || TURNSTILE_FAIL}</p>}
               {errs.form && (
                 <p class="notice rvf__err" role="alert">
                   <Icon name="alert" size={16} stroke={2} />

@@ -1,10 +1,10 @@
 // @vitest-environment happy-dom
 /** 후기 목록 블록 · 카드 · 상세 창 (방문자 화면) */
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { h, render } from 'preact';
 import { act } from 'preact/test-utils';
 import { SiteContext, type SiteContextValue } from '../../src/app/ctx';
-import { masonry, reviewWeight, Reviews, useColumnCount } from '../../src/components/reviews';
+import { Reviews } from '../../src/components/reviews';
 import { ItemModal } from '../../src/components/modals';
 import { newBlock, newItem, newList } from '../../src/shared/defaults';
 import type { ReviewItem, ReviewsBlock } from '../../src/shared/types';
@@ -41,7 +41,12 @@ function mount(node: preact.VNode<any>, items: ReviewItem[], over: Partial<SiteC
   host = document.createElement('div');
   document.body.appendChild(host);
   act(() => render(h(SiteContext.Provider, { value }, node), host!));
-  return { el: host, ui };
+  /** 같은 블록을 다른 항목으로 다시 그린다 (편집기에서 후기를 공개한 경우) */
+  const rerender = (next: ReviewItem[]) => {
+    const lists = { rl: { list: value.data.lists.rl!.list, items: next } };
+    act(() => render(h(SiteContext.Provider, { value: { ...value, data: { ...value.data, lists } } }, node), host!));
+  };
+  return { el: host, ui, rerender };
 }
 afterEach(() => {
   if (host) render(null, host);
@@ -49,16 +54,58 @@ afterEach(() => {
   host = null;
 });
 
-describe('masonry', () => {
-  it('masonry는 차례를 지키며 가장 낮은 열에 넣는다', () => {
-    const idx = (cols: number[][]) => cols;
-    expect(idx(masonry([0, 1, 2, 3], 2, (i) => [3, 1, 1, 1][i]))).toEqual([[0], [1, 2, 3]]);
-    expect(masonry([0, 1, 2, 3, 4], 3, () => 1)).toEqual([[0, 3], [1, 4], [2]]);
+describe('벽돌 배치', () => {
+  let observed: Element[] = [];
+  beforeEach(() => {
+    observed = [];
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe(el: Element) {
+          observed.push(el);
+        }
+        disconnect() {}
+      },
+    );
   });
-  it('reviewWeight: 사진이 있으면 더 무겁고, 글이 길면 더 무겁다', () => {
-    const plain = reviewWeight(review('a'));
-    expect(reviewWeight(review('b', { images: [img('m/a')] }))).toBeGreaterThan(plain);
-    expect(reviewWeight(review('c', { text: '가'.repeat(600) }))).toBeGreaterThan(plain);
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it('카드는 목록 순서대로 격자에 바로 놓인다 (열로 나눠 담지 않음)', () => {
+    const names = ['하나', '둘', '셋', '넷'];
+    const { el } = mount(h(Reviews, { block: block() }), names.map((name, i) => review(`r${i}`, { name })));
+    const grid = el.querySelector('.rvl__grid')!;
+    expect(grid.querySelector('.rvl__col')).toBeNull();
+    expect([...grid.children].map((c) => c.querySelector('.rvc__m')!.textContent!.split(' · ')[0])).toEqual(names);
+  });
+
+  it('카드마다 높이를 재서 4px 줄을 그만큼 차지한다 (span = ceil((높이 + 간격) / 4))', () => {
+    const heights = [301, 120];
+    const rect = HTMLElement.prototype.getBoundingClientRect;
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      if (!this.classList.contains('it')) return rect.call(this);
+      return { height: heights[[...this.parentElement!.children].indexOf(this)] } as DOMRect;
+    });
+    const style = window.getComputedStyle;
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((e: Element) =>
+      e.classList?.contains('rvl__grid') ? ({ columnGap: '20px' } as CSSStyleDeclaration) : style(e),
+    );
+    const { el } = mount(h(Reviews, { block: block() }), [review('a'), review('b')]);
+    const grid = el.querySelector<HTMLElement>('.rvl__grid')!;
+    expect([...grid.children].map((c) => (c as HTMLElement).style.gridRowEnd)).toEqual(['span 81', 'span 35']);
+    expect(grid.classList.contains('rvl__grid--m')).toBe(true);
+    expect(observed).toHaveLength(2);
+  });
+
+  it('빈 목록에 첫 후기가 생기면 새 격자의 카드를 잰다', () => {
+    const { el, rerender } = mount(h(Reviews, { block: block() }), []);
+    expect(el.querySelector('.rvl__grid')).toBeNull();
+    rerender([review('a')]);
+    const grid = el.querySelector<HTMLElement>('.rvl__grid')!;
+    expect(grid.classList.contains('rvl__grid--m')).toBe(true);
+    expect(observed.filter((o) => o.isConnected)).toEqual([grid.children[0]]);
   });
 });
 
@@ -128,29 +175,6 @@ describe('블록', () => {
   it('후기가 아닌 항목은 그리지 않는다', () => {
     const { el } = mount(h(Reviews, { block: block() }), [review('a'), { ...(newItem('post') as any), id: 'n1', title: '글' }]);
     expect(el.querySelectorAll('.rvc').length).toBe(1);
-  });
-});
-
-describe('열 수', () => {
-  function cols(width: number): string {
-    const el = document.createElement('div');
-    Object.defineProperty(el, 'clientWidth', { value: width });
-    function T() {
-      return h('i', null, String(useColumnCount({ current: el })));
-    }
-    host = document.createElement('div');
-    document.body.appendChild(host);
-    act(() => render(h(T, null), host!));
-    const out = host.textContent!;
-    render(null, host);
-    return out;
-  }
-  it('휴대폰 블록 폭(335 · 350px)은 2열, 아주 좁으면(299px) 1열, 900px 이상 3열', () => {
-    expect(cols(335)).toBe('2');
-    expect(cols(350)).toBe('2');
-    expect(cols(299)).toBe('1');
-    expect(cols(600)).toBe('2');
-    expect(cols(900)).toBe('3');
   });
 });
 

@@ -65,7 +65,6 @@ describe("validateApplication", () => {
       ["discord", "a".repeat(65)],
       ["message", ""],
       ["message", "a".repeat(3001)],
-      ["page", "a".repeat(201)],
       ["email", `${"a".repeat(250)}@example.com`],
     ];
     for (const [field, value] of cases) {
@@ -86,6 +85,15 @@ describe("validateApplication", () => {
       page: "a".repeat(200),
     });
     expect(result.ok).toBe(true);
+  });
+
+  it("page가 200자를 넘어도 거절하지 않고 200자로 자르며, 줄바꿈 같은 제어 문자가 있으면 비운다", () => {
+    const long = validateApplication({ ...valid(), page: "/generalmenu?utm_source=" + "x".repeat(300) });
+    expect(long.ok).toBe(true);
+    if (long.ok) expect(long.value.page).toHaveLength(200);
+    const bad = validateApplication({ ...valid(), page: "/a\r\nb" });
+    expect(bad.ok).toBe(true);
+    if (bad.ok) expect(bad.value.page).toBeNull();
   });
 
   it("필수 항목이 없거나 문자열이 아니면 실패하고 여러 칸을 한 번에 알려 준다", () => {

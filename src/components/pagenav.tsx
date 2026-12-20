@@ -33,12 +33,38 @@ function rowEl(id: string): HTMLElement | null {
   return document.querySelector<HTMLElement>(`[data-row="${CSS.escape(id)}"]`);
 }
 
+/** 줄을 감싼 스크롤 칸 (편집기의 편집 칸). 없으면 null = 창이 스크롤된다 */
+function scrollBox(el: HTMLElement | null): HTMLElement | null {
+  for (let p = el?.parentElement ?? null; p && p !== document.body; p = p.parentElement) {
+    const oy = getComputedStyle(p).overflowY;
+    if ((oy === 'auto' || oy === 'scroll') && p.scrollHeight > p.clientHeight + 2) return p;
+  }
+  return null;
+}
+
+/** 스크롤이 있는 페이지를 끝까지 내렸는지와 보이는 영역의 아래 끝 (짧아서 스크롤이 없으면 false) */
+function bottomState(box: HTMLElement | null): { atBottom: boolean; viewBottom: number } {
+  if (box) {
+    const r = box.getBoundingClientRect();
+    const scrolls = box.scrollHeight > box.clientHeight + 2;
+    return { atBottom: scrolls && box.scrollTop > 0 && box.scrollTop + box.clientHeight >= box.scrollHeight - 2, viewBottom: r.bottom };
+  }
+  const h = document.documentElement.scrollHeight;
+  const scrolls = h > window.innerHeight + 2;
+  return { atBottom: scrolls && window.scrollY > 0 && window.innerHeight + window.scrollY >= h - 2, viewBottom: window.innerHeight };
+}
+
+/** 누른 항목을 이 시간(ms) 동안은 스크롤 위치와 상관없이 강조한다 (부드러운 스크롤이 끝날 때까지) */
+const PIN_MS = 1200;
+
 export function PageNav({ page, hidden }: { page: Page; hidden: boolean }) {
   const { edit } = useSite();
   const entries = useMemo(() => navEntries(page), [page]);
   const [active, setActive] = useState<string | null>(entries[0]?.rowId ?? null);
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLElement>(null);
+  /** 눌러서 이동한 항목. 페이지 끝이라 그 줄이 헤더 아래까지 못 올라와도 강조를 유지한다 */
+  const pinned = useRef<{ id: string; until: number } | null>(null);
   const key = entries.map((e) => e.rowId).join(',');
 
   // 지금 보고 있는 줄
@@ -52,6 +78,25 @@ export function PageNav({ page, hidden }: { page: Page; hidden: boolean }) {
         const el = rowEl(e.rowId);
         return el ? [{ id: e.rowId, top: el.getBoundingClientRect().top }] : [];
       });
+      const { atBottom, viewBottom } = bottomState(scrollBox(rowEl(entries[0].rowId)));
+      const visible = (id: string) => tops.some((t) => t.id === id && t.top < viewBottom);
+      const pin = pinned.current;
+      if (pin) {
+        // 스크롤 애니메이션 중이거나, 끝에 머물러 그 줄이 보이는 동안은 누른 항목 그대로
+        if (Date.now() < pin.until || (atBottom && visible(pin.id))) {
+          setActive(pin.id);
+          return;
+        }
+        pinned.current = null;
+      }
+      if (atBottom) {
+        // 마지막 줄들이 짧으면 위 끝이 헤더 아래까지 올라오지 못하므로, 화면에 보이는 마지막 항목
+        const last = [...tops].reverse().find((t) => t.top < viewBottom);
+        if (last) {
+          setActive(last.id);
+          return;
+        }
+      }
       setActive(activeRowId(tops, offset) ?? entries[0].rowId);
     };
     const onScroll = () => {
@@ -95,6 +140,7 @@ export function PageNav({ page, hidden }: { page: Page; hidden: boolean }) {
       if (edit) el.scrollIntoView({ block: 'start', behavior });
       else window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - headerOffset(), behavior });
     }
+    pinned.current = { id: rowId, until: Date.now() + PIN_MS };
     setActive(rowId);
     setOpen(false);
     // 마우스 · 터치로 누르면 브라우저가 버튼에 포커스를 줘서 :focus-within이 박스를 펼친 채 둔다. 키보드(detail 0)는 그대로 둔다

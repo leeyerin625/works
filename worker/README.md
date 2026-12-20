@@ -68,6 +68,16 @@ npm run db:init:remote
 # 같은 명령: npx wrangler d1 migrations apply yerin-apply --remote
 ```
 
+### 4-1. 후기 사진 버킷 만들기 (R2)
+
+```bash
+npx wrangler r2 bucket create yerin-review-images
+```
+
+후기 사진을 두는 **비공개** 버킷입니다. 공개 주소(r2.dev, 사용자 도메인)는 붙이지 않습니다. 사진은 Worker 가 관리자 열쇠를 확인한 뒤에만 내보냅니다.
+`wrangler.jsonc` 의 `REVIEW_IMAGES` 연결이 이 이름을 가리키므로, 만들지 않고 배포하면 배포가 실패합니다.
+(설정 파일에 자동으로 추가할지 물으면 **No** — 이미 들어 있습니다.)
+
 ### 5. 공개 설정값 고치기 (`wrangler.jsonc` 의 `vars`)
 
 | 이름 | 뜻 | 예시 |
@@ -245,7 +255,7 @@ curl -X PUT http://127.0.0.1:8787/admin/settings \
   message: string;        // 1~3000자 (줄바꿈 가능)
   consent: true;          // 정확히 true
   turnstileToken: string;
-  page?: string;          // ~200자
+  page?: string;          // 200자 넘으면 잘라서 저장
 }
 ```
 
@@ -268,9 +278,9 @@ curl -X PUT http://127.0.0.1:8787/admin/settings \
 | `name` | 닉네임 1~20자 |
 | `menuId`, `menuName` | 이용한 메뉴 (선택, ~80자 · ~100자). id 가 비면 이름도 버림 |
 | `body` | 후기 10~1500자 (줄바꿈 가능) |
-| `page` | 보낸 페이지 (선택, ~200자) |
+| `page` | 보낸 페이지 (선택, 200자 넘으면 잘라서 저장) |
 | `turnstileToken` | Turnstile 토큰 |
-| `images` | 사진 파일 0~5개, 장당 4MB 이하. 파일 앞부분으로 JPEG · PNG · WebP 만 받음 |
+| `images` | 사진 파일 0~5개, 장당 4MB · 긴 변 4096px 이하. 파일 앞부분으로 JPEG · PNG · WebP 만 받음(가로 · 세로를 읽을 수 없으면 거절) |
 
 응답은 `/apply` 와 같은 모양입니다(`200 {"ok":true,"id"}`, `400 fields`, `403 origin/bot`, `500 server`).
 더해서 `413 {"ok":false,"error":"too_large"}`(16MB 초과), `429` 는 같은 IP 에서 최근 1시간 안에 **3번** 넘게 보낼 때(신청과 따로 셈),
@@ -336,7 +346,7 @@ curl -X PUT http://127.0.0.1:8787/admin/settings \
 
 - `RETENTION_DAYS`(기본 365일)보다 오래된 신청서 삭제
 - 2일 지난 신청 횟수 기록 삭제
-- 공개한 지 30일 지난 후기 삭제(사이트 내용에 이미 옮김), 공개하지 않은 후기는 `RETENTION_DAYS` 지나면 삭제. 둘 다 R2 사진도 함께 지움
+- 공개한 지 30일 지난 후기 삭제(사이트 내용에 이미 옮김), 공개하지 않은 후기는 `RETENTION_DAYS` 지나면 삭제. R2 사진을 먼저 지우고 행을 나중에 지움(사진 지우기가 실패하면 행이 남아 다음 날 다시 시도)
 
 ## 개인정보 메모
 

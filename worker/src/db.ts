@@ -319,10 +319,10 @@ export async function countPendingReviews(db: D1Database): Promise<number> {
 }
 
 /**
- * 공개한 지 오래된 후기(이미 사이트 내용에 옮겼다)와 보관 기간이 지난 공개 대기 후기를 지운다.
- * 사진도 지울 수 있게 지운 id 를 돌려준다.
+ * 정리할 후기 id: 공개한 지 오래된 후기(이미 사이트 내용에 옮겼다)와 보관 기간이 지난 공개 대기 후기.
+ * 지우지는 않는다. 사진을 먼저 지운 뒤 deleteReviews 로 행을 지운다 (사진 지우기가 실패하면 행이 남아 다음에 다시 시도).
  */
-export async function cleanupReviews(db: D1Database, publishedBefore: string, createdBefore: string): Promise<string[]> {
+export async function findExpiredReviews(db: D1Database, publishedBefore: string, createdBefore: string): Promise<string[]> {
   const { results } = await db
     .prepare(
       `SELECT id FROM reviews
@@ -330,8 +330,11 @@ export async function cleanupReviews(db: D1Database, publishedBefore: string, cr
     )
     .bind(publishedBefore, createdBefore)
     .all<{ id: string }>();
-  const ids = results.map((r) => r.id);
-  if (!ids.length) return [];
+  return results.map((r) => r.id);
+}
+
+/** 후기 행 여러 개 지우기 */
+export async function deleteReviews(db: D1Database, ids: string[]): Promise<void> {
+  if (!ids.length) return;
   await db.batch(ids.map((id) => db.prepare("DELETE FROM reviews WHERE id = ?").bind(id)));
-  return ids;
 }

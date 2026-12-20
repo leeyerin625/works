@@ -11,52 +11,46 @@ import { Btn, Img } from './ui';
 import { Icon } from './Icon';
 import { GalleryStack } from './modals';
 
-/** 차례대로 지금 가장 낮은 열에 넣는다 (같으면 왼쪽). 왼쪽 위부터 읽는 순서가 목록 순서와 거의 같다 */
-export function masonry<T>(items: T[], cols: number, weight: (t: T) => number): T[][] {
-  const n = Math.max(1, cols);
-  const out: T[][] = Array.from({ length: n }, () => []);
-  const hs = new Array<number>(n).fill(0);
-  for (const it of items) {
-    let c = 0;
-    for (let i = 1; i < n; i++) if (hs[i] < hs[c] - 1e-9) c = i;
-    out[c].push(it);
-    hs[c] += weight(it);
-  }
-  return out;
-}
-
 /** 카드 사진의 비율 (너비/높이). 4:5보다 길면 4:5로 자르고, 2:1보다 넓으면 2:1로 자른다 */
 function photoRatio(it: ReviewItem): number {
   return Math.min(2, Math.max(0.8, aspect(it.images[0], 4 / 3)));
 }
 
-/** 카드 높이 짐작 (카드 폭 1 기준): 사진 높이 + 글 줄 수 */
-export function reviewWeight(it: ReviewItem): number {
-  const photo = it.images.length ? 1 / photoRatio(it) : 0;
-  const lines = Math.min(8, Math.ceil(it.text.length / 28) + (it.text.match(/\n/g)?.length ?? 0));
-  return photo + 0.25 + lines * 0.075;
-}
+/** 벽돌 배치의 줄 단위 높이(px). 카드는 자기 높이만큼 이 줄을 차지한다 */
+const ROW_UNIT = 4;
 
-/** 블록 폭에 맞춘 열 수: 900px 이상 3열, 300px 이상 2열(휴대폰 대부분), 그보다 좁으면 1열. 서버에서 그릴 때는 3열 */
-export function useColumnCount(ref: RefObject<HTMLElement>): number {
-  const [cols, setCols] = useState(3);
+/**
+ * 벽돌 배치: 카드는 목록 순서대로 격자에 놓이고(읽기 · Tab 순서 = 목록 순서), 열 수는 CSS(블록 폭 기준)가 정한다.
+ * 카드마다 높이를 재서 grid-row-end: span N을 매긴 뒤 격자를 4px 줄 모드로 바꾼다.
+ * 재기 전(서버에서 그린 화면 · JS 전)에는 보통 격자로 보인다. key가 바뀌면(카드 추가 · 순서 변경) 다시 잰다.
+ */
+export function useMasonry(ref: RefObject<HTMLElement>, key: string): boolean {
+  const [ready, setReady] = useState(false);
   useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const measure = () => {
-      const w = el.clientWidth;
-      setCols(w >= 900 ? 3 : w >= 300 ? 2 : 1);
-    };
-    measure();
-    if (typeof ResizeObserver === 'undefined') {
-      window.addEventListener('resize', measure);
-      return () => window.removeEventListener('resize', measure);
+    const grid = ref.current;
+    if (!grid) {
+      setReady(false);
+      return;
     }
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
+    const items = [...grid.children] as HTMLElement[];
+    const fit = (el: HTMLElement) => {
+      const gap = parseFloat(getComputedStyle(grid).columnGap) || 0;
+      const h = el.getBoundingClientRect().height;
+      el.style.gridRowEnd = `span ${Math.max(1, Math.ceil((h + gap) / ROW_UNIT))}`;
+    };
+    items.forEach(fit);
+    setReady(true);
+    if (typeof ResizeObserver === 'undefined') {
+      const all = () => items.forEach(fit);
+      window.addEventListener('resize', all);
+      return () => window.removeEventListener('resize', all);
+    }
+    // 열 수가 바뀌거나(폭) 글꼴 · 사진이 늦게 들어와 높이가 바뀌면 그 카드만 다시 잰다
+    const ro = new ResizeObserver((es) => es.forEach((e) => fit(e.target as HTMLElement)));
+    items.forEach((el) => ro.observe(el));
     return () => ro.disconnect();
-  }, []);
-  return cols;
+  }, [key]);
+  return ready;
 }
 
 function metaLine(it: ReviewItem): string {
@@ -111,9 +105,9 @@ export function Reviews({ block }: { block: ReviewsBlock }) {
   const { ui, edit, data } = useSite();
   const st = useListState(block);
   const ref = useRef<HTMLDivElement>(null);
-  const cols = useColumnCount(ref);
   // 후기 목록이 아닌 목록이 연결돼 있어도 후기만 그린다 (내용 검사가 알려 준다)
   const shown = st.shown.filter((e) => e.item.kind === 'review');
+  const measured = useMasonry(ref, shown.map((e) => e.item.id).join(','));
   const scope = st.all.filter((e) => e.item.kind === 'review').map((e) => e.item.id);
   const canWrite = block.props.writeButton && !!data.config.applyUrl && !!data.config.turnstileSiteKey;
   const write = canWrite ? (
@@ -121,32 +115,23 @@ export function Reviews({ block }: { block: ReviewsBlock }) {
       후기 쓰기
     </Btn>
   ) : null;
-  const columns = masonry(shown, cols, (e) => reviewWeight(e.item as ReviewItem));
   return (
     <div class="lb rvl">
       <BlockHeadView block={block} right={write} />
       {shown.length > 0 && (
-        <div class="rvl__grid" ref={ref} style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
-          {columns.map((col, ci) => (
-            <div class="rvl__col" key={ci}>
-              {col.map((e) => (
-                <ItemFrame key={e.item.id} list={e.list} item={e.item} block={block}>
-                  <ReviewCard
-                    list={e.list}
-                    item={e.item as ReviewItem}
-                    onOpen={() => (edit ? edit.editItem(e.list, e.item) : ui.openItem(e.item.id, scope))}
-                  />
-                </ItemFrame>
-              ))}
-            </div>
+        <div class={`rvl__grid${measured ? ' rvl__grid--m' : ''}`} ref={ref}>
+          {shown.map((e) => (
+            <ItemFrame key={e.item.id} list={e.list} item={e.item} block={block}>
+              <ReviewCard
+                list={e.list}
+                item={e.item as ReviewItem}
+                onOpen={() => (edit ? edit.editItem(e.list, e.item) : ui.openItem(e.item.id, scope))}
+              />
+            </ItemFrame>
           ))}
         </div>
       )}
-      {!shown.length && (
-        <div ref={ref}>
-          <Empty text="아직 공개된 후기가 없어요. 첫 후기를 남겨 주세요." />
-        </div>
-      )}
+      {!shown.length && <Empty text="아직 공개된 후기가 없어요. 첫 후기를 남겨 주세요." />}
       <MoreButton st={st} />
     </div>
   );

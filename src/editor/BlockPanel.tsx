@@ -215,6 +215,8 @@ function ListSettings({ block, setProps }: { block: ListBlock; setProps: (p: Par
   const one = src.mode === 'auto' && src.listIds.length === 1 ? store.lists[src.listIds[0]] : null;
   const kind = one?.list.kind ?? kinds[0];
   const sortable = kind === 'work' || kind === 'post';
+  /** 후기 목록은 카테고리 · 필터 막대를 쓰지 않는다 (Reviews가 그리지 않음) */
+  const usesCategories = block.type !== 'reviews';
   const isCareer = block.type === 'career';
   const setSource = (patch: Record<string, unknown>) => {
     if (src.mode !== 'auto') return;
@@ -280,13 +282,15 @@ function ListSettings({ block, setProps }: { block: ListBlock; setProps: (p: Par
             )}
           </Field>
           <div class="erow2">
-            <Field label="보여줄 카테고리">
-              <Select
-                value={src.categoryId ?? ''}
-                onChange={(v) => setSource({ categoryId: v || null })}
-                options={[{ value: '', label: '전체' }, ...(one ? one.list.categories.map((c) => ({ value: c.id, label: c.name })) : [])]}
-              />
-            </Field>
+            {usesCategories && (
+              <Field label="보여줄 카테고리">
+                <Select
+                  value={src.categoryId ?? ''}
+                  onChange={(v) => setSource({ categoryId: v || null })}
+                  options={[{ value: '', label: '전체' }, ...(one ? one.list.categories.map((c) => ({ value: c.id, label: c.name })) : [])]}
+                />
+              </Field>
+            )}
             <Field label="한 번에 보여줄 개수">
               <Select value={String(s.limit)} onChange={(v) => setProps({ limit: Number(v) })} options={LIMITS.map((n) => ({ value: String(n), label: n ? `${n}개` : '전부' }))} />
             </Field>
@@ -304,7 +308,7 @@ function ListSettings({ block, setProps }: { block: ListBlock; setProps: (p: Par
               />
             </Field>
           )}
-          {one && (
+          {one && usesCategories && (
             <button type="button" class="elink" onClick={() => ed.open((close) => <CategoryDialog listId={one.list.id} onClose={close} />)}>
               <Icon name="edit" size={14} />
               {one.list.name} 카테고리 고치기
@@ -315,13 +319,15 @@ function ListSettings({ block, setProps }: { block: ListBlock; setProps: (p: Par
       {block.type !== 'career' && (
         <>
           <hr class="ehr" />
-          <Toggle
-            on={s.filterBar}
-            onChange={(filterBar) => setProps({ filterBar })}
-            disabled={src.mode !== 'auto' || autoIds.length !== 1}
-            label="필터 막대 보이기"
-            desc="연결한 목록이 하나일 때만 켤 수 있어요"
-          />
+          {usesCategories && (
+            <Toggle
+              on={s.filterBar}
+              onChange={(filterBar) => setProps({ filterBar })}
+              disabled={src.mode !== 'auto' || autoIds.length !== 1}
+              label="필터 막대 보이기"
+              desc="연결한 목록이 하나일 때만 켤 수 있어요"
+            />
+          )}
           <Field label="더 보기">
             <Select
               value={s.more}
@@ -341,7 +347,7 @@ function ListSettings({ block, setProps }: { block: ListBlock; setProps: (p: Par
               on={(block.props as { writeButton?: boolean }).writeButton !== false}
               onChange={(writeButton) => setProps({ writeButton } as Partial<ListBlockSettings>)}
               label="'후기 쓰기' 버튼 보이기"
-              desc="방문자가 보낸 후기는 받은 신청서 · 후기 창에서 확인하고 공개해야 사이트에 보여요"
+              desc="방문자가 보낸 후기는 받은 편지함에서 확인하고 공개해야 사이트에 보여요"
             />
           )}
           {block.type !== 'pricing' && block.type !== 'reviews' && (

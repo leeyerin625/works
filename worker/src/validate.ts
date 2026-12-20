@@ -59,6 +59,15 @@ interface TextRule {
   multiline?: boolean;
 }
 
+/** 보낸 페이지 주소(참고용): 거절하지 않고 200자로 자른다. 문자열이 아니거나 제어 문자가 있으면 비운다 */
+const PAGE_MAX = 200;
+function pageValue(raw: unknown): string | null {
+  if (typeof raw !== "string") return null;
+  const v = raw.trim();
+  if (!v || CONTROL_RE.test(v)) return null;
+  return v.slice(0, PAGE_MAX);
+}
+
 /**
  * 신청서 본문을 검사한다.
  * 통과하면 정리된 값을, 실패하면 문제가 있는 칸 이름 목록을 돌려준다.
@@ -106,7 +115,8 @@ export function validateApplication(body: unknown): ValidationResult {
 
   const discord = text("discord", { min: 0, max: 64, optional: true });
   const message = text("message", { min: 1, max: 3000, multiline: true });
-  const page = text("page", { min: 0, max: 200, optional: true });
+  // 긴 추적 꼬리표(?fbclid= 등)로 들어온 방문자도 신청할 수 있게 자르기만 한다
+  const page = pageValue(body.page);
 
   if (body.consent !== true) fields.push("consent");
 
@@ -168,6 +178,8 @@ export const REVIEW_BODY_MAX = 1500;
 export const REVIEW_IMAGES_MAX = 5;
 /** 사진 한 장 최대 크기 (사이트가 긴 변 2000px JPEG로 줄여 보낸다) */
 export const REVIEW_IMAGE_BYTES_MAX = 4 * 1024 * 1024;
+/** 사진 긴 변 최대 픽셀. 작은 파일로 아주 큰 그림을 만들어 보는 사람의 브라우저를 멈추게 하는 것을 막는다 */
+export const REVIEW_IMAGE_SIDE_MAX = 4096;
 
 export type ReviewImageType = "image/jpeg" | "image/png" | "image/webp";
 
@@ -188,6 +200,65 @@ export function sniffImage(bytes: Uint8Array): ReviewImageType | null {
   if (bytes.length >= 3 && at(0, 0xff, 0xd8, 0xff)) return "image/jpeg";
   if (bytes.length >= 8 && at(0, 0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a)) return "image/png";
   if (bytes.length >= 12 && at(0, 0x52, 0x49, 0x46, 0x46) && at(8, 0x57, 0x45, 0x42, 0x50)) return "image/webp";
+  return null;
+}
+
+/**
+ * 사진 머리에 적힌 가로 · 세로(px). JPEG는 SOF 구간, PNG는 IHDR, WebP는 VP8X · VP8L · VP8 구간에서 읽는다.
+ * 머리가 잘렸거나 찾을 수 없으면 null (그런 사진은 받지 않는다).
+ */
+export function imageSize(bytes: Uint8Array): { w: number; h: number } | null {
+  const n = bytes.length;
+  const u16 = (i: number) => (bytes[i]! << 8) | bytes[i + 1]!;
+  const u32 = (i: number) => ((bytes[i]! << 24) | (bytes[i + 1]! << 16) | (bytes[i + 2]! << 8) | bytes[i + 3]!) >>> 0;
+  const le16 = (i: number) => bytes[i]! | (bytes[i + 1]! << 8);
+  const le24 = (i: number) => bytes[i]! | (bytes[i + 1]! << 8) | (bytes[i + 2]! << 16);
+  const type = sniffImage(bytes);
+  if (type === "image/png") {
+    // 8바이트 서명 뒤 첫 구간이 IHDR: 길이(4) 'IHDR'(4) 가로(4) 세로(4)
+    if (n < 24 || bytes[12] !== 0x49 || bytes[13] !== 0x48 || bytes[14] !== 0x44 || bytes[15] !== 0x52) return null;
+    return { w: u32(16), h: u32(20) };
+  }
+  if (type === "image/webp") {
+    if (n < 16) return null;
+    const tag = String.fromCharCode(bytes[12]!, bytes[13]!, bytes[14]!, bytes[15]!);
+    if (tag === "VP8X") return n < 30 ? null : { w: le24(24) + 1, h: le24(27) + 1 };
+    if (tag === "VP8L") {
+      if (n < 25 || bytes[20] !== 0x2f) return null;
+      const bits = (bytes[21]! | (bytes[22]! << 8) | (bytes[23]! << 16) | (bytes[24]! << 24)) >>> 0;
+      return { w: (bits & 0x3fff) + 1, h: ((bits >>> 14) & 0x3fff) + 1 };
+    }
+    if (tag === "VP8 ") {
+      if (n < 30 || bytes[23] !== 0x9d || bytes[24] !== 0x01 || bytes[25] !== 0x2a) return null;
+      return { w: le16(26) & 0x3fff, h: le16(28) & 0x3fff };
+    }
+    return null;
+  }
+  if (type === "image/jpeg") {
+    // SOI(FFD8) 뒤 구간을 차례로 넘기며 SOF(C0~CF, C4 · C8 · CC 제외)를 찾는다. 그림 자료(SOS)가 먼저 나오면 포기
+    let i = 2;
+    while (i + 3 < n) {
+      if (bytes[i] !== 0xff) return null;
+      const m = bytes[i + 1]!;
+      if (m === 0xff) {
+        i += 1;
+        continue;
+      }
+      if (m === 0xd8 || m === 0x01 || (m >= 0xd0 && m <= 0xd7)) {
+        i += 2;
+        continue;
+      }
+      if (m === 0xda || m === 0xd9) return null;
+      const len = u16(i + 2);
+      if (len < 2) return null;
+      if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) {
+        if (i + 9 > n) return null;
+        return { w: u16(i + 7), h: u16(i + 5) };
+      }
+      i += 2 + len;
+    }
+    return null;
+  }
   return null;
 }
 
@@ -225,7 +296,7 @@ export async function validateReview(form: FormData): Promise<{ ok: true; value:
   const menuId = text("menuId", { min: 0, max: 80, optional: true });
   const menuName = text("menuName", { min: 0, max: 100, optional: true });
   const body = text("body", { min: REVIEW_BODY_MIN, max: REVIEW_BODY_MAX, multiline: true });
-  const page = text("page", { min: 0, max: 200, optional: true });
+  const page = pageValue(form.get("page"));
   const rawToken = form.get("turnstileToken");
   const turnstileToken = typeof rawToken === "string" ? rawToken.trim() : "";
 
@@ -240,7 +311,8 @@ export async function validateReview(form: FormData): Promise<{ ok: true; value:
       }
       const bytes = new Uint8Array(await f.arrayBuffer());
       const type = sniffImage(bytes);
-      if (!type) {
+      const size = type ? imageSize(bytes) : null;
+      if (!type || !size || !size.w || !size.h || Math.max(size.w, size.h) > REVIEW_IMAGE_SIDE_MAX) {
         fields.push("images");
         break;
       }

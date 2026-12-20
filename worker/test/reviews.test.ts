@@ -10,7 +10,8 @@ vi.mock("../src/db", () => ({
   updateReview: vi.fn(async () => true),
   deleteReview: vi.fn(async () => {}),
   countPendingReviews: vi.fn(async () => 2),
-  cleanupReviews: vi.fn(async () => []),
+  findExpiredReviews: vi.fn(async () => []),
+  deleteReviews: vi.fn(async () => {}),
   countApplications: vi.fn(async () => ({ total: 4, unread: 1 })),
   cleanupOldRows: vi.fn(async () => ({ applications: 0, rateLimits: 0 })),
 }));
@@ -19,13 +20,35 @@ import * as db from "../src/db";
 import worker from "../src/index";
 import type { Env } from "../src/env";
 import { sha256Hex } from "../src/security";
-import { sniffImage, validateReview } from "../src/validate";
+import { imageSize, sniffImage, validateReview } from "../src/validate";
 import { buildReviewMail } from "../src/mime";
 
 const ORIGIN = "https://www.example.com";
-const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4, 5, 6, 7, 8]);
-const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
-const WEBP = new Uint8Array([0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50, 0]);
+const be16 = (n: number) => [(n >> 8) & 255, n & 255];
+const be32 = (n: number) => [(n >>> 24) & 255, (n >> 16) & 255, (n >> 8) & 255, n & 255];
+const le24 = (n: number) => [n & 255, (n >> 8) & 255, (n >> 16) & 255];
+const ascii = (t: string) => [...t].map((c) => c.charCodeAt(0));
+/** 머리(가로 · 세로가 적힌 곳)까지만 있는 사진 바이트 */
+function jpeg(w: number, h: number): Uint8Array {
+  const app0 = [0xff, 0xe0, ...be16(16), ...ascii("JFIF"), 0, 1, 1, 0, 0, 1, 0, 1, 0, 0];
+  const sof0 = [0xff, 0xc0, ...be16(17), 8, ...be16(h), ...be16(w), 3, 1, 0x22, 0, 2, 0x11, 1, 3, 0x11, 1];
+  return new Uint8Array([0xff, 0xd8, ...app0, ...sof0, 0xff, 0xda, 0, 2]);
+}
+function png(w: number, h: number): Uint8Array {
+  return new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, ...be32(13), ...ascii("IHDR"), ...be32(w), ...be32(h), 8, 2, 0, 0, 0]);
+}
+function webp(chunk: "VP8X" | "VP8L" | "VP8 ", w: number, h: number): Uint8Array {
+  let body: number[];
+  if (chunk === "VP8X") body = [0, 0, 0, 0, ...le24(w - 1), ...le24(h - 1)];
+  else if (chunk === "VP8L") {
+    const bits = ((w - 1) & 0x3fff) | (((h - 1) & 0x3fff) << 14);
+    body = [0x2f, bits & 255, (bits >> 8) & 255, (bits >> 16) & 255, (bits >>> 24) & 255];
+  } else body = [0, 0, 0, 0x9d, 0x01, 0x2a, w & 255, (w >> 8) & 0x3f, h & 255, (h >> 8) & 0x3f];
+  return new Uint8Array([...ascii("RIFF"), 0, 0, 0, 0, ...ascii("WEBP"), ...ascii(chunk), body.length, 0, 0, 0, ...body]);
+}
+const JPEG = jpeg(32, 16);
+const PNG = png(20, 10);
+const WEBP = webp("VP8X", 64, 48);
 const GIF = new Uint8Array([0x47, 0x49, 0x46, 0x38, 0x39, 0x61, 0, 0, 0, 0, 0, 0]);
 
 function fakeR2(failOn?: string) {
@@ -92,6 +115,13 @@ describe("입력 검사", () => {
     expect(sniffImage(new Uint8Array([1, 2]))).toBeNull();
   });
 
+  it("validateReview: page가 200자를 넘어도 거절하지 않고 200자로 자른다 (긴 추적 꼬리표)", async () => {
+    const r = await validateReview(form({ page: "/review?fbclid=" + "x".repeat(300) }));
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.value.page).toBe(("/review?fbclid=" + "x".repeat(300)).slice(0, 200));
+  });
+
   it("validateReview: 올바른 값은 ok, 메뉴가 비면 null", async () => {
     const r = await validateReview(form({ menuId: "", menuName: "" }, [JPEG, PNG]));
     expect(r.ok).toBe(true);
@@ -116,6 +146,29 @@ describe("입력 검사", () => {
     expect(await fields(form({}, [GIF]))).toEqual(["images"]);
   });
 
+  it("imageSize: JPEG(SOF) · PNG(IHDR) · WebP(VP8X · VP8L · VP8) 머리에서 가로 · 세로를 읽고, 못 읽으면 null", () => {
+    expect(imageSize(jpeg(2000, 1500))).toEqual({ w: 2000, h: 1500 });
+    expect(imageSize(png(640, 4096))).toEqual({ w: 640, h: 4096 });
+    expect(imageSize(webp("VP8X", 3000, 2000))).toEqual({ w: 3000, h: 2000 });
+    expect(imageSize(webp("VP8L", 1200, 900))).toEqual({ w: 1200, h: 900 });
+    expect(imageSize(webp("VP8 ", 800, 600))).toEqual({ w: 800, h: 600 });
+    // SOF 없이 바로 그림 자료(SOS)가 나오는 JPEG, 잘린 PNG
+    expect(imageSize(new Uint8Array([0xff, 0xd8, 0xff, 0xda, 0, 2]))).toBeNull();
+    expect(imageSize(png(10, 10).slice(0, 20))).toBeNull();
+  });
+
+  it("validateReview: 긴 변이 4096px를 넘거나 크기를 읽을 수 없는 사진은 images (4096px는 통과)", async () => {
+    const fields = async (fd: FormData) => {
+      const r = await validateReview(fd);
+      return r.ok ? [] : r.fields;
+    };
+    expect(await fields(form({}, [png(4096, 4096), jpeg(4096, 100), webp("VP8X", 100, 4096)]))).toEqual([]);
+    expect(await fields(form({}, [png(4097, 10)]))).toEqual(["images"]);
+    expect(await fields(form({}, [jpeg(10, 40000)]))).toEqual(["images"]);
+    expect(await fields(form({}, [webp("VP8X", 16383, 16383)]))).toEqual(["images"]);
+    expect(await fields(form({}, [new Uint8Array([0xff, 0xd8, 0xff, 0xda, 0, 2])]))).toEqual(["images"]);
+  });
+
   it("buildReviewMail: 제목과 본문(메뉴 · 글 앞 200자 · 사진 수)", () => {
     const m = buildReviewMail({ id: "r1", createdAt: "2026-12-20T03:00:00.000Z", name: "하나", menuName: "커버곡 패키지", body: "가".repeat(300), imageCount: 2, page: "/review" });
     expect(m.subject).toBe("[후기 도착] 하나");
@@ -123,6 +176,10 @@ describe("입력 검사", () => {
     expect(m.text).toContain("가".repeat(200));
     expect(m.text).not.toContain("가".repeat(201));
     expect(m.text).toContain("사진: 2장");
+    // 편집기 창 이름은 '받은 편지함'
+    expect(m.text).toContain("편집기의 받은 편지함에서");
+    expect(m.html).toContain("편집기의 받은 편지함에서");
+    expect(m.text + m.html).not.toContain("받은 신청서 · 후기");
   });
 });
 
@@ -273,7 +330,7 @@ describe("정기 정리", () => {
     const { env, r2 } = makeEnv({ RETENTION_DAYS: "100" });
     r2.store.set("old1/1", { bytes: JPEG });
     r2.store.set("keep/1", { bytes: JPEG });
-    vi.mocked(db.cleanupReviews).mockResolvedValueOnce(["old1"]);
+    vi.mocked(db.findExpiredReviews).mockResolvedValueOnce(["old1"]);
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-12-20T00:00:00.000Z"));
     try {
@@ -281,9 +338,24 @@ describe("정기 정리", () => {
     } finally {
       vi.useRealTimers();
     }
-    const [, publishedBefore, createdBefore] = vi.mocked(db.cleanupReviews).mock.calls[0]!;
+    const [, publishedBefore, createdBefore] = vi.mocked(db.findExpiredReviews).mock.calls[0]!;
     expect(publishedBefore).toBe("2026-11-20T00:00:00.000Z");
     expect(createdBefore).toBe("2026-09-11T00:00:00.000Z");
     expect([...r2.store.keys()]).toEqual(["keep/1"]);
+    expect(vi.mocked(db.deleteReviews)).toHaveBeenCalledWith(env.DB, ["old1"]);
+    // 사진을 먼저 지우고 행을 나중에 지운다
+    expect(r2.delete.mock.invocationCallOrder[0]!).toBeLessThan(vi.mocked(db.deleteReviews).mock.invocationCallOrder.at(-1)!);
+  });
+
+  it("사진 지우기가 실패하면 후기 행을 남겨 둔다 (다음 정리 때 다시 시도)", async () => {
+    const { env, r2 } = makeEnv();
+    r2.delete.mockRejectedValueOnce(new Error("r2 down"));
+    vi.mocked(db.findExpiredReviews).mockResolvedValueOnce(["old1"]);
+    vi.mocked(db.deleteReviews).mockClear();
+    const err = vi.spyOn(console, "error").mockImplementation(() => {});
+    await worker.scheduled({} as ScheduledController, env);
+    expect(vi.mocked(db.deleteReviews)).not.toHaveBeenCalled();
+    expect(err).toHaveBeenCalled();
+    err.mockRestore();
   });
 });

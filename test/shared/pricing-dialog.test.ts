@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /** 가격표 목록: 표 사이 간격, App 맨 위에서 여는 신청서의 화면 잠금·포커스 (최종 리뷰 Important 1·2) */
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { h, render } from 'preact';
 import { act } from 'preact/test-utils';
@@ -93,6 +93,75 @@ describe('가격표 신청서 창', () => {
     expect(document.documentElement.classList.contains('locked')).toBe(false);
     expect(document.activeElement).toBe(opener);
     opener.remove();
+  });
+
+  it('확인 칸(Turnstile)을 불러오지 못하면 신청서에도 안내한다', async () => {
+    (window as any).turnstile = {
+      render: (_el: HTMLElement, o: Record<string, () => void>) => {
+        setTimeout(() => o['error-callback']!(), 0);
+        return 'w1';
+      },
+      reset() {},
+      remove() {},
+    };
+    try {
+      const online = { ...ctx, data: { ...ctx.data, config: { applyUrl: 'https://apply.test/', turnstileSiteKey: 'k' } } };
+      mount(h(ApplyForm, { target: pricingApplyTarget(it1, col), onClose: () => {} }), online);
+      await act(async () => {
+        await new Promise((r) => setTimeout(r, 0));
+        await new Promise((r) => setTimeout(r, 0));
+      });
+      expect(host.textContent).toContain('확인 칸을 불러오지 못했어요. 광고 차단을 잠시 끄거나 다른 브라우저에서 다시 열어 주세요.');
+    } finally {
+      delete (window as any).turnstile;
+    }
+  });
+
+  it('긴 추적 꼬리표(?fbclid=…)로 들어와도 신청서의 page는 경로만 보낸다', async () => {
+    const before = location.href;
+    history.replaceState(null, '', '/generalmenu?fbclid=' + 'x'.repeat(300));
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ ok: true }), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    (window as any).turnstile = {
+      render: (_el: HTMLElement, o: { callback: (t: string) => void }) => {
+        setTimeout(() => o.callback('tok'), 0);
+        return 'w1';
+      },
+      reset() {},
+      remove() {},
+    };
+    const tick = () =>
+      act(async () => {
+        await new Promise((r) => setTimeout(r, 0));
+        await new Promise((r) => setTimeout(r, 0));
+      });
+    try {
+      const online = { ...ctx, data: { ...ctx.data, config: { applyUrl: 'https://apply.test/', turnstileSiteKey: 'k' } } };
+      mount(h(ApplyForm, { target: pricingApplyTarget(it1, col), onClose: () => {} }), online);
+      await tick();
+      const type = (el: HTMLInputElement | HTMLTextAreaElement, value: string) => {
+        el.value = value;
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      };
+      act(() => {
+        for (const el of host.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input:not([type]), input[type="text"], textarea')) type(el, '테스트 내용입니다');
+        type(host.querySelector<HTMLInputElement>('input[type="email"]')!, 'a@b.test');
+        const consent = host.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
+        consent.checked = true;
+        consent.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      act(() => {
+        host.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      });
+      await tick();
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      const body = JSON.parse((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body as string);
+      expect(body.page).toBe('/generalmenu');
+    } finally {
+      history.replaceState(null, '', before);
+      vi.unstubAllGlobals();
+      delete (window as any).turnstile;
+    }
   });
 
   it('이미 잠긴 화면(패키지 상세 창) 위에서 닫으면 잠금을 그대로 둔다', () => {

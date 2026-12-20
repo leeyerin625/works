@@ -249,7 +249,19 @@ describe('후기 목록 블록 (편집기)', () => {
     await click(sw);
     const fn = upd.mock.calls.at(-1)![1];
     expect((fn(block) as ReviewsBlock).props.writeButton).toBe(false);
+    expect(sw.parentElement!.textContent).toContain('받은 편지함에서 확인하고 공개해야');
     // 후기 목록에는 '항목을 누르면' 고르기가 없다 (상세 창만)
     expect(root!.textContent).not.toContain('항목을 누르면');
+  });
+
+  it('후기 블록 설정에는 후기 목록이 쓰지 않는 카테고리 · 필터 막대 칸이 없다 (개수 · 정렬은 있다)', async () => {
+    const ls = { rl: { list: newList('rl', 'review', '후기'), items: [] } };
+    const page = reviewsPage();
+    useStore([page], ls);
+    await mount(h(BlockPanel, { blockId: page.rows[0].cells[0]!.id, onClose: () => {} }));
+    const text = root!.textContent!;
+    for (const gone of ['보여줄 카테고리', '카테고리 고치기', '필터 막대 보이기']) expect(text, gone).not.toContain(gone);
+    expect(text).toContain('한 번에 보여줄 개수');
+    expect(text).toContain('정렬');
   });
 });
