@@ -13,6 +13,8 @@ const LABEL: Record<StartupStep['id'], string> = {
 
 export interface StartupResult {
   unread: number | null;
+  /** 공개를 기다리는 후기 수 (신청 목록에 연결하지 못했으면 null) */
+  reviewsPending: number | null;
   warnings: string[];
 }
 
@@ -25,6 +27,7 @@ export function Startup({ onDone }: { onDone: (r: StartupResult) => void }) {
     const apply = s.find((x) => x.id === 'apply');
     onDone({
       unread: apply?.ok ? apply.unread ?? 0 : null,
+      reviewsPending: apply?.ok ? apply.reviewsPending ?? 0 : null,
       warnings: s.filter((x) => !x.ok).map((x) => x.message),
     });
   };

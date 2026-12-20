@@ -14,15 +14,18 @@
  *   형식 6: 작품 썸네일은 따로 올린 이미지만(갤러리 첫 이미지를 복사해 두던 값은 읽을 때 지운다),
  *           협업의 링크 하나(url) → 페이지 여러 개(links), 패키지마다 신청서 작성란(applyForm).
  *   형식 7: 줄 배경색(bg). 옛 '배경 띠'(band)는 밝은 회색(bg: 'gray')으로 읽는다.
+ *   형식 8: 작품을 샘플로 보일 메뉴(menus), 패키지 등급마다 신청서 작성란(tiers[].form).
+ *           등급에 작성란이 없으면 읽을 때 패키지 작성란(applyForm)을 복사해 넣는다.
+ *   형식 9: 페이지 종류(kind: 일반·메뉴페이지·후기페이지), 줄의 이동 박스 글자(nav), 후기 목록(review)과 후기 목록 블록(reviews).
  * 개발자용 공개 설정은 저장소 루트의 site.config.json(SiteConfig)에, 비밀 값은 .editor/keys.json에 둔다.
  */
 
-export const FORMAT_VERSION = 7;
+export const FORMAT_VERSION = 9;
 
 // ---------- 공통 ----------
 
 export type Audience = 'company' | 'personal';
-export type ListKind = 'work' | 'preset' | 'collab' | 'package' | 'post' | 'career';
+export type ListKind = 'work' | 'preset' | 'collab' | 'package' | 'post' | 'career' | 'review';
 
 /** R2에 올린 파일. key는 확장자 없는 기본 이름이다 (예: m/2026/12/k3j9x2ab01). */
 export interface ImageMedia {
@@ -197,7 +200,12 @@ export interface Row {
   bg?: string;
   /** 칸 수만큼. 빈 칸은 null */
   cells: (Block | null)[];
+  /** 이동 박스에 보일 글자 (메뉴페이지에서만 쓴다). 비우거나 없으면 박스에 안 나온다. 최대 20자 */
+  nav?: string;
 }
+
+/** 페이지 종류. 메뉴페이지에만 이동 박스가 보인다 */
+export type PageKind = 'basic' | 'menu' | 'review';
 
 export interface Page {
   format: number;
@@ -206,6 +214,8 @@ export interface Page {
   slug: string;
   /** 메뉴에 보이는 이름 */
   title: string;
+  /** 페이지 종류. 없으면 'basic' */
+  kind: PageKind;
   showInMenu: boolean;
   seo: { title?: string; description?: string; image?: ImageMedia | null };
   rows: Row[];
@@ -225,7 +235,8 @@ export type BlockType =
   | 'career'
   | 'shortcuts'
   | 'contact'
-  | 'pricing';
+  | 'pricing'
+  | 'reviews';
 
 /** 모든 블록 공통: 영문 작은 제목, 제목, 설명 한 줄 */
 export interface BlockHead {
@@ -317,6 +328,15 @@ export type PostsBlock = BlockBase<'posts', 'list' | 'cards', ListBlockSettings>
 export type CareerBlock = BlockBase<'career', 'default', ListBlockSettings>;
 /** default: 패키지 내용(참여 작가·과정·예시·주의사항)을 표와 함께 모두 펼쳐 보인다 / compact: 표만, 나머지는 '자세히 보기' 창 */
 export type PricingBlock = BlockBase<'pricing', 'default' | 'compact', ListBlockSettings>;
+/** 후기 목록. 연결한 후기 목록의 항목을 벽돌 카드로 보인다 */
+export type ReviewsBlock = BlockBase<
+  'reviews',
+  'masonry',
+  ListBlockSettings & {
+    /** 블록 위에 '후기 쓰기' 버튼을 보일지 */
+    writeButton: boolean;
+  }
+>;
 
 export interface ShortcutButton {
   id: string;
@@ -352,9 +372,10 @@ export type Block =
   | CareerBlock
   | ShortcutsBlock
   | ContactBlock
-  | PricingBlock;
+  | PricingBlock
+  | ReviewsBlock;
 
-export type ListBlock = CardsBlock | PresetsBlock | CirclesBlock | PostsBlock | CareerBlock | PricingBlock;
+export type ListBlock = CardsBlock | PresetsBlock | CirclesBlock | PostsBlock | CareerBlock | PricingBlock | ReviewsBlock;
 
 // ---------- 목록 · 카테고리 · 항목 ----------
 
@@ -408,6 +429,8 @@ export interface WorkItem extends ItemBase<'work'> {
   heroVideo: VideoFileMedia | null;
   /** 작업물 확인 링크 (선택). 상세 창에 '작업물 확인하기' 버튼으로 새 탭에서 열린다 */
   link: string;
+  /** 이 작품을 샘플로 보일 메뉴(패키지) (형식 8). 고른 메뉴의 '작업 예시'에 최근순으로 보인다 */
+  menus: ItemRef[];
 }
 
 export interface PresetPrice {
@@ -474,6 +497,8 @@ export interface PackageTier {
   /** 표의 설명 칸 나머지, 줄바꿈 그대로 */
   desc: string;
   recommended: boolean;
+  /** 이 등급의 신청 버튼을 누르면 나오는 작성란 (형식 8). 없으면 패키지 작성란(applyForm) */
+  form?: ApplyFormConfig;
 }
 
 /** 신청서 질문 칸의 종류: 한 줄 글 / 여러 줄 글 / 하나 고르기 / 여러 개 고르기 */
@@ -528,7 +553,7 @@ export interface PackageItem extends ItemBase<'package'> {
   cautions: string;
   refund: string;
   applyOpen: boolean;
-  /** 신청 버튼을 누르면 나오는 작성란 */
+  /** 신청 버튼을 누르면 나오는 작성란. 형식 8부터는 등급마다 따로 있고(tiers[].form), 이것은 등급이 없을 때만 쓴다 */
   applyForm: ApplyFormConfig;
 }
 
@@ -562,7 +587,21 @@ export interface PackageRow {
   cells: Record<string, string>;
 }
 
-export type Item = WorkItem | PresetItem | CollabItem | PackageItem | PostItem | CareerItem;
+/** 방문자가 보낸 후기 (관리자가 공개하면 들어온다). 글·이미지는 고치지 않고 이미지 개별 삭제만 한다 */
+export interface ReviewItem extends ItemBase<'review'> {
+  /** 쓴 사람 닉네임 */
+  name: string;
+  /** 이용한 메뉴. 이름은 후기를 보낸 때의 이름 그대로 둔다 (메뉴가 지워져도 남게) */
+  menu: { itemId: string; name: string } | null;
+  /** 후기 글. 서식 없는 글, 줄바꿈 유지 */
+  text: string;
+  /** 공개한 이미지 */
+  images: ImageMedia[];
+  /** 받은 후기 id (신청 Worker). 같은 후기를 두 번 공개하지 않도록 쓴다 */
+  sourceId: string;
+}
+
+export type Item = WorkItem | PresetItem | CollabItem | PackageItem | PostItem | CareerItem | ReviewItem;
 
 /** 신청서에 넘기는 값 (패키지 표·상세 창). tier는 신청 서버로 가는 등급 글자, 없으면 '' */
 export interface ApplyTarget {

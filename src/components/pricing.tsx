@@ -3,6 +3,7 @@ import { useState } from 'preact/hooks';
 import { useSite } from '../app/ctx';
 import type { PackageItem, PackageRow, PackageTier } from '../shared/types';
 import { hasDescRow, hasDetail, isChecked, recommendedIndex, visibleRows } from '../shared/pricing';
+import { packageSamples } from '../shared/select';
 import { Btn, Img } from './ui';
 import { Icon } from './Icon';
 
@@ -46,7 +47,7 @@ function Head({ col, rec }: { col: PackageTier; rec?: boolean }) {
 }
 
 export function PricingTable({ item, onBuy, onDetail, head = true }: { item: PackageItem; onBuy: (tier: PackageTier | null) => void; onDetail?: () => void; head?: boolean }) {
-  const { edit } = useSite();
+  const { edit, data } = useSite();
   const recIdx = recommendedIndex(item);
   const [sel, setSel] = useState(recIdx);
   const cols = item.tiers;
@@ -78,7 +79,8 @@ export function PricingTable({ item, onBuy, onDetail, head = true }: { item: Pac
             <h3 class="ptab__t">{item.name}</h3>
             {has(item.summary) && <p class="ptab__s">{item.summary}</p>}
           </div>
-          {onDetail && hasDetail(item) && (
+          {/* 작품에서 이 메뉴를 고른 샘플도 '자세히 보기' 창에 보인다 */}
+          {onDetail && (hasDetail(item) || packageSamples(data.lists, item.id).length > 0) && (
             <button type="button" class="ptab__more" aria-label={`${item.name} 자세히 보기`} onClick={onDetail}>
               자세히 보기
             </button>

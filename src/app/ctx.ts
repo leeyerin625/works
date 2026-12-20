@@ -23,6 +23,8 @@ export interface UiApi {
   openLightbox(entries: Selected[], index: number): void;
   /** 신청서 열기 (가격표의 '구매하기'). 블록 칸 안에 갇히지 않게 App 맨 위에 그린다 */
   openApply(target: ApplyTarget): void;
+  /** 후기 쓰기 창 열기 (후기 목록 블록의 '후기 쓰기') */
+  openReviewForm(): void;
   toast(message: string): void;
 }
 
@@ -52,6 +54,8 @@ export interface EditApi {
   PickButton: FunctionComponent<{ block: Block; label: string }>;
   /** 클릭한 항목을 편집 창으로 열기 */
   editItem(list: List, item: Item): void;
+  /** 메뉴페이지 이동 박스 위의 '이동 박스 고치기' */
+  NavTools?: FunctionComponent<{ page: Page }>;
 }
 
 export interface SiteContextValue {

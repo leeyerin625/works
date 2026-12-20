@@ -14,6 +14,7 @@ import {
   visibleRows,
 } from '../../src/shared/pricing';
 import { validateContent } from '../../src/shared/validate';
+import { defaultApplyForm } from '../../src/shared/apply';
 import type { PackageItem, PackageRow, PackageTier } from '../../src/shared/types';
 
 const tier = (id: string, name = id.toUpperCase(), price = '', recommended = false): PackageTier => ({
@@ -83,13 +84,13 @@ describe('패키지 표 읽기 (migrate)', () => {
     expect([it.tiers, it.rows, it.descLabel, it.buttonLabel, it.applyOpen]).toEqual([[], [], '패키지 설명', '구매하기', true]);
     expect((migrateItem({ id: 'k3', applyOpen: false }, 'package') as PackageItem).applyOpen).toBe(false);
   });
-  it('형식 7로 읽고, 메뉴판 블록의 목록 설정을 채운다', () => {
-    expect(migrateItem({ id: 'k4' }, 'package').format).toBe(7);
+  it('형식 9로 읽고, 메뉴판 블록의 목록 설정을 채운다', () => {
+    expect(migrateItem({ id: 'k4' }, 'package').format).toBe(9);
     const b = migrateBlock({ id: 'b1', type: 'pricing', props: { source: { mode: 'auto', listIds: ['l1'], sort: 'old' } } });
     expect(b.type).toBe('pricing');
     expect(b.props).toMatchObject({ source: { sort: 'old' }, limit: 0, more: 'none' });
   });
-  it('옛 패키지: 포함 내용은 설명으로, 시작 가격은 지운다, 형식 7', () => {
+  it('옛 패키지: 포함 내용은 설명으로, 시작 가격은 지운다, 형식 9', () => {
     const k = migrateItem(
       {
         format: 3,
@@ -100,8 +101,9 @@ describe('패키지 표 읽기 (migrate)', () => {
       },
       'package',
     ) as PackageItem;
-    expect(k.format).toBe(7);
-    expect(k.tiers[0]).toEqual({ id: 't1', name: 'Standard', price: '₩550,000', note: '약 4주', headline: '', desc: '모델링\n리깅', recommended: true });
+    expect(k.format).toBe(9);
+    // 작성란이 없던 패키지라 등급 작성란은 기본 작성란
+    expect(k.tiers[0]).toEqual({ id: 't1', name: 'Standard', price: '₩550,000', note: '약 4주', headline: '', desc: '모델링\n리깅', recommended: true, form: defaultApplyForm() });
     expect('features' in k.tiers[0]).toBe(false);
     expect('priceFrom' in k).toBe(false);
     expect(k.rows).toEqual([]);
@@ -131,12 +133,12 @@ describe('패키지 표 읽기 (migrate)', () => {
       'package',
     ) as PackageItem;
     expect(k).toMatchObject({ kind: 'package', name: '배너 디자인', summary: '한 줄', categoryIds: ['cat_a'], descLabel: '구성', buttonLabel: '신청', applyOpen: false });
-    expect(k.tiers).toEqual([{ id: 'pc_a', name: 'STANDARD', price: '22,000원', note: '', headline: '배너', desc: '1500px', recommended: false }]);
+    expect(k.tiers).toEqual([{ id: 'pc_a', name: 'STANDARD', price: '22,000원', note: '', headline: '배너', desc: '1500px', recommended: false, form: defaultApplyForm() }]);
     expect(k.rows).toEqual([{ id: 'pr_1', label: '작업일', type: 'text', cells: { pc_a: '2일' } }]);
     expect('title' in k || 'columns' in k).toBe(false);
   });
-  it('형식 7보다 새 파일은 거절', () => {
-    expect(() => migrateItem({ format: 8, id: 'k1' }, 'package')).toThrow(FormatError);
+  it('형식 9보다 새 파일은 거절', () => {
+    expect(() => migrateItem({ format: 10, id: 'k1' }, 'package')).toThrow(FormatError);
   });
 });
 

@@ -8,6 +8,7 @@ import type {
   ListBlockSettings,
   ListKind,
   Page,
+  PageKind,
   Row,
   RowLayout,
 } from './types';
@@ -30,7 +31,10 @@ export const LIST_KIND_LABEL: Record<ListKind, string> = {
   package: '패키지',
   post: '게시글',
   career: '경력',
+  review: '후기',
 };
+
+export const PAGE_KIND_LABEL: Record<PageKind, string> = { basic: '일반', menu: '메뉴페이지', review: '후기페이지' };
 
 export const BLOCK_LABEL: Record<BlockType, string> = {
   hero: '히어로 슬라이드',
@@ -45,6 +49,7 @@ export const BLOCK_LABEL: Record<BlockType, string> = {
   shortcuts: '바로가기 버튼',
   contact: '연락처',
   pricing: '메뉴판 목록',
+  reviews: '후기 목록',
 };
 
 export const BLOCK_DESC: Record<BlockType, string> = {
@@ -60,6 +65,7 @@ export const BLOCK_DESC: Record<BlockType, string> = {
   shortcuts: '다른 페이지로 가는 큰 카드·버튼',
   contact: '이메일 복사·디스코드·유튜브·X',
   pricing: '패키지 등급·가격 비교표 + 신청 버튼',
+  reviews: '방문자가 보낸 후기를 카드로',
 };
 
 export const VARIANT_LABEL: Record<string, string> = {
@@ -79,6 +85,7 @@ export const VARIANT_LABEL: Record<string, string> = {
   bigCards: '큰 카드',
   buttons: '버튼',
   panel: '한 줄씩',
+  masonry: '벽돌 카드',
 };
 
 export const BLOCK_VARIANTS: Record<BlockType, string[]> = {
@@ -94,6 +101,7 @@ export const BLOCK_VARIANTS: Record<BlockType, string[]> = {
   shortcuts: ['bigCards', 'buttons'],
   contact: ['cards', 'panel'],
   pricing: ['default', 'compact'],
+  reviews: ['masonry'],
 };
 
 /** 블록마다 다르게 부르는 모양 이름 (VARIANT_LABEL보다 먼저 본다) */
@@ -114,9 +122,10 @@ export const BLOCK_LIST_KINDS: Partial<Record<BlockType, ListKind[]>> = {
   posts: ['post'],
   career: ['career'],
   pricing: ['package'],
+  reviews: ['review'],
 };
 
-export const LIST_BLOCK_TYPES: BlockType[] = ['cards', 'presets', 'circles', 'posts', 'career', 'pricing'];
+export const LIST_BLOCK_TYPES: BlockType[] = ['cards', 'presets', 'circles', 'posts', 'career', 'pricing', 'reviews'];
 
 export function isListBlockType(t: BlockType): boolean {
   return LIST_BLOCK_TYPES.includes(t);
@@ -159,6 +168,7 @@ export function blockFitsCell(type: BlockType, width: CellWidth): boolean {
     case 'cards':
     case 'presets':
     case 'pricing':
+    case 'reviews':
       return width !== 'third';
     default:
       return true;
@@ -167,12 +177,12 @@ export function blockFitsCell(type: BlockType, width: CellWidth): boolean {
 
 export function blockFitMessage(type: BlockType): string {
   if (type === 'hero' || type === 'pageTitle') return '이 블록은 한 칸 줄에만 넣을 수 있어요';
-  if (type === 'cards' || type === 'presets' || type === 'pricing') return '이 블록은 넓은 칸이나 반 칸에만 넣을 수 있어요';
+  if (type === 'cards' || type === 'presets' || type === 'pricing' || type === 'reviews') return '이 블록은 넓은 칸이나 반 칸에만 넣을 수 있어요';
   return '';
 }
 
 export function defaultListSettings(listIds: string[], kind: ListKind | null): ListBlockSettings {
-  const manualOrder = kind === 'preset' || kind === 'collab' || kind === 'package';
+  const manualOrder = kind === 'preset' || kind === 'collab' || kind === 'package' || kind === 'review';
   return {
     source: { mode: 'auto', listIds, categoryId: null, sort: manualOrder ? 'manual' : 'new' },
     filterBar: listIds.length === 1,
@@ -255,6 +265,14 @@ export function newBlock(type: BlockType, listIds: string[] = [], kind: ListKind
       };
     case 'pricing':
       return { id, type, variant: 'default', head, props: { ...defaultListSettings(listIds, kind), limit: 0, more: 'none' } };
+    case 'reviews':
+      return {
+        id,
+        type,
+        variant: 'masonry',
+        head,
+        props: { ...defaultListSettings(listIds, kind), filterBar: false, limit: 12, more: 'loadMore', open: 'detail', writeButton: true },
+      };
   }
 }
 
@@ -268,6 +286,7 @@ export function newPage(id: string, slug: string, title: string): Page {
     id,
     slug,
     title,
+    kind: 'basic',
     showInMenu: true,
     seo: {},
     rows: [newRow('1')],
@@ -324,6 +343,7 @@ export function newItem<K extends ListKind>(kind: K): ItemOfKind<K> {
         duration: '',
         heroVideo: null,
         link: '',
+        menus: [],
       };
       break;
     case 'preset':
@@ -372,6 +392,9 @@ export function newItem<K extends ListKind>(kind: K): ItemOfKind<K> {
       break;
     case 'career':
       item = { ...base, kind: 'career', ym: todayYmd().slice(0, 7), title: '', desc: '', tag: '' };
+      break;
+    case 'review':
+      item = { ...base, kind: 'review', name: '', menu: null, text: '', images: [], sourceId: '' };
       break;
     default:
       throw new Error(`알 수 없는 목록 종류: ${String(kind)}`);

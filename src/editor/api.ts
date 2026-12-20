@@ -58,6 +58,8 @@ export interface StartupStep {
   code?: string;
   message: string;
   unread?: number;
+  /** 공개를 기다리는 후기 수 (예전 Worker면 0) */
+  reviewsPending?: number;
   local?: boolean;
   detail?: string;
 }

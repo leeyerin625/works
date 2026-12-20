@@ -3,12 +3,15 @@
  *
  * - 사이트 방문자의 "패키지 신청"을 받아 D1 에 저장하고 주인에게 알림 메일을 보낸다.
  * - 주인 PC 의 편집기는 관리자 열쇠(ADMIN_KEY)로 신청서를 읽고 관리한다.
- * - 매일 한 번(한국 시간 새벽 3시) 보관 기간이 지난 신청서를 지운다.
+ * - 사이트 방문자의 후기를 받아 두고(reviews.ts), 편집기가 공개하면 사이트 내용에 옮겨진다.
+ * - 매일 한 번(한국 시간 새벽 3시) 보관 기간이 지난 신청서와 후기를 지운다.
  */
 import { corsHeaders, isAllowedOrigin, preflightHeaders } from "./cors";
 import {
   cleanupOldRows,
+  cleanupReviews,
   countApplications,
+  countPendingReviews,
   deleteApplication,
   deleteSetting,
   getApplication,
@@ -23,8 +26,9 @@ import {
 } from "./db";
 import type { Env } from "./env";
 import { json, readJsonBody } from "./http";
-import { sendNotification } from "./mail";
+import { getNotifyAddress, sendNotification } from "./mail";
 import type { ApplicationForMail } from "./mime";
+import { cleanupReviewImages, handleReviewAdmin, handleReviewSubmit } from "./reviews";
 import { isAdminAuthorized, randomId, sha256Hex } from "./security";
 import { verifyTurnstile } from "./turnstile";
 import { isValidEmail, parseIsoDate, parseLimit, parseRetentionDays, validateApplication } from "./validate";
@@ -39,6 +43,8 @@ const RATE_WINDOW_MS = 60 * 60 * 1000;
 /** 신청 횟수 기록 보관 기간 */
 const RATE_KEEP_MS = 2 * 24 * 60 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
+/** 공개한 후기는 사이트 내용에 옮겼으므로 30일 뒤 지운다 */
+const PUBLISHED_REVIEW_KEEP_MS = 30 * DAY_MS;
 
 const ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
 
@@ -82,6 +88,10 @@ async function route(request: Request, env: Env): Promise<Response> {
 
   if (path === "/apply" && method === "POST") {
     return handleApply(request, env);
+  }
+
+  if (path === "/reviews" && method === "POST") {
+    return handleReviewSubmit(request, env);
   }
 
   if (path === "/admin" || path.startsWith("/admin/")) {
@@ -163,18 +173,6 @@ async function handleApply(request: Request, env: Env): Promise<Response> {
   return json(200, { ok: true, id: app.id }, cors);
 }
 
-/** 알림 받을 주소: 편집기에서 정한 주소 → 없으면 NOTIFY_TO */
-async function getNotifyAddress(env: Env): Promise<string | null> {
-  let saved: string | null = null;
-  try {
-    saved = await getSetting(env.DB, SETTING_NOTIFY_EMAIL);
-  } catch (err) {
-    console.error("설정을 읽지 못해 NOTIFY_TO 를 씁니다:", err);
-  }
-  const fallback = env.NOTIFY_TO?.trim() || null;
-  return saved?.trim() || fallback;
-}
-
 // ---------------------------------------------------------------------------
 // 관리자 API (편집기 전용)
 // ---------------------------------------------------------------------------
@@ -187,8 +185,16 @@ async function handleAdmin(request: Request, env: Env, url: URL, path: string, m
 
   if (path === "/admin/ping" && method === "GET") {
     const counts = await countApplications(env.DB);
-    return json(200, { ok: true, unread: counts.unread, total: counts.total });
+    // 후기 표가 아직 없어도(원격 D1 적용 전) 신청서 확인은 그대로 되게 0 으로 답한다
+    const reviewsPending = await countPendingReviews(env.DB).catch((err: unknown) => {
+      console.error("공개 대기 후기 수를 세지 못했어요:", err);
+      return 0;
+    });
+    return json(200, { ok: true, unread: counts.unread, total: counts.total, reviewsPending });
   }
+
+  const review = await handleReviewAdmin(request, env, path, method, url);
+  if (review) return review;
 
   if (path === "/admin/applications" && method === "GET") {
     const limit = parseLimit(url.searchParams.get("limit"));
@@ -267,4 +273,11 @@ async function runCleanup(env: Env, now = Date.now()): Promise<void> {
   console.log(
     `정기 정리 완료: 신청서 ${removed.applications}건(보관 ${days}일), 신청 횟수 기록 ${removed.rateLimits}건 삭제`,
   );
+  try {
+    const ids = await cleanupReviews(env.DB, new Date(now - PUBLISHED_REVIEW_KEEP_MS).toISOString(), applicationsBefore);
+    await cleanupReviewImages(env, ids);
+    console.log(`후기 정리 완료: ${ids.length}건 삭제`);
+  } catch (err) {
+    console.error("후기 정리 중 오류:", err);
+  }
 }

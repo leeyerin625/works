@@ -112,7 +112,7 @@ export function EditBar({
         <button type="button" class="ebar__ic" title="게시 기록" onClick={() => onAction('history')}>
           <Icon name="history" size={18} />
         </button>
-        <button type="button" class="ebar__ic" title="신청함" onClick={() => onAction('apply')}>
+        <button type="button" class="ebar__ic" title="받은 편지함 (신청서 · 후기)" onClick={() => onAction('apply')}>
           <Icon name="inbox" size={18} />
           {!!unread && <span class="ebar__badge">{unread > 99 ? '99+' : unread}</span>}
         </button>

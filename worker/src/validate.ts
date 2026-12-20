@@ -157,3 +157,109 @@ export function parseRetentionDays(raw: string | undefined): number {
   if (!Number.isFinite(n) || n < 1) return 365;
   return n;
 }
+
+// ---------------------------------------------------------------------------
+// 후기
+// ---------------------------------------------------------------------------
+
+export const REVIEW_NAME_MAX = 20;
+export const REVIEW_BODY_MIN = 10;
+export const REVIEW_BODY_MAX = 1500;
+export const REVIEW_IMAGES_MAX = 5;
+/** 사진 한 장 최대 크기 (사이트가 긴 변 2000px JPEG로 줄여 보낸다) */
+export const REVIEW_IMAGE_BYTES_MAX = 4 * 1024 * 1024;
+
+export type ReviewImageType = "image/jpeg" | "image/png" | "image/webp";
+
+/** 검사를 통과한 후기 (문자열은 앞뒤 공백 제거됨, 빈 선택 항목은 null) */
+export interface ReviewInput {
+  name: string;
+  menuId: string | null;
+  menuName: string | null;
+  body: string;
+  page: string | null;
+  turnstileToken: string;
+  images: { bytes: Uint8Array; type: ReviewImageType }[];
+}
+
+/** 파일 앞부분으로 사진 형식을 알아낸다 (보낸 사람이 붙인 이름 · 형식은 믿지 않는다) */
+export function sniffImage(bytes: Uint8Array): ReviewImageType | null {
+  const at = (i: number, ...v: number[]) => v.every((b, k) => bytes[i + k] === b);
+  if (bytes.length >= 3 && at(0, 0xff, 0xd8, 0xff)) return "image/jpeg";
+  if (bytes.length >= 8 && at(0, 0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a)) return "image/png";
+  if (bytes.length >= 12 && at(0, 0x52, 0x49, 0x46, 0x46) && at(8, 0x57, 0x45, 0x42, 0x50)) return "image/webp";
+  return null;
+}
+
+/**
+ * 후기 폼(multipart)을 검사한다. 사진 바이트를 읽어야 하므로 비동기다.
+ * 통과하면 정리된 값을, 실패하면 문제가 있는 칸 이름 목록(name · body · menuId · menuName · page · images)을 돌려준다.
+ */
+export async function validateReview(form: FormData): Promise<{ ok: true; value: ReviewInput } | { ok: false; fields: string[] }> {
+  const fields: string[] = [];
+  const text = (key: string, rule: TextRule): string | null => {
+    const raw = form.get(key);
+    if (raw === null) {
+      if (!rule.optional) fields.push(key);
+      return null;
+    }
+    if (typeof raw !== "string") {
+      fields.push(key);
+      return null;
+    }
+    let value = raw.trim();
+    if (rule.multiline) value = normalizeMultiline(value);
+    else if (CONTROL_RE.test(value)) {
+      fields.push(key);
+      return null;
+    }
+    if (value.length < rule.min || value.length > rule.max) {
+      fields.push(key);
+      return null;
+    }
+    if (rule.optional && value === "") return null;
+    return value;
+  };
+
+  const name = text("name", { min: 1, max: REVIEW_NAME_MAX });
+  const menuId = text("menuId", { min: 0, max: 80, optional: true });
+  const menuName = text("menuName", { min: 0, max: 100, optional: true });
+  const body = text("body", { min: REVIEW_BODY_MIN, max: REVIEW_BODY_MAX, multiline: true });
+  const page = text("page", { min: 0, max: 200, optional: true });
+  const rawToken = form.get("turnstileToken");
+  const turnstileToken = typeof rawToken === "string" ? rawToken.trim() : "";
+
+  const images: ReviewInput["images"] = [];
+  const files = form.getAll("images");
+  if (files.length > REVIEW_IMAGES_MAX) fields.push("images");
+  else {
+    for (const f of files) {
+      if (typeof f === "string" || f.size === 0 || f.size > REVIEW_IMAGE_BYTES_MAX) {
+        fields.push("images");
+        break;
+      }
+      const bytes = new Uint8Array(await f.arrayBuffer());
+      const type = sniffImage(bytes);
+      if (!type) {
+        fields.push("images");
+        break;
+      }
+      images.push({ bytes, type });
+    }
+  }
+
+  if (fields.length > 0) return { ok: false, fields };
+  return {
+    ok: true,
+    value: {
+      name: name as string,
+      // 메뉴 이름만 있고 id가 없으면 버린다 (사이트의 공개 패키지에서만 고른다)
+      menuId,
+      menuName: menuId ? menuName : null,
+      body: body as string,
+      page,
+      turnstileToken,
+      images,
+    },
+  };
+}

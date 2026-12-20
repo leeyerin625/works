@@ -1,8 +1,9 @@
 /** E12 페이지 · 메뉴 관리 */
 import { useState } from 'preact/hooks';
-import type { Page } from '../shared/types';
-import { newPage } from '../shared/defaults';
-import { isValidSlug, newId, RESERVED_SLUGS } from '../shared/ids';
+import type { Page, PageKind } from '../shared/types';
+import { newPage, PAGE_KIND_LABEL } from '../shared/defaults';
+import { fillNav } from '../shared/nav';
+import { isValidSlug, RESERVED_SLUGS } from '../shared/ids';
 import { pagePath } from '../shared/content';
 import { Icon } from '../components/Icon';
 import { Dialog, EBtn, EIcon, Field, Input, Note, Seg, Select, Toggle } from './fields';
@@ -16,10 +17,14 @@ function slugError(slug: string, selfId?: string): string {
   return '';
 }
 
+const KIND_OPTIONS = (Object.keys(PAGE_KIND_LABEL) as PageKind[]).map((k) => ({ value: k, label: PAGE_KIND_LABEL[k] }));
+const KIND_BADGE: Partial<Record<PageKind, string>> = { menu: '메뉴', review: '후기' };
+
 export function NewPageDialog({ onClose }: { onClose: () => void }) {
   const ed = useEd();
   const [title, setTitle] = useState('');
   const [slug, setSlug] = useState('');
+  const [kind, setKind] = useState<PageKind>('basic');
   const [start, setStart] = useState<'blank' | 'copy'>('blank');
   const [copyFrom, setCopyFrom] = useState(store.pages[0]?.id ?? '');
   const [err, setErr] = useState('');
@@ -27,12 +32,19 @@ export function NewPageDialog({ onClose }: { onClose: () => void }) {
     if (!title.trim()) return setErr('페이지 이름을 적어 주세요');
     const e = slugError(slug);
     if (e) return setErr(e);
-    const id = slug.replace(/-/g, '_') + (store.page(slug.replace(/-/g, '_')) ? `_${newId('', 4).slice(1)}` : '');
-    const p: Page = newPage(id, slug, title.trim());
+    if (kind === 'review') {
+      const p = store.createReviewPage(title.trim(), slug);
+      onClose();
+      ed.goPage(p.id);
+      ed.toast('후기페이지를 만들었어요. 게시하면 메뉴에 보여요.');
+      return;
+    }
+    let p: Page = { ...newPage(store.newPageId(slug), slug, title.trim()), kind };
     if (start === 'copy') {
       const src = store.page(copyFrom);
       if (src) Object.assign(p, clonePageContent(src));
     }
+    if (kind === 'menu') p = fillNav(p, store.lists);
     store.writeMany([
       [pagePath(p.id), p],
       ['site.json', { ...store.site, pageOrder: [...store.site.pageOrder.filter((x) => x !== p.id), p.id] }],
@@ -73,6 +85,10 @@ export function NewPageDialog({ onClose }: { onClose: () => void }) {
       <Field label="주소" req hint={`사이트주소/${slug || 'notice'}`}>
         <Input value={slug} onChange={(v) => setSlug(v.toLowerCase())} placeholder="notice" />
       </Field>
+      <Field label="종류" hint={kind === 'menu' ? '오른쪽 가운데에 줄 이동 박스가 생겨요' : kind === 'review' ? '페이지 제목 줄과 후기 목록 줄로 시작해요' : undefined}>
+        <Select value={kind} onChange={setKind} options={KIND_OPTIONS} />
+      </Field>
+      {kind !== 'review' && (
       <Field label="시작">
         <Seg
           value={start}
@@ -84,6 +100,7 @@ export function NewPageDialog({ onClose }: { onClose: () => void }) {
         />
         {start === 'copy' && <Select value={copyFrom} onChange={setCopyFrom} options={store.pages.map((p) => ({ value: p.id, label: p.title }))} />}
       </Field>
+      )}
     </Dialog>
   );
 }
@@ -145,7 +162,10 @@ export function PagesDialog({ onClose }: { onClose: () => void }) {
                 <Icon name={p.slug === '' ? 'home' : 'file'} size={16} />
               </span>
               <div class="epages__t">
-                <strong>{p.title}</strong>
+                <strong>
+                  {p.title}
+                  {KIND_BADGE[p.kind] && <span class={`epages__kind epages__kind--${p.kind}`}>{KIND_BADGE[p.kind]}</span>}
+                </strong>
                 <small>/{p.slug}</small>
               </div>
               <Toggle
@@ -178,6 +198,7 @@ export function PagesDialog({ onClose }: { onClose: () => void }) {
 }
 
 function PageEdit({ page }: { page: Page }) {
+  const ed = useEd();
   const [slug, setSlug] = useState(page.slug);
   const err = page.slug === '' ? '' : slugError(slug, page.id);
   return (
@@ -198,6 +219,19 @@ function PageEdit({ page }: { page: Page }) {
           />
         </Field>
       </div>
+      <Field
+        label="종류"
+        hint={page.kind === 'menu' ? "오른쪽 가운데에 줄 이동 박스가 보여요 · 줄 도구의 '이동 박스'로 글자를 고쳐요" : '메뉴페이지에만 줄 이동 박스가 보여요'}
+      >
+        <Select
+          value={page.kind}
+          onChange={(kind) => {
+            const { filled } = store.setPageKind(page.id, kind);
+            if (filled) ed.toast('이동 박스 글자를 줄 제목으로 채웠어요');
+          }}
+          options={KIND_OPTIONS}
+        />
+      </Field>
       <Field label="검색 · 공유 제목" hint="비우면 '이름 | 로고'로 써요">
         <Input value={page.seo.title ?? ''} onChange={(title) => store.editPage(page.id, (x) => void (x.seo = { ...x.seo, title }))} />
       </Field>

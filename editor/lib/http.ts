@@ -30,6 +30,32 @@ export class JsonResponse {
   }
 }
 
+/** 바이트를 그대로 보내는 응답 (후기 사진을 편집 화면에 보여 줄 때) */
+export class BinaryResponse {
+  readonly status: number;
+  readonly type: string;
+  readonly data: Buffer;
+  constructor(status: number, type: string, data: Buffer) {
+    this.status = status;
+    this.type = type;
+    this.data = data;
+  }
+}
+
+export function sendBinary(res: ServerResponse, out: BinaryResponse): void {
+  if (res.headersSent) {
+    res.end();
+    return;
+  }
+  res.writeHead(out.status, {
+    'Content-Type': out.type,
+    'Content-Length': out.data.length,
+    'Cache-Control': 'no-store',
+    'X-Content-Type-Options': 'nosniff',
+  });
+  res.end(out.data);
+}
+
 export function sendJson(res: ServerResponse, status: number, body: unknown): void {
   if (res.headersSent) {
     res.end();

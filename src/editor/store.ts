@@ -5,10 +5,11 @@
  */
 import { api, ApiError, type Unpublished } from './api';
 import { itemPath, listPath, pagePath, parseContent, SITE_PATH, type ParsedContent } from '../shared/content';
-import type { Block, Item, List, ListKind, ListWithItems, Page, Row, RowLayout, SiteSettings } from '../shared/types';
-import { blockFitMessage, blockFitsCell, cellWidths, LAYOUT_CELLS, newList, newRow } from '../shared/defaults';
+import type { Block, Item, List, ListBlockSettings, ListKind, ListWithItems, Page, PageKind, Row, RowLayout, SiteSettings } from '../shared/types';
+import { blockFitMessage, blockFitsCell, cellWidths, isListBlockType, LAYOUT_CELLS, newBlock, newList, newPage, newRow } from '../shared/defaults';
+import { cleanNav, fillNav } from '../shared/nav';
 import { ID_PREFIX, newId } from '../shared/ids';
-import { plainLine } from '../shared/rich';
+import { lineFromText, plainLine } from '../shared/rich';
 
 type Listener = () => void;
 
@@ -324,6 +325,66 @@ export class EditorStore {
     });
   }
 
+  // ---------- 페이지 종류 · 이동 박스 ----------
+
+  /**
+   * 페이지 종류 바꾸기. 메뉴페이지로 바꿀 때 이동 박스 글자가 있는 줄이 하나도 없으면 줄 제목으로 채운다(filled: true).
+   * 다른 종류로 되돌려도 줄의 글자는 남겨 둔다 (다시 메뉴페이지로 바꾸면 그대로 보인다).
+   */
+  setPageKind(pageId: string, kind: PageKind): { filled: boolean } {
+    const cur = this.page(pageId);
+    if (!cur) return { filled: false };
+    const fill = kind === 'menu' && !cur.rows.some((r) => r.nav);
+    const next: Page = fill ? fillNav({ ...cur, kind }, this.lists) : { ...cur, kind };
+    this.savePage(next);
+    return { filled: fill && next.rows.some((r) => r.nav) };
+  }
+
+  /** 줄 하나의 이동 박스 글자. 비우면 박스에서 빠진다 */
+  setRowNav(pageId: string, rowId: string, label: string) {
+    this.editPage(pageId, (p) => {
+      const row = p.rows.find((r) => r.id === rowId);
+      if (!row) return;
+      const nav = cleanNav(label);
+      if (nav) row.nav = nav;
+      else delete row.nav;
+    });
+  }
+
+  /** 모든 줄의 이동 박스 글자를 줄 제목으로 다시 채운다 */
+  refillNav(pageId: string) {
+    const cur = this.page(pageId);
+    if (cur) this.savePage(fillNav(cur, this.lists));
+  }
+
+  /** 새 페이지 id: 주소에서 만들고, 겹치면 뒤에 무작위 글자를 붙인다 */
+  newPageId(slug: string): string {
+    const base = slug.replace(/-/g, '_');
+    return base + (this.page(base) ? `_${newId('', 4).slice(1)}` : '');
+  }
+
+  /** 후기페이지 만들기: 페이지 제목 줄 + 후기 목록 줄. 후기 목록이 없으면 '후기' 목록도 만든다. 메뉴 순서 맨 뒤 */
+  createReviewPage(title: string, slug: string): Page {
+    const entries: [string, unknown | null][] = [];
+    let list = this.listsOfKind(['review'])[0]?.list;
+    if (!list) {
+      list = newList(newId(ID_PREFIX.list), 'review', '후기');
+      entries.push([listPath(list.id), list]);
+    }
+    const p: Page = { ...newPage(this.newPageId(slug), slug, title.trim()), kind: 'review' };
+    const head = newBlock('pageTitle');
+    head.head = { eyebrow: 'REVIEW', title: lineFromText(title.trim() || 'Review'), desc: lineFromText('작업을 맡겨 주신 분들이 남긴 후기예요.') };
+    const rv = newBlock('reviews', [list.id], 'review');
+    rv.head = { ...rv.head, title: lineFromText('후기') };
+    p.rows = [
+      { ...newRow('1'), cells: [head] },
+      { ...newRow('1'), cells: [rv] },
+    ];
+    entries.push([pagePath(p.id), p], [SITE_PATH, { ...this.site, pageOrder: [...this.site.pageOrder.filter((x) => x !== p.id), p.id] }]);
+    this.writeMany(entries);
+    return p;
+  }
+
   deleteRow(pageId: string, rowIndex: number) {
     this.editPage(pageId, (p) => {
       const [row] = p.rows.splice(rowIndex, 1);
@@ -337,6 +398,39 @@ export class EditorStore {
     const list = newList(newId(ID_PREFIX.list), kind, name.trim() || '새 목록');
     this.saveList(list);
     return list;
+  }
+
+  /**
+   * 목록 이름 바꾸기. 이 목록을 보여 주는 블록 중 제목이 옛 목록 이름 그대로인 블록(블록을 넣을 때 목록 이름이 제목으로 들어간다)은
+   * 제목도 새 이름으로 바꾼다. 서식을 입혔거나 다르게 고친 제목은 그대로 둔다. 바꾼 블록 수를 돌려준다.
+   */
+  renameList(listId: string, name: string): number {
+    const lw = this.lists[listId];
+    const next = name.trim();
+    if (!lw || !next || next === lw.list.name) return 0;
+    const old = lw.list.name;
+    const entries: [string, unknown][] = [[listPath(listId), { ...lw.list, name: next }]];
+    let blocks = 0;
+    for (const page of this.pages) {
+      let changed = false;
+      const p: Page = structuredClone(page);
+      const fix = (b: Block | null): Block | null => {
+        if (!b || !isListBlockType(b.type)) return b;
+        const src = (b.props as ListBlockSettings).source;
+        if (src.mode !== 'auto' || !src.listIds.includes(listId)) return b;
+        const t = b.head.title;
+        const plain = !t || t.c.every((s) => 'br' in s || !s.m);
+        if (!plain || plainLine(t ?? { c: [] }).trim() !== old.trim()) return b;
+        changed = true;
+        blocks++;
+        return { ...b, head: { ...b.head, title: { ...lineFromText(next), ...(t?.a ? { a: t.a } : {}) } } } as Block;
+      };
+      for (const row of p.rows) row.cells = row.cells.map(fix);
+      p.shelf = p.shelf.map((b) => fix(b)!);
+      if (changed) entries.push([pagePath(p.id), p]);
+    }
+    this.writeMany(entries);
+    return blocks;
   }
 
   addItem(listId: string, item: Item) {

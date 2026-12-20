@@ -1,6 +1,7 @@
 /** 패키지 표: 방문자 화면·편집기·읽기 변환이 함께 쓰는 작은 계산 */
-import type { ApplyTarget, PackageItem, PackageRow, PackageTier } from './types';
+import type { ApplyFormConfig, ApplyTarget, PackageItem, PackageRow, PackageTier } from './types';
 import { ID_PREFIX, newId } from './ids';
+import { defaultApplyForm } from './apply';
 
 export const PRICING_MAX_COLUMNS = 4;
 
@@ -20,9 +21,14 @@ export function pricingStarter(): Pick<PackageItem, 'tiers' | 'rows'> {
   };
 }
 
-/** 모든 칸이 빈 새 등급 */
+/** 모든 칸이 빈 새 등급. 작성란은 기본 작성란 */
 export function newTier(): PackageTier {
-  return { id: newId(ID_PREFIX.tier), name: '', price: '', note: '', headline: '', desc: '', recommended: false };
+  return { id: newId(ID_PREFIX.tier), name: '', price: '', note: '', headline: '', desc: '', recommended: false, form: defaultApplyForm() };
+}
+
+/** 등급의 신청서 작성란 (형식 8). 등급이 없거나 작성란이 없으면 패키지 작성란 */
+export function tierForm(item: PackageItem, tier: PackageTier | null): ApplyFormConfig {
+  return tier?.form ?? item.applyForm;
 }
 
 /** 신청서에 적히는 등급 글자: '이름 · 가격' (가격이 비면 이름만) */
@@ -33,7 +39,7 @@ export function pricingTierLabel(tier: PackageTier): string {
 
 /** 신청서에 넘기는 값. 등급을 안 골랐으면(표가 없는 패키지) tier는 빈 글자 */
 export function pricingApplyTarget(item: PackageItem, tier: PackageTier | null): ApplyTarget {
-  return { id: item.id, name: item.name.slice(0, MAX_NAME), tier: tier ? pricingTierLabel(tier) : '', avatar: item.avatar, form: item.applyForm };
+  return { id: item.id, name: item.name.slice(0, MAX_NAME), tier: tier ? pricingTierLabel(tier) : '', avatar: item.avatar, form: tierForm(item, tier) };
 }
 
 /** check 칸: 공백이 아닌 값이면 ✓ */

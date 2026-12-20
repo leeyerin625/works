@@ -19,6 +19,7 @@ import { SettingsDialog } from './SettingsDialog';
 import { PublishDialog } from './PublishDialog';
 import { HistoryDialog } from './HistoryDialog';
 import { ApplyDialog } from './ApplyDialog';
+import { inboxCount } from './reviews';
 import { PhoneFrame } from './PhoneView';
 import { guideFor } from './errors';
 import { Dialog, EBtn } from './fields';
@@ -68,6 +69,7 @@ export function EditorApp() {
   const [guide, setGuide] = useState<{ title?: string; err: ApiError } | null>(null);
   const [panelBlockId, setPanelBlockId] = useState<string | null>(null);
   const [unread, setUnread] = useState<number | null>(null);
+  const [reviewsPending, setReviewsPending] = useState<number | null>(null);
   const [pub, setPub] = useState<PubState>(readPub);
   useEffect(() => {
     try {
@@ -99,6 +101,7 @@ export function EditorApp() {
   const afterStartup = async (r: StartupResult) => {
     setStarted(true);
     setUnread(r.unread);
+    setReviewsPending(r.reviewsPending);
     try {
       await store.load();
       await loadState();
@@ -259,7 +262,16 @@ export function EditorApp() {
     if (a === 'pages') open((c) => <PagesDialog onClose={c} />);
     else if (a === 'newPage') open((c) => <NewPageDialog onClose={c} />);
     else if (a === 'history') open((c) => <HistoryDialog onClose={c} />);
-    else if (a === 'apply') open((c) => <ApplyDialog onClose={c} onUnread={setUnread} />);
+    else if (a === 'apply')
+      open((c) => (
+        <ApplyDialog
+          onClose={c}
+          onUnread={setUnread}
+          onPending={setReviewsPending}
+          pending={reviewsPending}
+          initialBox={!unread && reviewsPending ? 'reviews' : 'apply'}
+        />
+      ));
     else if (a === 'settings') open((c) => <SettingsDialog onClose={c} />);
     else if (a === 'storage') open((c) => <SettingsDialog onClose={c} tab="storage" />);
     else if (a === 'retrySave') void store.flush();
@@ -411,7 +423,7 @@ export function EditorApp() {
             saving={store.saving}
             saveFailed={!!store.saveError && store.saveError.code !== 'E_CONFLICT_FILE'}
             pub={pub}
-            unread={unread}
+            unread={inboxCount(unread, reviewsPending)}
             local={state.localMedia}
             latestBusy={latestBusy}
             onAction={onAction}

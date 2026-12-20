@@ -1,0 +1,82 @@
+{
+  "format": 9,
+  "id": "review",
+  "slug": "review",
+  "title": "Review",
+  "kind": "review",
+  "showInMenu": true,
+  "seo": {},
+  "rows": [
+    {
+      "id": "row_48iotad5cb",
+      "layout": "1",
+      "cells": [
+        {
+          "id": "b_w7jb986d1f",
+          "type": "pageTitle",
+          "variant": "default",
+          "head": {
+            "eyebrow": "REVIEW",
+            "title": {
+              "c": [
+                {
+                  "t": "Review"
+                }
+              ]
+            },
+            "desc": {
+              "c": [
+                {
+                  "t": "작업을 맡겨 주신 분들이 남긴 후기예요."
+                }
+              ]
+            }
+          },
+          "props": {
+            "listIds": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "row_hclgcf59f6",
+      "layout": "1",
+      "cells": [
+        {
+          "id": "b_g53f0nqvbg",
+          "type": "reviews",
+          "variant": "masonry",
+          "head": {
+            "eyebrow": "",
+            "title": {
+              "c": [
+                {
+                  "t": "후기"
+                }
+              ]
+            },
+            "desc": {
+              "c": []
+            }
+          },
+          "props": {
+            "source": {
+              "mode": "auto",
+              "listIds": [
+                "l_awhkxyug62"
+              ],
+              "categoryId": null,
+              "sort": "manual"
+            },
+            "filterBar": false,
+            "limit": 12,
+            "more": "loadMore",
+            "open": "detail",
+            "writeButton": true
+          }
+        }
+      ]
+    }
+  ],
+  "shelf": []
+}

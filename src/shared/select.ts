@@ -38,6 +38,7 @@ export function itemTitle(it: Item): string {
       return it.title;
     case 'collab':
     case 'package':
+    case 'review':
       return it.name;
   }
 }
@@ -173,4 +174,25 @@ export function resolveRef(lists: Record<string, ListWithItems>, ref: ItemRef): 
   const entry = lists[ref.listId];
   const item = entry?.items.find((i) => i.id === ref.itemId);
   return entry && item ? { list: entry.list, item } : null;
+}
+
+// ---------- 메뉴 샘플 (형식 8) ----------
+
+/** 메뉴(패키지) 한 곳에 보일 샘플 최대 개수 */
+export const SAMPLE_MAX = 5;
+
+/**
+ * 이 패키지를 '샘플로 보일 메뉴'로 고른 작품. 최근순(작업 날짜 → 올린 날짜), 숨긴·휴지통 작품은 뺀다.
+ * 항목 id는 목록이 달라도 겹치지 않으므로 패키지 id로만 찾는다(목록을 옮겨도 이어진다).
+ */
+export function packageSamples(lists: Record<string, ListWithItems>, packageId: string): Selected[] {
+  const out: Selected[] = [];
+  for (const { list, items } of Object.values(lists ?? {})) {
+    if (list.kind !== 'work') continue;
+    for (const item of items) {
+      if (item.kind !== 'work' || !isPublicItem(item)) continue;
+      if ((item.menus ?? []).some((r) => r.itemId === packageId)) out.push({ list, item });
+    }
+  }
+  return sortItems(out, 'new');
 }

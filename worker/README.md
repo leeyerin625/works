@@ -10,6 +10,8 @@ Yerin 포트폴리오 사이트의 **"패키지 신청" 폼을 받는 Cloudflare
   5. **D1 데이터베이스에 저장**하고
   6. 주인에게 **알림 메일**을 보냅니다. (메일이 실패해도 신청은 저장되고, 실패 사유가 기록됩니다)
 - 주인 PC 의 편집기 앱은 **관리자 열쇠(ADMIN_KEY)** 로 신청서를 읽고, 읽음 표시·삭제·메일 다시 보내기·알림 주소 변경을 합니다.
+- 방문자가 보낸 **후기**(글 + 사진 최대 5장)도 받아 둡니다. 글은 D1 `reviews` 표에, 사진은 **비공개 R2 버킷** `yerin-review-images` 에 둡니다.
+  관리자가 편집기에서 '공개'하면 편집기가 사진을 받아 사이트 이미지 저장소로 옮기고 사이트 내용에 후기를 넣습니다('게시하기'를 눌러야 사이트에 보임).
 - 매일 한국 시간 새벽 3시에 **보관 기간(기본 365일)이 지난 신청서를 자동 삭제**합니다.
 - Cloudflare **무료 요금제** 안에서 동작합니다. 실행 중에 쓰는 외부 라이브러리는 없습니다.
 
@@ -18,6 +20,7 @@ Yerin 포트폴리오 사이트의 **"패키지 신청" 폼을 받는 Cloudflare
 | 파일 | 하는 일 |
 | --- | --- |
 | `src/index.ts` | 주소별 처리(라우터), 신청 받기, 관리자 API, 매일 정리 |
+| `src/reviews.ts` | 후기 받기(`POST /reviews`), 후기 관리자 API, 후기 사진 지우기 |
 | `src/validate.ts` | 입력값 검사 (길이, 이메일 형식 등) |
 | `src/cors.ts` | 허용 사이트 확인 |
 | `src/security.ts` | 관리자 열쇠 비교(항상 같은 시간), 무작위 ID, 해시 |
@@ -26,6 +29,7 @@ Yerin 포트폴리오 사이트의 **"패키지 신청" 폼을 받는 Cloudflare
 | `src/mail.ts` | 메일 보내기 (`sendNotification()` — Email Routing 또는 Resend) |
 | `src/db.ts` | D1 읽기/쓰기 |
 | `migrations/0001_init.sql` | 표 만들기 (applications, rate_limits, settings) |
+| `migrations/0002_reviews.sql` | 후기 표 만들기 (reviews) |
 | `test/*.test.ts` | 단위 테스트 |
 | `wrangler.jsonc` | Worker 설정 (이름, D1, 메일, 매일 정리 시각, 공개 설정값) |
 | `.dev.vars.example` | 로컬 개발용 비밀값 예시 |
@@ -131,6 +135,17 @@ npm run deploy
 출력된 주소(`https://yerin-apply.<계정이름>.workers.dev`)가 사이트와 편집기가 부를 API 주소입니다.
 `https://yerin-apply.<계정이름>.workers.dev/health` 를 열어 `{"ok":true}` 가 나오면 성공입니다.
 
+### 후기 받기를 켜기 (이미 배포한 Worker 에 더하기)
+
+후기 기능을 넣은 뒤에는 아래 세 줄을 **한 번** 실행합니다. 실행하기 전에도 사이트와 편집기는 멈추지 않습니다
+(사이트의 후기 쓰기는 "지금은 후기를 받을 수 없어요" 안내, 편집기 후기 탭은 "Worker를 새로 배포해야 후기를 받을 수 있어요" 안내).
+
+```bash
+npx wrangler r2 bucket create yerin-review-images   # 후기 사진을 둘 비공개 버킷 (공개 주소를 붙이지 않음)
+npm run db:init:remote                              # 0002_reviews.sql 적용 (reviews 표)
+npm run deploy
+```
+
 ## 로컬에서 돌려보기
 
 ```bash
@@ -215,6 +230,7 @@ curl -X PUT http://127.0.0.1:8787/admin/settings \
 | GET | `/health` | `200 {"ok":true}` |
 | OPTIONS | 모든 주소 | CORS 사전 확인. 허용된 Origin 이면 `204` + CORS 머리글, 아니면 `204` (머리글 없음) |
 | POST | `/apply` | 패키지 신청. 아래 참고 |
+| POST | `/reviews` | 후기 보내기 (`multipart/form-data`). 아래 참고 |
 
 `POST /apply` 본문:
 
@@ -245,13 +261,28 @@ curl -X PUT http://127.0.0.1:8787/admin/settings \
 - 문자열은 앞뒤 공백을 지운 뒤 검사합니다.
 - 한 줄짜리 칸(이름, 이메일 등)에 줄바꿈 같은 제어 문자가 있으면 `invalid` 입니다.
 
+`POST /reviews` 폼 칸 (본문 최대 16MB):
+
+| 칸 | 값 |
+| --- | --- |
+| `name` | 닉네임 1~20자 |
+| `menuId`, `menuName` | 이용한 메뉴 (선택, ~80자 · ~100자). id 가 비면 이름도 버림 |
+| `body` | 후기 10~1500자 (줄바꿈 가능) |
+| `page` | 보낸 페이지 (선택, ~200자) |
+| `turnstileToken` | Turnstile 토큰 |
+| `images` | 사진 파일 0~5개, 장당 4MB 이하. 파일 앞부분으로 JPEG · PNG · WebP 만 받음 |
+
+응답은 `/apply` 와 같은 모양입니다(`200 {"ok":true,"id"}`, `400 fields`, `403 origin/bot`, `500 server`).
+더해서 `413 {"ok":false,"error":"too_large"}`(16MB 초과), `429` 는 같은 IP 에서 최근 1시간 안에 **3번** 넘게 보낼 때(신청과 따로 셈),
+`404` 는 후기 표가 아직 없을 때(원격 D1 적용 전)입니다.
+
 ### 관리자 (편집기에서 호출, `Authorization: Bearer <ADMIN_KEY>` 필요)
 
 열쇠가 없거나 틀리면 `401 {"ok":false,"error":"auth"}`. CORS 는 쓰지 않습니다(서버끼리 호출).
 
 | 방법 | 주소 | 응답 |
 | --- | --- | --- |
-| GET | `/admin/ping` | `{"ok":true,"unread":n,"total":n}` |
+| GET | `/admin/ping` | `{"ok":true,"unread":n,"total":n,"reviewsPending":n}` (후기 표가 없으면 `reviewsPending: 0`) |
 | GET | `/admin/applications?limit=100&before=<ISO 시각>` | `{"ok":true,"items":[...],"unread":n}` 최신순, limit 최대 200. `before` 가 날짜가 아니면 `400 fields:["before"]` |
 | PATCH | `/admin/applications/:id` 본문 `{"read":true}` | `{"ok":true}` / 없는 ID 면 `404` / read 가 true·false 가 아니면 `400 fields:["read"]` |
 | DELETE | `/admin/applications/:id` | `{"ok":true}` (이미 없어도 `ok`) |
@@ -273,6 +304,17 @@ curl -X PUT http://127.0.0.1:8787/admin/settings \
 }
 ```
 
+후기 관리자 API:
+
+| 방법 | 주소 | 응답 |
+| --- | --- | --- |
+| GET | `/admin/reviews?limit=100` | `{"ok":true,"items":[...],"pending":n}` 최신순. 한 건: `{ id, createdAt, name, menuId, menuName, body, imageCount, page, read, status: "pending"\|"published", itemId, publishedAt }` |
+| GET | `/admin/reviews/:id/images/:n` | 사진 바이트 (`n` = 1부터, 알맞은 Content-Type). 없으면 `404` |
+| PATCH | `/admin/reviews/:id` 본문 `{"read":true}` 또는 `{"status":"published","itemId":"rv_..."}` | `{"ok":true}` / 공개 표시는 `itemId` 필수(`400 fields:["itemId"]`) / 없는 ID 면 `404` |
+| DELETE | `/admin/reviews/:id` | 행과 R2 사진을 모두 지움. `{"ok":true}` (이미 없어도 `ok`) |
+
+후기 표가 아직 없으면(원격 D1 적용 전) 후기 관리자 API 는 `404` 로 답합니다.
+
 알림 메일 받는 주소는 **설정의 notifyEmail → 없으면 `NOTIFY_TO`** 순서로 정해집니다.
 
 ## 메일 보내기
@@ -285,6 +327,8 @@ curl -X PUT http://127.0.0.1:8787/admin/settings \
 - 대안: 비밀값 `RESEND_API_KEY` 가 있으면 **Resend** 로 보냅니다 (Resend 에서 보내는 도메인 인증 필요).
   Email Routing 의 "인증된 주소에만 발송" 제한이 불편할 때 쓸 수 있습니다.
 - 실패하면 신청서에 `mailStatus: "failed"` 와 사유가 남고, 편집기에서 "다시 보내기"를 할 수 있습니다.
+- 후기 알림: 제목 `[후기 도착] <닉네임>`, 본문에 메뉴 · 글 앞 200자 · 사진 수(사진은 붙이지 않음). 답장 주소는 보내는 주소입니다.
+  실패해도 후기는 저장되고 기록만 로그에 남습니다.
 
 ## 매일 정리 (cron)
 
@@ -292,12 +336,14 @@ curl -X PUT http://127.0.0.1:8787/admin/settings \
 
 - `RETENTION_DAYS`(기본 365일)보다 오래된 신청서 삭제
 - 2일 지난 신청 횟수 기록 삭제
+- 공개한 지 30일 지난 후기 삭제(사이트 내용에 이미 옮김), 공개하지 않은 후기는 `RETENTION_DAYS` 지나면 삭제. 둘 다 R2 사진도 함께 지움
 
 ## 개인정보 메모
 
 - 신청서는 **D1 에만** 저장되고 보관 기간이 지나면 자동 삭제됩니다. (알림 메일 사본은 받은 메일함에 남습니다)
 - IP 주소는 저장하지 않습니다. `IP_SALT` 와 섞은 SHA-256 해시만 횟수 제한용으로 2일간 보관합니다.
 - 로그에는 신청 내용이 아니라 신청 ID 와 오류 메시지만 남깁니다.
+- 후기 사진은 공개 주소가 없는 R2 버킷에 두고, 관리자 열쇠로만 읽을 수 있습니다. 공개한 후기는 사이트 저장소(공개 GitHub)에 남습니다.
 - 관리자 열쇠는 주인 PC 와 Worker 비밀값에만 둡니다.
 
 ## 개발용 명령

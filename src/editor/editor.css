@@ -3195,3 +3195,314 @@ html.editor .mwrap {
     grid-column: 1 / -1;
   }
 }
+
+/* ---------- 목록 이름 바꾸기 · 샘플 메뉴 · 등급별 작성란 (형식 8) ---------- */
+
+.elistname {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.elistname__edit {
+  max-width: 520px;
+}
+.emenus .echip small {
+  color: var(--t3);
+  font-size: 11px;
+  font-weight: 500;
+}
+.emenus .echip--on small {
+  color: inherit;
+  opacity: 0.75;
+}
+.esamples {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 13px;
+}
+.esamples span {
+  color: var(--t3);
+}
+.eaf__tiers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.eaf__tiers .echip small {
+  color: var(--t3);
+  font-size: 11px;
+  font-weight: 500;
+}
+.eaf__tiers .echip--on small {
+  color: inherit;
+  opacity: 0.75;
+}
+.eaf__now {
+  margin: 0 0 12px;
+  color: var(--t3);
+  font-size: 12px;
+}
+
+/* ---------- 메뉴페이지 이동 박스 (NavDialog.tsx · frames.tsx RowNavButton · NavTools) ---------- */
+
+.epages__kind {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--acs, #8fd3ff1f);
+  color: var(--ac, #8fd3ff);
+  font-size: 11px;
+  font-weight: 600;
+  vertical-align: 2px;
+}
+.epages__kind--review {
+  background: #ffd36e1f;
+  color: #ffd36e;
+}
+.enav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 4px 0 12px;
+}
+.enav__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 220px);
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--s1);
+  border: 1px solid var(--line);
+}
+.enav__l {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.enav__l b {
+  font-size: 13px;
+}
+.enav__l small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.enav__in input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--t1);
+  font: inherit;
+  font-size: 14px;
+}
+.enav__in:focus-within {
+  border-color: var(--ac, #8fd3ff);
+}
+/* 줄 도구의 '이동 박스' 버튼: 글자가 있으면 그 글자를 보인다 */
+.erow__btn.erow__nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 180px;
+  padding: 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.erow__nav span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.erow__nav:not(.erow__nav--on):not(.erow__btn--on) span {
+  opacity: 0.6;
+}
+.erow__tools:has(.enavpop) {
+  opacity: 1;
+  transform: none;
+}
+.enavpop {
+  width: 260px;
+}
+.enavpop .einput {
+  height: 36px;
+}
+/* 사이트 이동 박스 아래의 '이동 박스 고치기' (편집기에서만) */
+.enavtools {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 6px;
+  padding: 6px 8px;
+  border: 1px dashed #ffb84d99;
+  border-radius: 10px;
+  background: #241700e6;
+  color: #ffcf7a;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.enavtools:hover {
+  background: #3a2600;
+}
+
+/* ---------- 받은 편지함: 신청서 | 후기 (ApplyDialog.tsx · ReviewsTab.tsx) ---------- */
+
+.ebox-tabs {
+  margin-bottom: 14px;
+}
+.erv-tab {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 420px;
+}
+.erv-tab__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.erv-tab__bar > .eseg {
+  margin-right: auto;
+}
+.erv-tab__to {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--t2);
+}
+.erv-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  align-items: start;
+  gap: 12px;
+}
+.erv {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--s1);
+  border: 1px solid var(--line);
+}
+.erv--wait {
+  border-color: var(--ac, #8fd3ff);
+}
+.erv__h {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+.erv__h strong {
+  font-size: 15px;
+}
+.erv__h small {
+  color: var(--t3);
+  font-size: 12px;
+}
+.erv__st {
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #3ecf8e1f;
+  color: #3ecf8e;
+  font-size: 12px;
+  font-weight: 600;
+}
+.erv__t {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.erv__phs,
+.erv-form__phs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.erv__ph,
+.erv-form__ph {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+}
+.erv__ph img,
+.erv-form__ph img {
+  width: 92px;
+  height: 92px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: var(--s2);
+}
+.erv__ph--off img {
+  opacity: 0.35;
+  filter: grayscale(1);
+}
+.erv__ph .echeck {
+  font-size: 12px;
+}
+.erv__f {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.erv .enote {
+  margin: 0;
+}
+/* 후기 수정 창: 읽기 전용 */
+.erv-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.erv-form__dl {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 8px 12px;
+  margin: 0;
+  font-size: 14px;
+}
+.erv-form__dl dt {
+  color: var(--t3);
+}
+.erv-form__dl dd {
+  margin: 0;
+}
+.erv-form__t {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--s1);
+  font-size: 14px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.erv-form__ph .eico {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  background: #000a;
+  color: #fff;
+}

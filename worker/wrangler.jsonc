@@ -24,6 +24,15 @@
     }
   ],
 
+  // 후기 사진을 두는 비공개 R2 버킷 (공개 주소를 붙이지 않음)
+  // `npx wrangler r2 bucket create yerin-review-images` 로 먼저 만드세요.
+  "r2_buckets": [
+    {
+      "binding": "REVIEW_IMAGES",
+      "bucket_name": "yerin-review-images"
+    }
+  ],
+
   // 알림 메일 발송 (Cloudflare Email Routing)
   // 받는 주소는 Email Routing 에서 "인증된 주소"여야 합니다.
   "send_email": [

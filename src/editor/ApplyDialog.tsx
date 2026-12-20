@@ -1,10 +1,11 @@
-/** E18 신청함: 패키지 신청 목록 · 읽음 · 답장 · 지우기 · 알림 다시 보내기 */
+/** E18 받은 편지함: 신청서(목록 · 읽음 · 답장 · 지우기 · 알림 다시 보내기) | 후기(ReviewsTab) */
 import { useEffect, useState } from 'preact/hooks';
 import { api, ApiError, openExternal, type Application } from './api';
 import { Dialog, EBtn, EIcon, Note, Seg } from './fields';
 import { Icon } from '../components/Icon';
 import { useEd } from './ectx';
 import { guideFor } from './errors';
+import { ReviewsTab } from './ReviewsTab';
 
 function when(iso: string): string {
   const d = new Date(iso);
@@ -12,8 +13,27 @@ function when(iso: string): string {
   return `${d.getFullYear()}.${p(d.getMonth() + 1)}.${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
 }
 
-export function ApplyDialog({ onClose, onUnread }: { onClose: () => void; onUnread: (n: number) => void }) {
+export function ApplyDialog({
+  onClose,
+  onUnread,
+  onPending,
+  pending,
+  initialBox = 'apply',
+}: {
+  onClose: () => void;
+  onUnread: (n: number) => void;
+  onPending: (n: number) => void;
+  /** 공개 대기 후기 수 (탭 이름에 보인다) */
+  pending: number | null;
+  initialBox?: 'apply' | 'reviews';
+}) {
   const ed = useEd();
+  const [box, setBox] = useState<'apply' | 'reviews'>(initialBox);
+  const [pend, setPend] = useState(pending);
+  const pendingChanged = (n: number) => {
+    setPend(n);
+    onPending(n);
+  };
   const [items, setItems] = useState<Application[] | null>(null);
   const [err, setErr] = useState<ApiError | null>(null);
   const [tab, setTab] = useState<'all' | 'unread'>('all');
@@ -93,8 +113,31 @@ export function ApplyDialog({ onClose, onUnread }: { onClose: () => void; onUnre
   const unread = items?.filter((a) => !a.read).length ?? 0;
   const g = err ? guideFor(err.code, err.message) : null;
 
+  const boxSeg = (
+    <div class="ebox-tabs">
+      <Seg
+        value={box}
+        onChange={setBox}
+        options={[
+          { value: 'apply', label: items ? `신청서${unread ? ` ${unread}` : ''}` : '신청서' },
+          { value: 'reviews', label: pend ? `후기 ${pend}` : '후기' },
+        ]}
+      />
+    </div>
+  );
+
+  if (box === 'reviews') {
+    return (
+      <Dialog title="받은 편지함" sub="사이트에서 보낸 후기가 여기 모여요 · 공개해야 사이트에 올라가요" onClose={onClose} size="xl" foot={<EBtn onClick={onClose}>닫기</EBtn>}>
+        {boxSeg}
+        <ReviewsTab onPending={pendingChanged} />
+      </Dialog>
+    );
+  }
+
   return (
-    <Dialog title="신청함" sub="패키지 신청서가 여기 모여요" onClose={onClose} size="xl" foot={<EBtn onClick={onClose}>닫기</EBtn>} footLeft={items ? <EBtn kind="ghost" icon="refresh" onClick={load}>새로 고침</EBtn> : null}>
+    <Dialog title="받은 편지함" sub="패키지 신청서가 여기 모여요" onClose={onClose} size="xl" foot={<EBtn onClick={onClose}>닫기</EBtn>} footLeft={items ? <EBtn kind="ghost" icon="refresh" onClick={load}>새로 고침</EBtn> : null}>
+      {boxSeg}
       {err && g && (
         <>
           <Note kind={err.code === 'E_APPLY_NOT_SET' ? 'warn' : 'err'}>

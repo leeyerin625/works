@@ -48,6 +48,8 @@ export const MESSAGES: Record<string, string> = {
   E_APPLY_NOT_SET: '신청 목록이 아직 연결되지 않았어요. 개발자에게 알려 주세요.',
   E_APPLY_UNREACHABLE: '신청 목록에 연결하지 못했어요. 편집은 그대로 할 수 있어요.',
   E_APPLY_AUTH: '신청 목록 열쇠가 맞지 않아요. 개발자에게 알려 주세요.',
+  E_REVIEWS_NOT_DEPLOYED: 'Worker를 새로 배포해야 후기를 받을 수 있어요',
+  E_REVIEW_IMAGE: '후기 사진을 받지 못했어요. 잠시 뒤 다시 시도해 주세요.',
 
   E_BAD_URL: '열 수 없는 주소예요.',
 };

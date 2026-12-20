@@ -21,35 +21,7 @@ import { Btn, IconBtn, Img } from './ui';
 import { Icon } from './Icon';
 import { copyText } from '../blocks/basic';
 import { useEscape } from './modals';
-
-declare global {
-  interface Window {
-    turnstile?: {
-      render(el: HTMLElement, opts: Record<string, unknown>): string;
-      reset(id?: string): void;
-      remove(id?: string): void;
-    };
-  }
-}
-
-let turnstileLoading: Promise<void> | null = null;
-function loadTurnstile(): Promise<void> {
-  if (window.turnstile) return Promise.resolve();
-  if (!turnstileLoading) {
-    turnstileLoading = new Promise((resolve, reject) => {
-      const s = document.createElement('script');
-      s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-      s.async = true;
-      s.onload = () => resolve();
-      s.onerror = () => {
-        turnstileLoading = null;
-        reject(new Error('turnstile'));
-      };
-      document.head.appendChild(s);
-    });
-  }
-  return turnstileLoading;
-}
+import { useTurnstile } from './turnstile';
 
 const PRIVACY = '수집 항목: 이름, 이메일, 신청서에 적은 내용 · 목적: 신청 확인과 연락 · 보관: 1년';
 
@@ -68,11 +40,10 @@ export function ApplyForm({ target, onClose }: { target: ApplyTarget; onClose: (
   const [v, setV] = useState({ name: '', email: '', consent: false });
   const [answers, setAnswers] = useState<ApplyAnswers>({});
   const [errs, setErrs] = useState<Record<string, string>>({});
-  const [token, setToken] = useState('');
   const [failReason, setFailReason] = useState('');
   const [copied, setCopied] = useState(false);
   const tsRef = useRef<HTMLDivElement>(null);
-  const widget = useRef<string | null>(null);
+  const { token } = useTurnstile(tsRef, turnstileSiteKey, online && phase === 'form');
   const dlg = useRef<HTMLDivElement>(null);
   useEscape(onClose);
 
@@ -89,29 +60,6 @@ export function ApplyForm({ target, onClose }: { target: ApplyTarget; onClose: (
       prev?.focus?.();
     };
   }, []);
-
-  useEffect(() => {
-    if (!online || phase !== 'form') return;
-    let alive = true;
-    loadTurnstile()
-      .then(() => {
-        if (!alive || !tsRef.current || !window.turnstile || widget.current) return;
-        widget.current = window.turnstile.render(tsRef.current, {
-          sitekey: turnstileSiteKey,
-          theme: 'dark',
-          language: 'ko',
-          callback: (t: string) => setToken(t),
-          'expired-callback': () => setToken(''),
-          'error-callback': () => setToken(''),
-        });
-      })
-      .catch(() => alive && setToken(''));
-    return () => {
-      alive = false;
-      if (widget.current && window.turnstile) window.turnstile.remove(widget.current);
-      widget.current = null;
-    };
-  }, [online, phase]);
 
   const set = (k: keyof typeof v) => (e: Event) => {
     const t = e.currentTarget as HTMLInputElement;
@@ -201,11 +149,12 @@ export function ApplyForm({ target, onClose }: { target: ApplyTarget; onClose: (
   return (
     <div class="mwrap mwrap--apply" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div class="modal modal--apply" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} ref={dlg}>
-        <span class="sheet-grip" aria-hidden="true" />
+        {/* 제목 줄은 제자리에 두고, 긴 작성란은 아래 칸 안에서 스크롤한다 */}
         <div class="ap__head">
           <h2>{phase === 'fallback' ? '메일로 신청하기' : phase === 'done' ? '신청을 보냈어요' : title}</h2>
           <IconBtn name="x" label="닫기" onClick={onClose} size={40} />
         </div>
+        <div class="modal__scroll ap__scroll">
         {phase === 'done' ? (
           <div class="ap__done">
             <span class="ap__ok">
@@ -280,12 +229,13 @@ export function ApplyForm({ target, onClose }: { target: ApplyTarget; onClose: (
             <p class="ap__foot">{online ? '신청 내용은 담당자 이메일로 바로 전달됩니다.' : '메일 앱이 열리고, 적은 내용이 채워져요.'}</p>
           </form>
         )}
+        </div>
       </div>
     </div>
   );
 }
 
-function Field({ label, req, err, children }: { label: string; req?: boolean; err?: string; children: preact.ComponentChildren }) {
+export function Field({ label, req, err, children }: { label: string; req?: boolean; err?: string; children: preact.ComponentChildren }) {
   return (
     <label class={`field${err ? ' field--err' : ''}`}>
       <span class="field__l">

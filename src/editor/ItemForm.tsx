@@ -10,11 +10,13 @@ import type {
   CollabLink,
   GalleryEntry,
   Item,
+  ItemRef,
   ListKind,
   PackageItem,
   PackageMember,
   PostItem,
   PresetItem,
+  ReviewItem,
   PackageRow,
   PackageTier,
   StillMedia,
@@ -22,13 +24,15 @@ import type {
 } from '../shared/types';
 import { LIST_KIND_LABEL, newItem } from '../shared/defaults';
 import { ID_PREFIX, newId } from '../shared/ids';
-import { changeRowType, isChecked, newTier, PRICING_MAX_COLUMNS, pricingStarter, removeColumn } from '../shared/pricing';
-import { isVideoLink } from '../shared/media';
+import { changeRowType, isChecked, newTier, PRICING_MAX_COLUMNS, pricingStarter, removeColumn, tierForm } from '../shared/pricing';
+import { SAMPLE_MAX } from '../shared/select';
+import { isVideoLink, mediaUrl } from '../shared/media';
+import { formatYmdDot } from '../shared/review';
 import { APPLY_MAX_OPTIONS, APPLY_MAX_QUESTIONS, APPLY_TYPE_LABEL, cleanApplyForm, defaultApplyForm, isChoice } from '../shared/apply';
 import { linkLabel } from '../shared/href';
 import { Icon } from '../components/Icon';
 import { Check, Dialog, EBtn, EIcon, Field, HrefInput, Input, MediaGrid, Note, Section, Seg, Select, ShortVideo, SingleImage, TextArea, Toggle } from './fields';
-import { store } from './store';
+import { manualOrder, store } from './store';
 import { useEd } from './ectx';
 import { josa } from './josa';
 import { RichBox } from './rich/RichBox';
@@ -75,15 +79,19 @@ export function ItemForm({
 
   const save = () => {
     let it = d;
-    const req = it.kind === 'collab' || it.kind === 'package' ? (it as CollabItem).name : (it as WorkItem).title;
+    // 후기는 방문자가 쓴 글이라 고칠 칸이 없다 (숨기기 · 사진 빼기만)
+    const req = it.kind === 'review' ? 'ok' : it.kind === 'collab' || it.kind === 'package' ? (it as CollabItem).name : (it as WorkItem).title;
     if (!req?.trim()) return setErr(it.kind === 'collab' || it.kind === 'package' ? '이름을 적어 주세요' : '제목을 적어 주세요');
     if (it.kind === 'package' && !it.tiers.length) return setErr('등급을 하나 이상 넣어 주세요');
     if (it.kind === 'package' && it.tiers.some((t) => !t.name.trim())) return setErr('등급 이름을 모두 적어 주세요');
     // 작품 썸네일은 따로 올린 이미지만 (비우면 방문자 화면이 갤러리 첫 이미지를 쓴다). 프리셋은 지금처럼 첫 이미지
     if (it.kind === 'preset') it = { ...it, thumb: firstStill(it.gallery) } as Item;
     if (it.kind === 'collab') it = { ...it, links: it.links.filter((l) => l.label.trim() || l.url.trim()) } as Item;
-    // 고르기 칸의 빈 보기 줄 같은 것을 정리해서 저장한다 (입력 중에는 빈 줄을 그대로 둔다)
-    if (it.kind === 'package') it = { ...it, applyForm: cleanApplyForm(it.applyForm) } as Item;
+    // 고르기 칸의 빈 보기 줄 같은 것을 정리해서 저장한다 (입력 중에는 빈 줄을 그대로 둔다). 작성란은 등급마다 있다
+    if (it.kind === 'package') {
+      const pk = it;
+      it = { ...pk, applyForm: cleanApplyForm(pk.applyForm), tiers: pk.tiers.map((t) => ({ ...t, form: cleanApplyForm(tierForm(pk, t)) })) } as Item;
+    }
     if (isNew) store.addItem(listId, it);
     else store.updateItem(listId, it);
     ed.toast(isNew ? `${josa(LIST_KIND_LABEL[kind], '을', '를')} 추가했어요` : '저장했어요');
@@ -117,6 +125,9 @@ export function ItemForm({
       break;
     case 'career':
       body = <CareerFields d={d} set={set} />;
+      break;
+    case 'review':
+      body = <ReviewFields d={d} set={set} />;
       break;
   }
 
@@ -262,6 +273,7 @@ function WorkFields({ d, set, listId }: FP<WorkItem>) {
             </Field>
           </div>
           <CategorySelect listId={listId} value={d.categoryIds} onChange={(categoryIds) => set({ categoryIds })} multi />
+          <MenuSelect value={d.menus} onChange={(menus) => set({ menus } as Partial<Item>)} />
           <div class="erow2">
             <Field label="기업 / 개인">
               <Seg value={d.audience} onChange={(audience) => set({ audience } as Partial<Item>)} options={AUD} />
@@ -283,6 +295,41 @@ function WorkFields({ d, set, listId }: FP<WorkItem>) {
         </>
       }
     />
+  );
+}
+
+/** 메뉴(패키지) 고르기 칸에 보일 것: 휴지통에 없는 패키지, 목록마다 끌어서 정한 순서 */
+function menuChoices(): { listId: string; listName: string; item: PackageItem }[] {
+  return store.listsOfKind(['package']).flatMap((lw) =>
+    manualOrder(lw)
+      .map((id) => lw.items.find((i) => i.id === id) as PackageItem | undefined)
+      .filter((it): it is PackageItem => !!it)
+      .map((item) => ({ listId: lw.list.id, listName: lw.list.name, item })),
+  );
+}
+
+/** 작품을 샘플로 보일 메뉴 (형식 8). 고른 메뉴의 '작업 예시'에 최근순으로 보인다 */
+function MenuSelect({ value, onChange }: { value: ItemRef[]; onChange: (v: ItemRef[]) => void }) {
+  const choices = menuChoices();
+  const on = (id: string) => value.some((r) => r.itemId === id);
+  const toggle = (listId: string, itemId: string) => onChange(on(itemId) ? value.filter((r) => r.itemId !== itemId) : [...value, { listId, itemId }]);
+  return (
+    <Field label="샘플로 보일 메뉴" hint={`선택 · 여러 개 고를 수 있어요 · 고른 메뉴의 '작업 예시'에 최근순으로 ${SAMPLE_MAX}개까지 보여요`}>
+      <div class="epk__tabs emenus" role="group" aria-label="샘플로 보일 메뉴">
+        {choices.map(({ listId, listName, item }) => {
+          const name = item.name.trim() || '이름 없는 패키지';
+          return (
+            <button type="button" class={`echip${on(item.id) ? ' echip--on' : ''}`} aria-pressed={on(item.id)} onClick={() => toggle(listId, item.id)}>
+              {on(item.id) && <Icon name="check" size={13} stroke={2.6} />}
+              {name}
+              {listName.trim() !== name && <small>{listName}</small>}
+              {item.hidden && <small>숨김</small>}
+            </button>
+          );
+        })}
+        {!choices.length && <span class="emuted">아직 메뉴(패키지)가 없어요. 메뉴판 목록 블록에서 패키지를 먼저 만들어 주세요.</span>}
+      </div>
+    </Field>
   );
 }
 
@@ -474,6 +521,23 @@ function MemberRow({ m, set }: { m: PackageMember; set: (v: PackageMember) => vo
   );
 }
 
+/** 이 메뉴를 고른 작품 (편집기: 숨긴 작품도 흐리게 센다) */
+function LinkedSamples({ packageId }: { packageId: string }) {
+  const works = store
+    .listsOfKind(['work'])
+    .flatMap((lw) => lw.items.filter((i): i is WorkItem => i.kind === 'work' && !i.deletedAt && i.menus.some((r) => r.itemId === packageId)));
+  if (!works.length) return <Note>아직 이 메뉴를 고른 작품이 없어요.</Note>;
+  const shown = works.filter((w) => !w.hidden).length;
+  return (
+    <div class="esamples">
+      <strong>
+        이 메뉴를 고른 작품 {works.length}개{shown !== works.length ? ` (공개 ${shown}개)` : ''}
+      </strong>
+      <span>{works.map((w) => w.title || '제목 없음').join(' · ')}</span>
+    </div>
+  );
+}
+
 function PackageFields({ d, set, listId }: FP<PackageItem>) {
   const p = (patch: Partial<PackageItem>) => set(patch as Partial<Item>);
   return (
@@ -498,8 +562,9 @@ function PackageFields({ d, set, listId }: FP<PackageItem>) {
                 render={(m, s) => <MemberRow m={m} set={s} />}
               />
             </Section>
-            <Section title="작업 예시 이미지">
-              <MediaGrid value={d.examples} onChange={(examples) => p({ examples })} firstLabel="" />
+            <Section title="작업 예시 (샘플)" sub={`작품을 올릴 때 '샘플로 보일 메뉴'에서 이 메뉴를 고르면 여기에 최근순으로 들어가요 · 직접 올린 이미지는 그 뒤에 · 모두 합쳐 ${SAMPLE_MAX}개까지 보여요`}>
+              <LinkedSamples packageId={d.id} />
+              <MediaGrid value={d.examples} onChange={(examples) => p({ examples })} firstLabel="" videoLinks />
             </Section>
           </>
         }
@@ -577,6 +642,45 @@ function PostFields({ d, set, listId }: FP<PostItem>) {
         </>
       }
     />
+  );
+}
+
+// ---------- 후기 ----------
+
+/** 방문자가 보낸 후기: 글은 읽기 전용, 사진은 하나씩 빼기만 */
+function ReviewFields({ d, set }: { d: ReviewItem; set: (p: Partial<Item>) => void }) {
+  const ed = useEd();
+  const removeImage = async (i: number) => {
+    const ok = await ed.confirm({ title: `사진 ${i + 1}을 뺄까요?`, body: '사이트에서 내려가요. 이미 게시한 기록은 저장소에 남아요.', ok: '빼기', danger: true });
+    if (ok) set({ images: d.images.filter((_, j) => j !== i) } as Partial<Item>);
+  };
+  return (
+    <div class="erv-form">
+      <dl class="erv-form__dl">
+        <dt>닉네임</dt>
+        <dd>{d.name || '(없음)'}</dd>
+        <dt>이용 메뉴</dt>
+        <dd>{d.menu?.name || '고르지 않음'}</dd>
+        <dt>받은 날짜</dt>
+        <dd>{formatYmdDot(d.createdAt)}</dd>
+      </dl>
+      <Field label="후기">
+        <p class="erv-form__t">{d.text}</p>
+      </Field>
+      <Section title="사진" sub={d.images.length ? `${d.images.length}장 · 빼기만 할 수 있어요` : '사진 없음'}>
+        {!!d.images.length && (
+          <div class="erv-form__phs">
+            {d.images.map((m, i) => (
+              <figure class="erv-form__ph" key={m.key}>
+                <img src={mediaUrl(ed.mediaBase, m, 'thumb')} alt={`사진 ${i + 1}`} />
+                <EIcon name="trash" label={`사진 ${i + 1} 지우기`} danger onClick={() => removeImage(i)} />
+              </figure>
+            ))}
+          </div>
+        )}
+      </Section>
+      <Note>글과 사진은 고칠 수 없어요. 숨기기 · 휴지통 · 사진 빼기는 사이트에서 내려가요. 이미 게시한 기록은 저장소에 남아요.</Note>
+    </div>
   );
 }
 
@@ -697,7 +801,8 @@ function MenuFields({ d, p }: { d: PackageItem; p: (patch: Partial<PackageItem>)
             <button
               type="button"
               class="epcol-add"
-              onClick={() => p({ tiers: [...tiers, newTier()] })}
+              // 새 등급의 신청서 작성란은 마지막 등급 것을 복사해서 시작한다
+              onClick={() => p({ tiers: [...tiers, { ...newTier(), form: structuredClone(tierForm(d, tiers[tiers.length - 1] ?? null)) }] })}
             >
               <Icon name="plus" size={18} stroke={2.6} />
               등급 추가
@@ -800,36 +905,73 @@ function QuestionRow({ q, set }: { q: ApplyQuestion; set: (v: ApplyQuestion) => 
   );
 }
 
-/** 표의 신청 버튼(예: 의뢰하기)을 누르면 나오는 작성란. 이름·이메일은 신청 서버가 꼭 받는 칸이라 고정이다 */
+const tierName = (t: PackageTier, i: number) => t.name.trim() || `등급 ${i + 1}`;
+
+/**
+ * 표의 신청 버튼(예: 의뢰하기)을 누르면 나오는 작성란. 형식 8부터 등급마다 따로 적는다(등급이 없으면 패키지 작성란 하나).
+ * 이름·이메일은 신청 서버가 꼭 받는 칸이라 고정이다.
+ */
 function ApplyFormFields({ d, p }: { d: PackageItem; p: (patch: Partial<PackageItem>) => void }) {
-  const f = d.applyForm;
-  const setF = (patch: Partial<ApplyFormConfig>) => p({ applyForm: { ...f, ...patch } });
+  const ed = useEd();
+  const tiers = d.tiers;
+  const [sel, setSel] = useState(0);
+  const idx = Math.min(sel, Math.max(0, tiers.length - 1));
+  const tier = tiers[idx] ?? null;
+  const f = tierForm(d, tier);
+  const setForm = (form: ApplyFormConfig) => (tier ? p({ tiers: tiers.map((t) => (t.id === tier.id ? { ...t, form } : t)) }) : p({ applyForm: form }));
+  const setF = (patch: Partial<ApplyFormConfig>) => setForm({ ...f, ...patch });
   const others = store
     .listsOfKind(['package'])
     .flatMap((lw) => lw.items.filter((i) => !i.deletedAt && i.id !== d.id).map((i) => i as PackageItem))
     .filter((o) => o.name.trim());
+  // 가져올 수 있는 작성란: 이 패키지의 다른 등급, 다른 패키지의 등급(등급이 없으면 그 패키지 작성란)
+  const sources: { value: string; label: string; form: ApplyFormConfig }[] = [
+    ...tiers.flatMap((t, i) => (t.id === tier?.id ? [] : [{ value: `this:${t.id}`, label: `이 패키지 · ${tierName(t, i)}`, form: tierForm(d, t) }])),
+    ...others.flatMap((o) =>
+      o.tiers.length
+        ? o.tiers.map((t, i) => ({ value: `${o.id}:${t.id}`, label: `${o.name} · ${tierName(t, i)}`, form: tierForm(o, t) }))
+        : [{ value: `${o.id}:`, label: o.name, form: o.applyForm }],
+    ),
+  ];
   const [from, setFrom] = useState('');
+  const where = tier ? `'${tierName(tier, idx)}' 등급` : '이 패키지';
+  const copyToAll = async () => {
+    const ok = await ed.confirm({
+      title: '모든 등급에 같은 작성란을 넣을까요?',
+      body: `다른 등급 ${tiers.length - 1}개의 작성란이 지금 보고 있는 ${where} 작성란으로 바뀌어요. 저장하기 전에는 '취소'로 되돌릴 수 있어요.`,
+      ok: '모든 등급에 넣기',
+    });
+    if (!ok) return;
+    p({ tiers: tiers.map((t) => ({ ...t, form: structuredClone(f) })) });
+    ed.toast(`다른 등급 ${tiers.length - 1}개에도 같은 작성란을 넣었어요`);
+  };
   return (
     <div class="eaf">
       <Section
         title="신청서 작성란"
-        sub={`'${d.buttonLabel.trim() || '신청하기'}' 버튼을 누르면 나오는 칸이에요 · 적은 답은 신청 알림 메일의 '요청 사항'에 칸 이름과 함께 담겨요`}
+        sub={`'${d.buttonLabel.trim() || '신청하기'}' 버튼을 누르면 나오는 칸이에요${tiers.length ? ' · 등급마다 따로 적어요' : ''} · 적은 답은 신청 알림 메일의 '요청 사항'에 칸 이름과 함께 담겨요`}
       >
+        {tiers.length > 0 && (
+          <div class="eaf__tiers" role="tablist" aria-label="작성란을 고칠 등급">
+            {tiers.map((t, i) => (
+              <button type="button" role="tab" aria-selected={i === idx} class={`echip${i === idx ? ' echip--on' : ''}`} onClick={() => setSel(i)} key={t.id}>
+                {tierName(t, i)}
+                <small>질문 {tierForm(d, t).questions.length}개</small>
+              </button>
+            ))}
+          </div>
+        )}
         <div class="eaf__tools">
-          {others.length > 0 && (
+          {sources.length > 0 && (
             <div class="eaf__copy">
-              <Select
-                value={from}
-                onChange={setFrom}
-                options={[{ value: '', label: '다른 패키지의 작성란 가져오기…' }, ...others.map((o) => ({ value: o.id, label: o.name }))]}
-              />
+              <Select value={from} onChange={setFrom} options={[{ value: '', label: '다른 작성란 가져오기…' }, ...sources.map((s) => ({ value: s.value, label: s.label }))]} />
               <EBtn
                 kind="secondary"
                 size="sm"
                 disabled={!from}
                 onClick={() => {
-                  const o = others.find((x) => x.id === from);
-                  if (o) p({ applyForm: structuredClone(o.applyForm) });
+                  const s = sources.find((x) => x.value === from);
+                  if (s) setForm(structuredClone(s.form));
                   setFrom('');
                 }}
               >
@@ -837,10 +979,18 @@ function ApplyFormFields({ d, p }: { d: PackageItem; p: (patch: Partial<PackageI
               </EBtn>
             </div>
           )}
-          <EBtn kind="ghost" size="sm" icon="refresh" onClick={() => p({ applyForm: defaultApplyForm() })}>
+          {tiers.length > 1 && (
+            <EBtn kind="ghost" size="sm" icon="duplicate" onClick={copyToAll}>
+              모든 등급에 같게
+            </EBtn>
+          )}
+          <EBtn kind="ghost" size="sm" icon="refresh" onClick={() => setForm(defaultApplyForm())}>
             기본 작성란으로
           </EBtn>
         </div>
+        {tier && <p class="eaf__now">지금 고치는 곳: {where}의 신청 버튼을 누르면 나오는 작성란</p>}
+        {/* key: 등급을 바꾸면 칸을 새로 그린다 (입력 중이던 고르기 칸 보기 같은 것이 다른 등급으로 옮겨 가지 않게) */}
+        <div class="eaf__body" key={tier?.id ?? 'pkg'}>
         <div class="erow2">
           <Field label="제목">
             <Input value={f.title} onChange={(title) => setF({ title })} placeholder="패키지 신청하기" maxLength={40} />
@@ -868,6 +1018,7 @@ function ApplyFormFields({ d, p }: { d: PackageItem; p: (patch: Partial<PackageI
           max={APPLY_MAX_QUESTIONS}
           render={(q, s) => <QuestionRow q={q} set={s} />}
         />
+        </div>
       </Section>
     </div>
   );

@@ -12,6 +12,8 @@ export interface Env {
   DB: D1Database;
   /** Cloudflare Email Routing 메일 발송 바인딩 */
   MAILER?: SendEmail;
+  /** 후기 사진을 두는 비공개 R2 버킷 (yerin-review-images). 공개 주소를 붙이지 않는다 */
+  REVIEW_IMAGES?: R2Bucket;
 
   // ---- vars (공개 설정) ----
   /** 신청을 받아 줄 사이트 주소 목록. 쉼표로 구분, 정확히 같은 주소만 허용 */

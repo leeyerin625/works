@@ -102,6 +102,16 @@ const G: Record<string, Guide> = {
   },
   E_TOO_BIG: { title: '파일이 너무 커요', body: '움짤은 8MB, 영상은 10MB까지 올릴 수 있어요.', actions: [] },
   E_BAD_IMAGE: { title: '이미지를 읽지 못했어요', body: 'JPG·PNG·WEBP 파일인지 확인해 주세요.', actions: [] },
+  E_REVIEWS_NOT_DEPLOYED: {
+    title: 'Worker를 새로 배포해야 후기를 받을 수 있어요',
+    body: '신청 서버(Worker)가 아직 예전 버전이에요. 개발자에게 Worker 배포를 부탁해 주세요. 신청서와 편집은 그대로 쓸 수 있어요.',
+    actions: ['report', 'continue'],
+  },
+  E_REVIEW_IMAGE: {
+    title: '후기 사진을 받지 못했어요',
+    body: '인터넷 연결을 확인한 뒤 다시 시도해 주세요. 아무것도 바뀌지 않았어요.',
+    actions: ['retry'],
+  },
   E_UPLOAD: { title: '이미지를 올리지 못했어요', body: '인터넷 연결을 확인한 뒤 다시 올려 주세요.', actions: ['retry'] },
   E_CONFLICT_FILE: {
     title: '다른 창에서 같은 내용을 고쳤어요',

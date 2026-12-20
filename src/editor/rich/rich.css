@@ -228,6 +228,8 @@
 .erbox__ed img {
   display: block;
   max-width: 100%;
+  /* 폭이 칸에 맞게 줄면 높이도 같은 비율로 줄인다 (width·height 속성 때문에 늘어나 보이지 않게) */
+  height: auto;
   border-radius: 8px;
 }
 .erbox__ed img.ProseMirror-selectednode {

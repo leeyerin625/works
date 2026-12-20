@@ -10,6 +10,7 @@ import { store } from './store';
 import { useEd } from './ectx';
 import { PickerDialog } from './Picker';
 import { CategoryDialog } from './Categories';
+import { ListRename } from './ListName';
 import { RichBox } from './rich/RichBox';
 import { emptyLine } from '../shared/rich';
 
@@ -260,6 +261,11 @@ function ListSettings({ block, setProps }: { block: ListBlock; setProps: (p: Par
                 {lw.list.name} <small class="emuted">{lw.items.filter((i) => !i.deletedAt).length}개</small>
               </Check>
             ))}
+            {autoIds
+              .filter((id) => store.lists[id])
+              .map((id) => (
+                <ListRename key={id} listId={id} />
+              ))}
             {creating ? (
               <div class="erow2 erow2--fit">
                 <Input value={newName} onChange={setNewName} placeholder={`새 ${LIST_KIND_LABEL[kinds[0]]} 목록 이름`} autoFocus onEnter={create} />
@@ -330,7 +336,15 @@ function ListSettings({ block, setProps }: { block: ListBlock; setProps: (p: Par
               <Select value={s.morePageId ?? ''} onChange={(morePageId) => setProps({ morePageId })} options={[{ value: '', label: '페이지 고르기' }, ...store.pages.map((p) => ({ value: p.id, label: p.title }))]} />
             )}
           </Field>
-          {block.type !== 'pricing' && (
+          {block.type === 'reviews' && (
+            <Toggle
+              on={(block.props as { writeButton?: boolean }).writeButton !== false}
+              onChange={(writeButton) => setProps({ writeButton } as Partial<ListBlockSettings>)}
+              label="'후기 쓰기' 버튼 보이기"
+              desc="방문자가 보낸 후기는 받은 신청서 · 후기 창에서 확인하고 공개해야 사이트에 보여요"
+            />
+          )}
+          {block.type !== 'pricing' && block.type !== 'reviews' && (
           <Field label="항목을 누르면">
             <Radio
               value={s.open}

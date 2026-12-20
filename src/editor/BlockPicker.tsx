@@ -1,4 +1,4 @@
-/** E03 블록 넣기: 12종 중 고르기 → (목록 블록이면) 목록 고르기·새 목록 만들기 */
+/** E03 블록 넣기: 13종 중 고르기 → (목록 블록이면) 목록 고르기·새 목록 만들기 */
 import { useState } from 'preact/hooks';
 import type { BlockType, ListKind } from '../shared/types';
 import { BLOCK_DESC, BLOCK_LABEL, BLOCK_LIST_KINDS, blockFitMessage, blockFitsCell, isListBlockType, LIST_KIND_LABEL, newBlock, type CellWidth } from '../shared/defaults';
@@ -7,8 +7,9 @@ import { Dialog, EBtn, Input, Seg } from './fields';
 import { store } from './store';
 import { useEd } from './ectx';
 import { emptyLine, isEmptyLine, lineFromText } from '../shared/rich';
+import { ListRename } from './ListName';
 
-const ORDER: BlockType[] = ['hero', 'pageTitle', 'banner', 'textImage', 'cards', 'presets', 'pricing', 'circles', 'posts', 'career', 'shortcuts', 'contact'];
+const ORDER: BlockType[] = ['hero', 'pageTitle', 'banner', 'textImage', 'cards', 'presets', 'pricing', 'circles', 'posts', 'reviews', 'career', 'shortcuts', 'contact'];
 const ICON: Record<BlockType, IconName> = {
   hero: 'sparkle',
   pageTitle: 'file',
@@ -22,6 +23,7 @@ const ICON: Record<BlockType, IconName> = {
   shortcuts: 'arrowUpRight',
   contact: 'mail',
   pricing: 'tag',
+  reviews: 'edit',
 };
 
 export function BlockPicker({ pageId, rowIndex, cellIndex, width, onClose }: { pageId: string; rowIndex: number; cellIndex: number; width: CellWidth; onClose: () => void }) {
@@ -131,6 +133,8 @@ export function BlockPicker({ pageId, rowIndex, cellIndex, width, onClose }: { p
               {kinds.length > 1 && <Seg value={newKind} onChange={setNewKind} options={kinds.map((k) => ({ value: k, label: LIST_KIND_LABEL[k] }))} />}
             </div>
           )}
+          {/* key: 다른 목록을 고르면 고치던 이름 칸을 닫는다 */}
+          {!creating && listId && store.lists[listId] && <ListRename key={listId} listId={listId} />}
         </div>
       )}
     </Dialog>

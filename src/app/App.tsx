@@ -10,6 +10,8 @@ import { A, IconBtn, Img } from '../components/ui';
 import { CONTACT_ICON, Icon } from '../components/Icon';
 import { ItemModal, Lightbox } from '../components/modals';
 import { ApplyForm } from '../components/apply';
+import { PageNav } from '../components/pagenav';
+import { ReviewForm } from '../components/reviewform';
 import { ContactLink } from '../blocks/basic';
 import { pageUrl } from '../shared/href';
 import { rowBg, type RowBg } from '../shared/rowbg';
@@ -238,6 +240,7 @@ export function App({ data, pageId, base, mediaBase, edit = null, after, syncUrl
   const [modal, setModal] = useState<{ id: string; scope: string[] } | null>(null);
   const [lightbox, setLightbox] = useState<{ entries: Selected[]; index: number } | null>(null);
   const [apply, setApply] = useState<ApplyTarget | null>(null);
+  const [reviewForm, setReviewForm] = useState(false);
   const [toast, setToast] = useState<{ msg: string; n: number } | null>(null);
 
   useEffect(() => {
@@ -275,6 +278,9 @@ export function App({ data, pageId, base, mediaBase, edit = null, after, syncUrl
       },
       openApply(target) {
         setApply(target);
+      },
+      openReviewForm() {
+        setReviewForm(true);
       },
       toast(msg) {
         setToast((t) => ({ msg, n: (t?.n ?? 0) + 1 }));
@@ -320,9 +326,11 @@ export function App({ data, pageId, base, mediaBase, edit = null, after, syncUrl
         {after}
         <Footer />
         <ToTop />
+        <PageNav page={page} hidden={!!(modal || lightbox || apply || reviewForm)} />
         {modal && <ItemModal itemId={modal.id} scope={modal.scope} onClose={closeModal} />}
         {lightbox && <Lightbox entries={lightbox.entries} index={lightbox.index} onClose={() => setLightbox(null)} />}
         {apply && <ApplyForm target={apply} onClose={() => setApply(null)} />}
+        {reviewForm && <ReviewForm onClose={() => setReviewForm(false)} />}
         {toast && (
           <div class="toast" role="status" key={toast.n}>
             <Icon name="check" size={16} stroke={2.4} />
@@ -336,14 +344,14 @@ export function App({ data, pageId, base, mediaBase, edit = null, after, syncUrl
 
 /** 없는 주소 (404.html) */
 export function NotFound({ data, base, mediaBase }: { data: ViewData; base: string; mediaBase: string }) {
-  const page: Page = { format: 1, id: '__404', slug: '__404', title: '404', showInMenu: false, seo: {}, rows: [], shelf: [] };
+  const page: Page = { format: 1, id: '__404', slug: '__404', title: '404', kind: 'basic', showInMenu: false, seo: {}, rows: [], shelf: [] };
   const ctx: SiteContextValue = {
     data,
     page,
     base,
     mediaBase,
     link: { base, pages: data.pages },
-    ui: { openItem() {}, openLightbox() {}, openApply() {}, toast() {} },
+    ui: { openItem() {}, openLightbox() {}, openApply() {}, openReviewForm() {}, toast() {} },
     edit: null,
   };
   return (

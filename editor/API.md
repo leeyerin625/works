@@ -82,7 +82,7 @@
 
 - `sync`: `git fetch` 후 `git pull --rebase --autostash` (게시 안 한 수정은 그대로 남는다). 실행기(`launch.mjs`)가 방금 받았다면 그 결과(`.editor/last-sync.json`, 1분 이내)를 그대로 쓴다. 실패 코드: `E_NO_GIT`, `E_NOT_REPO`, `E_OFFLINE`, `E_AUTH`, `E_CONFLICT`.
 - `media`: R2 버킷 HEAD 요청. 내 PC 보관 모드면 `ok: true`, `message: "내 PC 보관 모드예요 (개발용)"`, `"local": true`. 실패: `E_MEDIA_KEYS`(열쇠 없음), `E_MEDIA_UNREACHABLE`.
-- `apply`: Worker `GET /admin/ping`. `unread`를 함께 준다. 실패: `E_APPLY_NOT_SET`(applyUrl·열쇠 없음), `E_APPLY_UNREACHABLE`, `E_APPLY_AUTH`.
+- `apply`: Worker `GET /admin/ping`. `unread`와 `reviewsPending`(공개를 기다리는 후기 수, 예전 Worker면 0)을 함께 준다. 실패: `E_APPLY_NOT_SET`(applyUrl·열쇠 없음), `E_APPLY_UNREACHABLE`, `E_APPLY_AUTH`.
 
 `POST /api/sync` → `sync` 단계만 다시. 응답은 step 하나 `{ ok, id: "sync", message, code? }`.
 
@@ -204,6 +204,18 @@
 | `PUT /api/apply/settings` `{notifyEmail}` | `PUT /admin/settings` |
 
 설정이 없으면 `E_APPLY_NOT_SET`, 연결 실패 `E_APPLY_UNREACHABLE`, 401이면 `E_APPLY_AUTH`.
+
+### 받은 후기 (Worker 관리 API 대신 부르기)
+
+신청과 같은 주소·열쇠를 쓴다. id는 `[A-Za-z0-9_-]{1,64}`, 사진 번호 `n`은 Worker와 같이 1~5.
+
+| 편집기 | Worker | 메모 |
+|---|---|---|
+| `GET /api/reviews/list` | `GET /admin/reviews?limit=200` | `{ok, items, pending}` 그대로. Worker가 404면 502 `E_REVIEWS_NOT_DEPLOYED` (예전 Worker이거나 D1에 표가 없음) |
+| `GET /api/reviews/<id>/images/<n>` | `GET /admin/reviews/<id>/images/<n>` | 바이트와 `Content-Type` 그대로(`Cache-Control: no-store`). 없으면 404 `E_NOT_FOUND` |
+| `POST /api/reviews/<id>/media` `{images: number[]}` | 고른 사진마다 `GET …/images/<n>` | 모두 받은 다음에 800 · 2400 WebP로 만들어 이미지 저장소에 올리고 `{ok, media: ImageMedia[]}`. 하나라도 못 받으면 아무것도 올리지 않고 502 `E_REVIEW_IMAGE` |
+| `PATCH /api/reviews/<id>` `{read}` 또는 `{status:'published', itemId}` | `PATCH /admin/reviews/<id>` | 그대로 |
+| `DELETE /api/reviews/<id>` | `DELETE /admin/reviews/<id>` | 그대로 (Worker가 사진도 지움) |
 
 ### 열기
 

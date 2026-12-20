@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import path from 'node:path';
-import { callApply, applyTarget, checkApplyId } from './apply-proxy';
+import { callApply, applyTarget, checkApplyId, fetchApplyBinary } from './apply-proxy';
 import { applyKey, mediaMode, r2Keys, readKeys, readSiteConfig, secretValues } from './config';
 import { applyContentChanges, listContentFiles, contentFile, parseContentChanges, readAllContent } from './content-files';
 import {
@@ -26,7 +26,7 @@ import {
   keptPaths,
   updateToLatest,
 } from './git';
-import { ApiError, JsonResponse, checkGuard, isObject, readBody, readJson, sendError, sendJson } from './http';
+import { ApiError, BinaryResponse, JsonResponse, checkGuard, isObject, readBody, readJson, sendBinary, sendError, sendJson } from './http';
 import { createLogger, editorDir, type Logger } from './log';
 import {
   LocalMediaStore,
@@ -197,17 +197,19 @@ async function stepMedia(root: string, log: Logger): Promise<Step> {
 }
 
 async function stepApply(root: string): Promise<Step> {
-  if (!applyTarget(root)) return { id: 'apply', ok: false, code: 'E_APPLY_NOT_SET', message: messageFor('E_APPLY_NOT_SET'), unread: 0 };
+  const none = { unread: 0, reviewsPending: 0 };
+  if (!applyTarget(root)) return { id: 'apply', ok: false, code: 'E_APPLY_NOT_SET', message: messageFor('E_APPLY_NOT_SET'), ...none };
   try {
     const r = await callApply(root, 'GET', '/admin/ping');
     const body = isObject(r.body) ? r.body : {};
     if (r.status >= 200 && r.status < 300 && body.ok !== false) {
-      return { id: 'apply', ok: true, message: '신청 목록에 연결했어요', unread: Number(body.unread) || 0 };
+      // 예전 Worker는 reviewsPending을 주지 않는다 → 0
+      return { id: 'apply', ok: true, message: '신청 목록에 연결했어요', unread: Number(body.unread) || 0, reviewsPending: Number(body.reviewsPending) || 0 };
     }
-    return { id: 'apply', ok: false, code: 'E_APPLY_UNREACHABLE', message: messageFor('E_APPLY_UNREACHABLE'), unread: 0 };
+    return { id: 'apply', ok: false, code: 'E_APPLY_UNREACHABLE', message: messageFor('E_APPLY_UNREACHABLE'), ...none };
   } catch (e) {
     const code = e instanceof ApiError ? e.code : 'E_APPLY_UNREACHABLE';
-    return { id: 'apply', ok: false, code, message: messageFor(code), unread: 0 };
+    return { id: 'apply', ok: false, code, message: messageFor(code), ...none };
   }
 }
 
@@ -699,6 +701,79 @@ const routes: Route[] = [
     run: async (ctx, _req, _url, m) => callApply(ctx.root, 'DELETE', `/admin/applications/${checkApplyId(m[1] ?? '')}`),
   },
 
+  // 받은 후기 (Worker 관리 API를 대신 부른다. 사진은 받아서 사이트 이미지로 만든다)
+  {
+    method: 'GET',
+    re: /^\/api\/reviews\/list$/,
+    run: async (ctx) => {
+      const r = await callApply(ctx.root, 'GET', '/admin/reviews?limit=200');
+      // 예전 Worker(후기 경로 없음)나 표를 아직 만들지 않은 D1은 404
+      if (r.status === 404) throw new ApiError(502, 'E_REVIEWS_NOT_DEPLOYED');
+      return r;
+    },
+  },
+  {
+    method: 'GET',
+    re: /^\/api\/reviews\/([^/]+)\/images\/([^/]+)$/,
+    run: async (ctx, _req, _url, m) => {
+      const id = checkApplyId(m[1] ?? '');
+      const n = reviewImageNo(m[2]);
+      const r = await fetchApplyBinary(ctx.root, `/admin/reviews/${id}/images/${n}`);
+      if (r.status === 404) throw new ApiError(404, 'E_NOT_FOUND');
+      if (r.status !== 200 || !r.type.startsWith('image/')) throw new ApiError(502, 'E_APPLY_UNREACHABLE', undefined, { status: r.status });
+      return new BinaryResponse(200, r.type, r.data);
+    },
+  },
+  {
+    method: 'POST',
+    re: /^\/api\/reviews\/([^/]+)\/media$/,
+    run: async (ctx, req, _url, m) => {
+      const id = checkApplyId(m[1] ?? '');
+      const body = await readJson(req, 16 * 1024);
+      const raw = isObject(body) ? body.images : null;
+      if (!Array.isArray(raw) || raw.length > 5) throw new ApiError(400, 'E_BAD_REQUEST');
+      const nums = raw.map((v) => reviewImageNo(v));
+      if (new Set(nums).size !== nums.length) throw new ApiError(400, 'E_BAD_REQUEST');
+      if (!applyTarget(ctx.root)) throw new ApiError(400, 'E_APPLY_NOT_SET');
+      const store = mediaStore(ctx.root);
+      // 1) 고른 사진을 모두 받는다. 하나라도 못 받으면 아무것도 올리지 않는다
+      const got: { n: number; type: string; data: Buffer }[] = [];
+      for (const n of nums) {
+        let r: { status: number; type: string; data: Buffer };
+        try {
+          r = await fetchApplyBinary(ctx.root, `/admin/reviews/${id}/images/${n}`);
+        } catch (e) {
+          if (e instanceof ApiError && (e.code === 'E_APPLY_AUTH' || e.code === 'E_APPLY_NOT_SET')) throw e;
+          throw new ApiError(502, 'E_REVIEW_IMAGE');
+        }
+        if (r.status !== 200 || !r.type.startsWith('image/') || !r.data.length) throw new ApiError(502, 'E_REVIEW_IMAGE', undefined, { image: n, status: r.status });
+        got.push({ n, type: r.type, data: r.data });
+      }
+      // 2) 모두 사이트 이미지(800 · 2400 WebP)로 만든다
+      const prepared = [];
+      for (const g of got) prepared.push(await prepareUpload('image', g.data, { contentType: g.type, name: `review-${g.n}.jpg` }));
+      // 3) 차례로 올린다
+      try {
+        for (const p of prepared) for (const f of p.files) await store.put(f.name, f.data, f.type);
+      } catch (e) {
+        ctx.log(`review media upload failed: ${(e as Error).message}`);
+        throw new ApiError(502, 'E_UPLOAD');
+      }
+      ctx.log(`review media ${id} ×${prepared.length} (${store.kind})`);
+      return { ok: true, media: prepared.map((p) => ({ type: 'image' as const, key: p.media.key, w: p.media.w, h: p.media.h })) };
+    },
+  },
+  {
+    method: 'PATCH',
+    re: /^\/api\/reviews\/(?!list$)([^/]+)$/,
+    run: async (ctx, req, _url, m) => callApply(ctx.root, 'PATCH', `/admin/reviews/${checkApplyId(m[1] ?? '')}`, await readJson(req, 16 * 1024)),
+  },
+  {
+    method: 'DELETE',
+    re: /^\/api\/reviews\/(?!list$)([^/]+)$/,
+    run: async (ctx, _req, _url, m) => callApply(ctx.root, 'DELETE', `/admin/reviews/${checkApplyId(m[1] ?? '')}`, undefined, 30_000),
+  },
+
   // 열기
   {
     method: 'POST',
@@ -728,6 +803,7 @@ async function handleApi(ctx: Ctx, req: IncomingMessage, res: ServerResponse, ur
       if (r.method !== method) continue;
       const out = await r.run(ctx, req, url, m);
       if (out instanceof JsonResponse) sendJson(res, out.status, out.body);
+      else if (out instanceof BinaryResponse) sendBinary(res, out);
       else sendJson(res, 200, out);
       return;
     }
@@ -741,6 +817,13 @@ async function handleApi(ctx: Ctx, req: IncomingMessage, res: ServerResponse, ur
       sendError(res, new ApiError(500, 'E_INTERNAL'));
     }
   }
+}
+
+/** 후기 사진 번호: Worker와 같이 1~5 */
+function reviewImageNo(v: unknown): number {
+  const n = typeof v === 'number' ? v : typeof v === 'string' && /^\d+$/.test(v) ? Number(v) : NaN;
+  if (!Number.isInteger(n) || n < 1 || n > 5) throw new ApiError(400, 'E_BAD_REQUEST');
+  return n;
 }
 
 const HIDDEN_PATH = /(^|\/)\.(editor|git)(\/|$)/i;

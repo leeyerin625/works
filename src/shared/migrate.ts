@@ -9,16 +9,23 @@
  *   형식 5 → 6: 작품 썸네일이 갤러리 이미지를 복사해 둔 값이면 지운다(이제 썸네일은 따로 올린 이미지만, 없으면 갤러리 첫 이미지).
  *   협업의 링크 하나(url)는 페이지 목록(links)으로, 패키지에는 기본 신청서 작성란(applyForm)을 넣는다.
  *   형식 6 → 7: 줄의 '배경 띠'(band: true)는 밝은 회색 배경(bg: 'gray')이 된다.
+ *   형식 7 → 8: 작품에 샘플로 보일 메뉴(menus, 없으면 빈 목록). 패키지 등급마다 작성란(form):
+ *   등급에 작성란이 없으면 패키지 작성란(applyForm)을 복사한다(질문 id가 같아 읽을 때마다 바뀌지 않는다).
+ *   형식 8 → 9: 페이지 종류(kind)가 없으면 'basic'(제목으로 추측하지 않는다). 줄의 이동 박스 글자(nav)는 정리하고 비면 없앤다.
+ *   후기 항목(review)은 새 종류라 옛 형식에서 바꿀 것이 없다.
  */
 import { FORMAT_VERSION } from './types';
 import type {
   Block,
   ContactEntry,
   Item,
+  ItemRef,
+  ImageMedia,
   List,
   ListBlockSettings,
   ListKind,
   Page,
+  PageKind,
   Row,
   SiteSettings,
 } from './types';
@@ -27,6 +34,7 @@ import { cleanRows, PRICING_MAX_COLUMNS } from './pricing';
 import { cleanApplyForm } from './apply';
 import { isEmptyLine, toDoc, toLine } from './rich';
 import { cleanRowBg } from './rowbg';
+import { cleanNav } from './nav';
 
 export class FormatError extends Error {}
 
@@ -129,6 +137,7 @@ export function migrateBlock(raw: any): Block {
   if (b.type === 'pageTitle') b.props.listIds = arr(b.props.listIds);
   if (b.type === 'shortcuts') b.props.buttons = arr(b.props.buttons);
   if (b.type === 'contact') b.props.contactIds = arr(b.props.contactIds);
+  if (b.type === 'reviews') b.props.writeButton = bool(b.props.writeButton, true);
   return b as Block;
 }
 
@@ -138,8 +147,13 @@ function migrateRow(raw: any): Row {
   const cells = arr<any>(raw.cells).slice(0, n).map((c) => (c ? migrateBlock(c) : null));
   while (cells.length < n) cells.push(null);
   const bg = cleanRowBg(raw.bg) ?? (raw.band === true ? 'gray' : undefined);
-  return bg ? { id: str(raw.id), layout, bg, cells } : { id: str(raw.id), layout, cells };
+  const row: Row = bg ? { id: str(raw.id), layout, bg, cells } : { id: str(raw.id), layout, cells };
+  const nav = cleanNav(raw.nav);
+  if (nav) row.nav = nav;
+  return row;
 }
+
+const PAGE_KINDS: PageKind[] = ['basic', 'menu', 'review'];
 
 export function migratePage(raw: any): Page {
   checkFormat(raw, `페이지 ${raw?.id ?? ''}`);
@@ -148,6 +162,7 @@ export function migratePage(raw: any): Page {
     id: str(raw.id),
     slug: str(raw.slug),
     title: str(raw.title, raw.id),
+    kind: PAGE_KINDS.includes(raw.kind) ? raw.kind : 'basic',
     showInMenu: bool(raw.showInMenu, true),
     seo: { title: raw.seo?.title, description: raw.seo?.description, image: raw.seo?.image ?? null },
     rows: arr<any>(raw.rows).map(migrateRow),
@@ -201,6 +216,7 @@ export function migrateItem(raw: any, kind: ListKind): Item {
     const thumbKey = raw.thumb?.key;
     if (!raw.thumb || (thumbKey && item.gallery.some((g: any) => g && g.key === thumbKey))) item.thumb = null;
     item.link = str(raw.link);
+    item.menus = cleanRefs(raw.menus);
   }
   if (kind === 'collab') {
     const links: any[] = Array.isArray(raw.links) ? raw.links : str(raw.url).trim() ? [{ label: '', url: raw.url }] : [];
@@ -219,6 +235,7 @@ export function migrateItem(raw: any, kind: ListKind): Item {
   if (kind === 'package') {
     item.name = str(item.name);
     item.summary = str(item.summary);
+    item.applyForm = cleanApplyForm(raw.applyForm);
     item.tiers = item.tiers.slice(0, PRICING_MAX_COLUMNS).map((t: any) => {
       // 옛 등급의 포함 내용은 설명 칸으로 (설명이 이미 있으면 그대로 둔다)
       const features = Array.isArray(t?.features) ? t.features.map((x: unknown) => str(x)).filter(Boolean).join('\n') : str(t?.features);
@@ -231,6 +248,8 @@ export function migrateItem(raw: any, kind: ListKind): Item {
         headline: str(t?.headline),
         desc: desc.trim() ? desc : features,
         recommended: bool(t?.recommended),
+        // 형식 7까지는 패키지에 작성란이 하나였다. 등급마다 그 작성란으로 시작한다
+        form: t?.form && typeof t.form === 'object' ? cleanApplyForm(t.form) : structuredClone(item.applyForm),
       };
     });
     item.rows = cleanRows(raw.rows, item.tiers.map((t: { id: string }) => t.id));
@@ -246,9 +265,35 @@ export function migrateItem(raw: any, kind: ListKind): Item {
       role: str(m?.role),
     }));
     item.applyOpen = raw.applyOpen !== false;
-    item.applyForm = cleanApplyForm(raw.applyForm);
+  }
+  if (kind === 'review') {
+    item.name = str(raw.name);
+    item.text = str(raw.text);
+    item.sourceId = str(raw.sourceId);
+    const m = raw.menu;
+    item.menu = m && typeof m === 'object' && str(m.itemId) ? { itemId: str(m.itemId), name: str(m.name) } : null;
+    item.images = arr<any>(raw.images).filter(isImageMedia);
   }
   return item as Item;
+}
+
+/** 올린 이미지 모양이 맞는지 (key가 있고 크기가 숫자) */
+function isImageMedia(m: any): m is ImageMedia {
+  return !!m && typeof m === 'object' && m.type === 'image' && typeof m.key === 'string' && !!m.key && Number.isFinite(m.w) && Number.isFinite(m.h);
+}
+
+/** 다른 항목 가리키기 정리: 모양이 맞는 것만, 같은 것은 하나만 */
+function cleanRefs(raw: unknown): ItemRef[] {
+  const seen = new Set<string>();
+  const out: ItemRef[] = [];
+  for (const r of arr<any>(raw)) {
+    const listId = str(r?.listId);
+    const itemId = str(r?.itemId);
+    if (!listId || !itemId || seen.has(itemId)) continue;
+    seen.add(itemId);
+    out.push({ listId, itemId });
+  }
+  return out;
 }
 
 // ---------- 패키지를 연결한 원형 블록 → 메뉴판 목록 ----------

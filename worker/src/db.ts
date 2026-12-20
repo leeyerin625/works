@@ -197,3 +197,141 @@ export async function cleanupOldRows(
   ]);
   return { applications: apps?.meta.changes ?? 0, rateLimits: rates?.meta.changes ?? 0 };
 }
+
+// ---------------------------------------------------------------------------
+// 후기 (표 구조는 migrations/0002_reviews.sql)
+// ---------------------------------------------------------------------------
+
+export type ReviewStatus = "pending" | "published";
+
+/** 새로 저장할 후기 */
+export interface ReviewRecord {
+  id: string;
+  createdAt: string;
+  name: string;
+  menuId: string | null;
+  menuName: string | null;
+  body: string;
+  imageCount: number;
+  page: string | null;
+}
+
+/** 관리자 API 가 돌려주는 후기 한 건 */
+export interface ReviewItem extends ReviewRecord {
+  read: boolean;
+  status: ReviewStatus;
+  itemId: string | null;
+  publishedAt: string | null;
+}
+
+interface ReviewRow {
+  id: string;
+  created_at: string;
+  name: string;
+  menu_id: string | null;
+  menu_name: string | null;
+  body: string;
+  image_count: number;
+  page: string | null;
+  is_read: number;
+  status: ReviewStatus;
+  item_id: string | null;
+  published_at: string | null;
+}
+
+const REVIEW_COLUMNS = "id, created_at, name, menu_id, menu_name, body, image_count, page, is_read, status, item_id, published_at";
+
+function toReview(row: ReviewRow): ReviewItem {
+  return {
+    id: row.id,
+    createdAt: row.created_at,
+    name: row.name,
+    menuId: row.menu_id,
+    menuName: row.menu_name,
+    body: row.body,
+    imageCount: Number(row.image_count),
+    page: row.page,
+    read: row.is_read === 1,
+    status: row.status,
+    itemId: row.item_id,
+    publishedAt: row.published_at,
+  };
+}
+
+export async function insertReview(db: D1Database, r: ReviewRecord): Promise<void> {
+  await db
+    .prepare(
+      `INSERT INTO reviews (id, created_at, name, menu_id, menu_name, body, image_count, page)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    )
+    .bind(r.id, r.createdAt, r.name, r.menuId, r.menuName, r.body, r.imageCount, r.page)
+    .run();
+}
+
+/** 최신순 목록 */
+export async function listReviews(db: D1Database, limit: number): Promise<ReviewItem[]> {
+  const { results } = await db
+    .prepare(`SELECT ${REVIEW_COLUMNS} FROM reviews ORDER BY created_at DESC, id DESC LIMIT ?`)
+    .bind(limit)
+    .all<ReviewRow>();
+  return results.map(toReview);
+}
+
+export async function getReview(db: D1Database, id: string): Promise<ReviewItem | null> {
+  const row = await db.prepare(`SELECT ${REVIEW_COLUMNS} FROM reviews WHERE id = ?`).bind(id).first<ReviewRow>();
+  return row ? toReview(row) : null;
+}
+
+/** 읽음 · 공개 표시 바꾸기. 공개 표시는 itemId 와 함께, 공개한 시각을 남긴다. 바뀐 줄이 있으면 true */
+export async function updateReview(
+  db: D1Database,
+  id: string,
+  patch: { read?: boolean; status?: "published"; itemId?: string },
+  now: Date,
+): Promise<boolean> {
+  const sets: string[] = [];
+  const args: unknown[] = [];
+  if (patch.read !== undefined) {
+    sets.push("is_read = ?");
+    args.push(patch.read ? 1 : 0);
+  }
+  if (patch.status === "published") {
+    // 공개하면 읽은 것으로도 친다
+    sets.push("status = 'published'", "item_id = ?", "published_at = ?", "is_read = 1");
+    args.push(patch.itemId ?? null, now.toISOString());
+  }
+  if (!sets.length) return false;
+  const result = await db
+    .prepare(`UPDATE reviews SET ${sets.join(", ")} WHERE id = ?`)
+    .bind(...args, id)
+    .run();
+  return result.meta.changes > 0;
+}
+
+export async function deleteReview(db: D1Database, id: string): Promise<void> {
+  await db.prepare("DELETE FROM reviews WHERE id = ?").bind(id).run();
+}
+
+/** 아직 공개하지 않은 후기 수 */
+export async function countPendingReviews(db: D1Database): Promise<number> {
+  const row = await db.prepare("SELECT COUNT(*) AS n FROM reviews WHERE status = 'pending'").first<{ n: number }>();
+  return Number(row?.n ?? 0);
+}
+
+/**
+ * 공개한 지 오래된 후기(이미 사이트 내용에 옮겼다)와 보관 기간이 지난 공개 대기 후기를 지운다.
+ * 사진도 지울 수 있게 지운 id 를 돌려준다.
+ */
+export async function cleanupReviews(db: D1Database, publishedBefore: string, createdBefore: string): Promise<string[]> {
+  const { results } = await db
+    .prepare(
+      `SELECT id FROM reviews
+       WHERE (status = 'published' AND published_at < ?1) OR (status = 'pending' AND created_at < ?2)`,
+    )
+    .bind(publishedBefore, createdBefore)
+    .all<{ id: string }>();
+  const ids = results.map((r) => r.id);
+  if (!ids.length) return [];
+  await db.batch(ids.map((id) => db.prepare("DELETE FROM reviews WHERE id = ?").bind(id)));
+  return ids;
+}

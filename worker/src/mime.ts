@@ -226,6 +226,56 @@ ${rows.join("\n")}
 }
 
 // ---------------------------------------------------------------------------
+// 후기 알림 메일
+// ---------------------------------------------------------------------------
+
+/** 메일에 넣을 후기 정보 (사진은 붙이지 않고 수만 적는다) */
+export interface ReviewForMail {
+  id: string;
+  createdAt: string;
+  name: string;
+  menuName: string | null;
+  body: string;
+  imageCount: number;
+  page: string | null;
+}
+
+/** 후기 도착 알림: 제목 [후기 도착] 닉네임, 본문에 메뉴 · 글 앞 200자 · 사진 수 */
+export function buildReviewMail(r: ReviewForMail): NotificationContent {
+  const subject = `[후기 도착] ${r.name}`;
+  const chars = Array.from(r.body);
+  const excerpt = chars.length > 200 ? `${chars.slice(0, 200).join("")}…` : r.body;
+  const received = formatKst(r.createdAt);
+  const lines = [
+    "새 후기가 들어왔어요. 편집기의 받은 신청서 · 후기 창에서 확인하고 공개할 수 있어요.",
+    "",
+    `닉네임: ${r.name}`,
+    `메뉴: ${r.menuName ?? "-"}`,
+    `사진: ${r.imageCount}장`,
+    `받은 시간: ${received}`,
+  ];
+  if (r.page) lines.push(`보낸 페이지: ${r.page}`);
+  lines.push("", "[후기 앞부분]", excerpt, "", "----", `후기 번호: ${r.id}`);
+  const text = lines.join("\n").replace(/\r?\n/g, "\r\n");
+  const e = escapeHtml;
+  const font = `-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif`;
+  const html = `<!DOCTYPE html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${e(subject)}</title></head>
+<body style="margin:0;padding:24px 12px;background:#14161a;font-family:${font};color:#e8eaed;">
+<div style="max-width:560px;margin:0 auto;background:#1d2026;border:1px solid #2c3038;border-radius:12px;padding:24px;">
+<div style="font-size:13px;color:${ACCENT};">새 후기</div>
+<div style="font-size:20px;font-weight:700;color:#ffffff;margin-top:6px;">${e(r.name)}</div>
+<div style="font-size:14px;color:#a9b0bb;margin-top:8px;">메뉴 ${e(r.menuName ?? "-")} · 사진 ${r.imageCount}장 · ${e(received)}</div>
+<div style="margin-top:16px;background:#14161a;border:1px solid #2c3038;border-radius:8px;padding:14px 16px;font-size:14px;line-height:1.7;word-break:break-word;">${e(excerpt).replace(/\r?\n/g, "<br>")}</div>
+<div style="margin-top:16px;font-size:13px;color:#a9b0bb;">편집기의 받은 신청서 · 후기 창에서 확인하고 공개할 수 있어요.<br><span style="color:#6f7682;">후기 번호 ${e(r.id)}</span></div>
+</div>
+</body>
+</html>`;
+  return { subject, text, html: html.replace(/\r?\n/g, "\r\n") };
+}
+
+// ---------------------------------------------------------------------------
 // 메일 원문(MIME)
 // ---------------------------------------------------------------------------
 

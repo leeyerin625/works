@@ -53,8 +53,19 @@ function pageLine(rawBefore: unknown, rawAfter: unknown): string[] {
   const order = (p: Page) => p.rows.map((r) => r.id).join();
   if (!dr && !added && !removed && !changed && order(before) !== order(after)) out.push('줄 순서 변경');
   if (!dr && before.rows.some((r, i) => (r.bg ?? '') !== (after.rows[i]?.bg ?? ''))) out.push('배경색 수정');
-  if (!out.length && (before.rows.some((r, i) => r.layout !== after.rows[i]?.layout) || JSON.stringify(before.rows) !== JSON.stringify(after.rows))) out.push('배치 수정');
-  if (before.title !== after.title || before.slug !== after.slug || before.showInMenu !== after.showInMenu || JSON.stringify(before.seo) !== JSON.stringify(after.seo)) out.push('페이지 정보 수정');
+  // 이동 박스 글자(nav)는 배치가 아니라 페이지 정보로 친다
+  const rowsNoNav = (p: Page) => JSON.stringify(p.rows.map(({ nav: _nav, ...r }) => r));
+  const navOf = (p: Page) => JSON.stringify(p.rows.map((r) => [r.id, r.nav ?? '']));
+  if (!out.length && (before.rows.some((r, i) => r.layout !== after.rows[i]?.layout) || rowsNoNav(before) !== rowsNoNav(after))) out.push('배치 수정');
+  if (
+    before.title !== after.title ||
+    before.slug !== after.slug ||
+    before.kind !== after.kind ||
+    before.showInMenu !== after.showInMenu ||
+    JSON.stringify(before.seo) !== JSON.stringify(after.seo) ||
+    navOf(before) !== navOf(after)
+  )
+    out.push('페이지 정보 수정');
   if (!out.length && JSON.stringify(before.shelf) !== JSON.stringify(after.shelf)) out.push('꺼내 둔 블록 정리');
   return out;
 }

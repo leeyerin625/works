@@ -1,8 +1,9 @@
 {
-  "format": 7,
+  "format": 9,
   "id": "broadcastmenu",
   "slug": "generalmenu",
   "title": "General Menu",
+  "kind": "menu",
   "showInMenu": true,
   "seo": {
     "image": null
@@ -48,7 +49,8 @@
             "open": "detail"
           }
         }
-      ]
+      ],
+      "nav": "공지"
     },
     {
       "id": "row_3mcs1sklrs",
@@ -102,7 +104,8 @@
             "open": "detail"
           }
         }
-      ]
+      ],
+      "nav": "월정액 무제한 패키지"
     },
     {
       "id": "row_c7wschmkcw",
@@ -156,7 +159,8 @@
             "open": "detail"
           }
         }
-      ]
+      ],
+      "nav": "버튜버 종합 패키지"
     },
     {
       "id": "row_pgylsl73mf",
@@ -210,7 +214,8 @@
             "open": "detail"
           }
         }
-      ]
+      ],
+      "nav": "굿즈 패키지"
     },
     {
       "id": "row_pz9yj6gbed",
@@ -241,7 +246,8 @@
             "contactIds": []
           }
         }
-      ]
+      ],
+      "nav": "Contact"
     },
     {
       "id": "row_zjbz4ytbt8",
@@ -283,7 +289,8 @@
             "open": "detail"
           }
         }
-      ]
+      ],
+      "nav": "협업 작가·업체"
     }
   ],
   "shelf": [

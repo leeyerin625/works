@@ -17,6 +17,8 @@ import { CategoryDialog } from './Categories';
 import { RichInline } from './rich/RichInline';
 import { plainLine } from '../shared/rich';
 import { defaultRowBg, ROW_BGS, rowBg } from '../shared/rowbg';
+import { NavDialog, NavInput } from './NavDialog';
+import type { Page } from '../shared/types';
 
 // ---------- 끌기 상태 (한 번에 하나) ----------
 
@@ -117,6 +119,73 @@ function RowBgPicker({ row, index }: { row: import('../shared/types').Row; index
   );
 }
 
+/** 줄 도구의 '이동 박스' (메뉴페이지에서만): 이 줄의 박스 글자만 고치는 작은 칸 */
+function RowNavButton({ row }: { row: import('../shared/types').Row }) {
+  const ed = useEd();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const down = (e: PointerEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' || e.key === 'Enter') setOpen(false);
+    };
+    document.addEventListener('pointerdown', down);
+    document.addEventListener('keydown', key);
+    return () => {
+      document.removeEventListener('pointerdown', down);
+      document.removeEventListener('keydown', key);
+    };
+  }, [open]);
+  const page = store.page(ed.pageId);
+  if (!page) return null;
+  return (
+    <div class="erow__dd" ref={ref}>
+      <button
+        type="button"
+        class={`erow__btn erow__nav${row.nav ? ' erow__nav--on' : ''}${open ? ' erow__btn--on' : ''}`}
+        title={row.nav ? `이동 박스: ${row.nav}` : '이동 박스에 안 보임'}
+        aria-label="이동 박스"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+      >
+        <Icon name="menu" size={15} stroke={2.2} />
+        <span>{row.nav ? row.nav : '이동 박스'}</span>
+      </button>
+      {open && (
+        <div class="ebg enavpop" role="dialog" aria-label="이동 박스 글자">
+          <b class="ebg__t">이동 박스 글자</b>
+          <NavInput page={page} row={row} autoFocus />
+          <p class="ebg__note">비우면 이동 박스에서 빠져요 · 20자까지</p>
+          <button
+            type="button"
+            class="ebg__reset"
+            onClick={() => {
+              setOpen(false);
+              ed.open((close) => <NavDialog pageId={page.id} onClose={close} />);
+            }}
+          >
+            모든 줄 한꺼번에 고치기
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** 사이트의 이동 박스 아래에 붙는 '이동 박스 고치기' */
+function NavTools({ page }: { page: Page }) {
+  const ed = useEd();
+  return (
+    <button type="button" class="enavtools" onClick={() => ed.open((close) => <NavDialog pageId={page.id} onClose={close} />)}>
+      <Icon name="edit" size={13} />
+      이동 박스 고치기
+    </button>
+  );
+}
+
 function RowFrame({ row, index, children }: { row: import('../shared/types').Row; index: number; children: ComponentChildren }) {
   const ed = useEd();
   const [over, setOver] = useState<'before' | 'after' | null>(null);
@@ -186,6 +255,7 @@ function RowFrame({ row, index, children }: { row: import('../shared/types').Row
         ))}
         <i class="erow__sep" />
         {!isHero && <RowBgPicker row={row} index={index} />}
+        {store.page(ed.pageId)?.kind === 'menu' && <RowNavButton row={row} />}
         <button type="button" class="erow__btn" title="줄 지우기" onClick={remove}>
           <Icon name="trash" size={15} stroke={2.2} />
         </button>
@@ -591,6 +661,7 @@ export function makeEditApi(open: (list: List, item: Item) => void): EditApi {
     AddTile,
     CategoryTools,
     PickButton,
+    NavTools,
     editItem: open,
   };
 }

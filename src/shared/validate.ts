@@ -77,6 +77,8 @@ export function validateContent(c: Pick<ParsedContent, 'site' | 'pages' | 'lists
           const missing = s.source.refs.filter((r) => !hasItem(r.listId, r.itemId)).length;
           if (missing) warnings.push({ path: where, message: `직접 고른 항목 ${missing}개가 지워졌어요` });
         }
+        if (b.type === 'reviews' && s.source.mode === 'auto' && s.source.listIds.some((id) => lists[id] && lists[id].list.kind !== 'review'))
+          warnings.push({ path: where, message: '후기 목록 블록에 후기 목록이 아닌 목록이 연결돼 있어요 (그 목록은 안 보여요)' });
         if (s.more === 'link') {
           if (!s.morePageId) warnings.push({ path: where, message: "'전체 보기'가 갈 페이지가 정해지지 않았어요" });
           else if (!pageIds.has(s.morePageId)) warnings.push({ path: where, message: "'전체 보기'가 지워진 페이지를 가리켜요" });
@@ -102,6 +104,12 @@ export function validateContent(c: Pick<ParsedContent, 'site' | 'pages' | 'lists
     }
   }
 
+  // 이동 박스 글자는 메뉴페이지에서만 쓴다
+  for (const p of c.pages) {
+    if (p.kind !== 'menu' && p.rows.some((r) => r.nav))
+      warnings.push({ path: `pages/${p.id}.json`, message: '메뉴페이지가 아니라서 이동 박스 글자가 보이지 않아요' });
+  }
+
   // 사이트 설정
   if (site) {
     const t = site.contactTarget;
@@ -110,6 +118,7 @@ export function validateContent(c: Pick<ParsedContent, 'site' | 'pages' | 'lists
   }
 
   // 목록·항목
+  const sources = new Map<string, string>();
   for (const [id, lw] of Object.entries(lists)) {
     const cats = new Set(lw.list.categories.map((x) => x.id));
     for (const it of lw.items) {
@@ -117,6 +126,15 @@ export function validateContent(c: Pick<ParsedContent, 'site' | 'pages' | 'lists
         warnings.push({ path: `lists/${id}/items/${it.id}.json`, message: '지워진 카테고리에 들어 있어요 (그 카테고리는 안 보여요)' });
       if (it.kind === 'package' && !it.hidden && !it.deletedAt && !it.tiers.length)
         warnings.push({ path: `lists/${id}/items/${it.id}.json`, message: '등급이 없는 패키지예요 (표 대신 신청하기 버튼만 보여요)' });
+      if (it.kind === 'review') {
+        const path = `lists/${id}/items/${it.id}.json`;
+        if (!it.name.trim() || !it.text.trim() || !it.sourceId) warnings.push({ path, message: '후기에 닉네임·글·받은 후기 번호 중 빈 것이 있어요' });
+        if (it.sourceId && !it.deletedAt) {
+          const prev = sources.get(it.sourceId);
+          if (prev) warnings.push({ path, message: `같은 후기가 두 번 들어 있어요 ('${prev}'와 같은 후기)` });
+          else sources.set(it.sourceId, it.id);
+        }
+      }
     }
   }
 
