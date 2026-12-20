@@ -313,48 +313,6 @@
           }
         }
       ]
-    },
-    {
-      "id": "row_1qus8jm9ix",
-      "layout": "1",
-      "bg": "black",
-      "cells": [
-        {
-          "id": "b_11w21jys9w",
-          "type": "circles",
-          "variant": "grid5",
-          "head": {
-            "eyebrow": "",
-            "title": {
-              "c": [
-                {
-                  "t": "협업 작가·업체"
-                }
-              ]
-            },
-            "desc": {
-              "c": []
-            },
-            "caution": {
-              "c": []
-            }
-          },
-          "props": {
-            "source": {
-              "mode": "auto",
-              "listIds": [
-                "collabs"
-              ],
-              "categoryId": null,
-              "sort": "manual"
-            },
-            "filterBar": true,
-            "limit": 10,
-            "more": "loadMore",
-            "open": "detail"
-          }
-        }
-      ]
     }
   ],
   "shelf": [
@@ -761,6 +719,42 @@
             "image": null
           }
         ]
+      }
+    },
+    {
+      "id": "b_11w21jys9w",
+      "type": "circles",
+      "variant": "carousel",
+      "head": {
+        "eyebrow": "",
+        "title": {
+          "c": [
+            {
+              "t": "협업 작가·업체"
+            }
+          ]
+        },
+        "desc": {
+          "c": []
+        },
+        "caution": {
+          "c": []
+        }
+      },
+      "props": {
+        "source": {
+          "mode": "auto",
+          "listIds": [
+            "collabs"
+          ],
+          "categoryId": null,
+          "sort": "manual"
+        },
+        "filterBar": false,
+        "limit": 10,
+        "more": "link",
+        "open": "detail",
+        "morePageId": "broadcastmenu"
       }
     }
   ]

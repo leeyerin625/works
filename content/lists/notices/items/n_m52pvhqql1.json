@@ -2,7 +2,7 @@
   "format": 7,
   "id": "n_m52pvhqql1",
   "createdAt": "2026-12-15T21:21:58.689Z",
-  "updatedAt": "2026-12-18T23:07:35.693Z",
+  "updatedAt": "2026-12-20T06:25:32.122Z",
   "hidden": false,
   "deletedAt": null,
   "categoryIds": [
@@ -14,13 +14,6 @@
   "cover": null,
   "body": {
     "blocks": [
-      {
-        "img": {
-          "key": "m/2026/12/6f6htcnvfa",
-          "w": 1000,
-          "h": 1000
-        }
-      },
       {
         "p": [
           {
