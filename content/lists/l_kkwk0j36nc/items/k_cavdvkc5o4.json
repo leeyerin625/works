@@ -2,7 +2,7 @@
   "format": 9,
   "id": "k_cavdvkc5o4",
   "createdAt": "2026-12-18T17:53:56.314Z",
-  "updatedAt": "2026-12-20T17:38:49.872Z",
+  "updatedAt": "2026-12-20T19:50:44.394Z",
   "hidden": false,
   "deletedAt": null,
   "categoryIds": [],
@@ -15,12 +15,12 @@
     {
       "ref": {
         "listId": "collabs",
-        "itemId": "c_lo5nfu7n4o"
+        "itemId": "c_lle3lj03g6"
       },
       "name": "",
       "avatar": null,
       "url": "",
-      "role": "SD 일러스트"
+      "role": "LD 일러스트"
     },
     {
       "ref": {
@@ -31,6 +31,16 @@
       "avatar": null,
       "url": "",
       "role": "LD 일러스트"
+    },
+    {
+      "ref": {
+        "listId": "collabs",
+        "itemId": "c_lo5nfu7n4o"
+      },
+      "name": "",
+      "avatar": null,
+      "url": "",
+      "role": "SD 일러스트"
     },
     {
       "ref": null,
@@ -150,6 +160,17 @@
             "required": false,
             "placeholder": "원하시는 굿즈 상품 종류와 일러스트, 상세페이지 구상 내용을 적어주세요.",
             "options": []
+          },
+          {
+            "id": "aq_wqzda8rx6n",
+            "label": "LD 일러스트 작가님 선택",
+            "type": "multi",
+            "required": false,
+            "placeholder": "",
+            "options": [
+              "라쿤벤더 작가님",
+              "KASUMI 작가님"
+            ]
           },
           {
             "id": "aq_y2pjgr9kpd",
@@ -280,7 +301,7 @@
   "examples": [
     {
       "type": "image",
-      "key": "m/2026/12/awtze44mw3",
+      "key": "m/2026/12/vnpfsyl6sq",
       "w": 1920,
       "h": 1080
     },
@@ -292,7 +313,13 @@
     },
     {
       "type": "image",
-      "key": "m/2026/12/p7bq1ovaup",
+      "key": "m/2026/12/awtze44mw3",
+      "w": 1920,
+      "h": 1080
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/mofnw7ryad",
       "w": 1920,
       "h": 1080
     }

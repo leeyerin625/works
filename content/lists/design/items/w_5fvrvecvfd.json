@@ -1,8 +1,8 @@
 {
-  "format": 5,
+  "format": 9,
   "id": "w_5fvrvecvfd",
   "createdAt": "2026-12-15T23:02:05.650Z",
-  "updatedAt": "2026-12-15T23:02:05.650Z",
+  "updatedAt": "2026-12-20T19:51:37.322Z",
   "hidden": false,
   "deletedAt": null,
   "categoryIds": [
@@ -13,12 +13,7 @@
   "client": "mint민트",
   "audience": "personal",
   "date": "2026-09-25",
-  "thumb": {
-    "type": "image",
-    "key": "m/2026/12/eew97c5yjy",
-    "w": 1000,
-    "h": 560
-  },
+  "thumb": null,
   "gallery": [
     {
       "type": "image",
@@ -47,5 +42,6 @@
   },
   "duration": "",
   "heroVideo": null,
-  "link": ""
+  "link": "",
+  "menus": []
 }
