@@ -1,8 +1,8 @@
 {
-  "format": 7,
+  "format": 9,
   "id": "k_k4t2khk7ay",
   "createdAt": "2026-12-15T19:40:31.664Z",
-  "updatedAt": "2026-12-18T20:20:08.991Z",
+  "updatedAt": "2026-12-20T17:35:23.448Z",
   "hidden": false,
   "deletedAt": null,
   "categoryIds": [],
@@ -20,7 +20,40 @@
       "note": "건 당 2만원",
       "headline": "기획 1건, 디자인 5건",
       "desc": "포스터, 일정표, 썸네일, 콘텐츠 로고, 채널아트, 패널 3종세트, 쇼츠틀, 자막바, 방송화면 등\n모든 디자인이 가능합니다.\n\n기획 상 필요한 모든 디자인은 추가금 없이 제작해드리고 있으며, 필요한 기타 작업은 협업 작가님들을 통해 추가금을 지불 후 진행하게 될 수 있습니다.",
-      "recommended": false
+      "recommended": false,
+      "form": {
+        "title": "월정액 패키지 신청하기",
+        "intro": "연락처를 남겨주시면 담당자가 확인 후 연락드려요.",
+        "questions": [
+          {
+            "id": "aq_discord",
+            "label": "디스코드 ID",
+            "type": "short",
+            "required": true,
+            "placeholder": "leeyl625 / 없음",
+            "options": []
+          },
+          {
+            "id": "aq_message",
+            "label": "정기 작업 여부",
+            "type": "choice",
+            "required": true,
+            "placeholder": "정기적 고정 작업을 희망하시면 해당 내용을, 비정기적 랜덤 신청을 희망하시면 공란으로 작성부탁드려요.",
+            "options": [
+              "정기 고정 작업 의뢰",
+              "비정기 랜덤 작업 의뢰"
+            ]
+          },
+          {
+            "id": "aq_2tdstnfcn5",
+            "label": "기타 사항",
+            "type": "long",
+            "required": false,
+            "placeholder": "궁금하신 내용이나 요청사항을 적어주세요.",
+            "options": []
+          }
+        ]
+      }
     },
     {
       "id": "t_bqjfm50zqx",
@@ -29,7 +62,40 @@
       "note": "건 당 10만원",
       "headline": "영상 3건",
       "desc": "편집영상은 원본영상 3시간 이내, 총 8분짜리 영상으로 제작됩니다.\n\n썸네일 디자인이 포함된 금액입니다.\n\nMV, PV 등 기타 영상도 자유롭게 선택 가능합니다.",
-      "recommended": false
+      "recommended": false,
+      "form": {
+        "title": "월정액 패키지 신청하기",
+        "intro": "연락처를 남겨주시면 담당자가 확인 후 연락드려요.",
+        "questions": [
+          {
+            "id": "aq_discord",
+            "label": "디스코드 ID",
+            "type": "short",
+            "required": true,
+            "placeholder": "leeyl625 / 없음",
+            "options": []
+          },
+          {
+            "id": "aq_message",
+            "label": "정기 작업 여부",
+            "type": "choice",
+            "required": true,
+            "placeholder": "정기적 고정 작업을 희망하시면 해당 내용을, 비정기적 랜덤 신청을 희망하시면 공란으로 작성부탁드려요.",
+            "options": [
+              "정기 고정 작업 의뢰",
+              "비정기 랜덤 작업 의뢰"
+            ]
+          },
+          {
+            "id": "aq_2tdstnfcn5",
+            "label": "기타 사항",
+            "type": "long",
+            "required": false,
+            "placeholder": "궁금하신 내용이나 요청사항을 적어주세요.",
+            "options": []
+          }
+        ]
+      }
     },
     {
       "id": "t_3dvaq6l06p",
@@ -38,7 +104,40 @@
       "note": "건 당 5만원",
       "headline": "디자인 3건, 영상 3건",
       "desc": "디자인과 영상을 함께 제작할 수 있는 패키지입니다.\n\n포스터, 일정표, 썸네일, 콘텐츠 로고, 채널아트, 패널 3종세트, 쇼츠틀, 자막바, 방송화면 등\n모든 디자인이 가능합니다.\n\n영상은 썸네일 디자인이 포함된 금액입니다.\n\nMV, PV 등 기타 영상도 자유롭게 선택 가능합니다.",
-      "recommended": false
+      "recommended": false,
+      "form": {
+        "title": "월정액 패키지 신청하기",
+        "intro": "연락처를 남겨주시면 담당자가 확인 후 연락드려요.",
+        "questions": [
+          {
+            "id": "aq_discord",
+            "label": "디스코드 ID",
+            "type": "short",
+            "required": true,
+            "placeholder": "leeyl625 / 없음",
+            "options": []
+          },
+          {
+            "id": "aq_message",
+            "label": "정기 작업 여부",
+            "type": "choice",
+            "required": true,
+            "placeholder": "정기적 고정 작업을 희망하시면 해당 내용을, 비정기적 랜덤 신청을 희망하시면 공란으로 작성부탁드려요.",
+            "options": [
+              "정기 고정 작업 의뢰",
+              "비정기 랜덤 작업 의뢰"
+            ]
+          },
+          {
+            "id": "aq_2tdstnfcn5",
+            "label": "기타 사항",
+            "type": "long",
+            "required": false,
+            "placeholder": "궁금하신 내용이나 요청사항을 적어주세요.",
+            "options": []
+          }
+        ]
+      }
     },
     {
       "id": "t_pqg7ngwcsa",
@@ -47,7 +146,40 @@
       "note": "상업용 사용 가능!",
       "headline": "총 5건, 기획 1건",
       "desc": "디자인, 영상 중 필요에 따라 선택하여 주문할 수 있습니다.\n\n포스터, 일정표, 썸네일, 콘텐츠 로고, 채널아트, 패널 3종세트, 쇼츠틀, 자막바, 방송화면 등\n모든 디자인이 가능합니다.\n\n영상은 썸네일 디자인이 포함된 금액입니다.\n\nMV, PV 등 기타 영상도 자유롭게 선택 가능합니다.\n\n기획 상 필요한 모든 디자인은 추가금 없이 제작해드리고 있으며, 필요한 기타 작업은 협업 작가님들을 통해 추가금을 지불 후 진행하게 될 수 있습니다.",
-      "recommended": true
+      "recommended": true,
+      "form": {
+        "title": "월정액 패키지 신청하기",
+        "intro": "연락처를 남겨주시면 담당자가 확인 후 연락드려요.",
+        "questions": [
+          {
+            "id": "aq_discord",
+            "label": "디스코드 ID",
+            "type": "short",
+            "required": true,
+            "placeholder": "leeyl625 / 없음",
+            "options": []
+          },
+          {
+            "id": "aq_message",
+            "label": "정기 작업 여부",
+            "type": "choice",
+            "required": true,
+            "placeholder": "정기적 고정 작업을 희망하시면 해당 내용을, 비정기적 랜덤 신청을 희망하시면 공란으로 작성부탁드려요.",
+            "options": [
+              "정기 고정 작업 의뢰",
+              "비정기 랜덤 작업 의뢰"
+            ]
+          },
+          {
+            "id": "aq_2tdstnfcn5",
+            "label": "기타 사항",
+            "type": "long",
+            "required": false,
+            "placeholder": "궁금하신 내용이나 요청사항을 적어주세요.",
+            "options": []
+          }
+        ]
+      }
     }
   ],
   "descLabel": "패키지 설명",

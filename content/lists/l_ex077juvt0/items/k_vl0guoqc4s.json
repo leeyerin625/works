@@ -2,7 +2,7 @@
   "format": 9,
   "id": "k_vl0guoqc4s",
   "createdAt": "2026-12-17T16:15:28.714Z",
-  "updatedAt": "2026-12-20T16:19:38.751Z",
+  "updatedAt": "2026-12-20T18:03:33.648Z",
   "hidden": false,
   "deletedAt": null,
   "categoryIds": [],
@@ -52,7 +52,7 @@
             "id": "aq_discord",
             "label": "디스코드 ID",
             "type": "short",
-            "required": false,
+            "required": true,
             "placeholder": "leeyl625 / 없음",
             "options": []
           },
@@ -60,42 +60,9 @@
             "id": "aq_message",
             "label": "요청 사항",
             "type": "long",
-            "required": true,
+            "required": false,
             "placeholder": "원하는 컨셉, 희망 일정, 참고 자료 링크 등을 자유롭게 적어주세요.",
             "options": []
-          },
-          {
-            "id": "aq_aelb4stv0k",
-            "label": "희망 정기 작업 요일 (정기 패키지만 해당)",
-            "type": "multi",
-            "required": false,
-            "placeholder": "",
-            "options": [
-              "월",
-              "화",
-              "수",
-              "목",
-              "금",
-              "토",
-              "일"
-            ]
-          },
-          {
-            "id": "aq_eq5961g2pl",
-            "label": "쇼츠 추가 개수",
-            "type": "choice",
-            "required": true,
-            "placeholder": "",
-            "options": [
-              "0개",
-              "1개",
-              "2개",
-              "3개",
-              "4개",
-              "5개",
-              "6개 이상",
-              "영상 확인 후 추가 요청"
-            ]
           }
         ]
       }
@@ -116,33 +83,9 @@
             "id": "aq_discord",
             "label": "디스코드 ID",
             "type": "short",
-            "required": false,
+            "required": true,
             "placeholder": "leeyl625 / 없음",
             "options": []
-          },
-          {
-            "id": "aq_message",
-            "label": "요청 사항",
-            "type": "long",
-            "required": true,
-            "placeholder": "원하는 컨셉, 희망 일정, 참고 자료 링크 등을 자유롭게 적어주세요.",
-            "options": []
-          },
-          {
-            "id": "aq_aelb4stv0k",
-            "label": "희망 정기 작업 요일 (정기 패키지만 해당)",
-            "type": "multi",
-            "required": false,
-            "placeholder": "",
-            "options": [
-              "월",
-              "화",
-              "수",
-              "목",
-              "금",
-              "토",
-              "일"
-            ]
           },
           {
             "id": "aq_eq5961g2pl",
@@ -160,6 +103,14 @@
               "6개 이상",
               "영상 확인 후 추가 요청"
             ]
+          },
+          {
+            "id": "aq_message",
+            "label": "요청 사항",
+            "type": "long",
+            "required": false,
+            "placeholder": "원하는 컨셉, 희망 일정, 참고 자료 링크 등을 자유롭게 적어주세요.",
+            "options": []
           }
         ]
       }
@@ -180,23 +131,15 @@
             "id": "aq_discord",
             "label": "디스코드 ID",
             "type": "short",
-            "required": false,
+            "required": true,
             "placeholder": "leeyl625 / 없음",
             "options": []
           },
           {
-            "id": "aq_message",
-            "label": "요청 사항",
-            "type": "long",
-            "required": true,
-            "placeholder": "원하는 컨셉, 희망 일정, 참고 자료 링크 등을 자유롭게 적어주세요.",
-            "options": []
-          },
-          {
             "id": "aq_aelb4stv0k",
-            "label": "희망 정기 작업 요일 (정기 패키지만 해당)",
+            "label": "희망 정기 작업 요일",
             "type": "multi",
-            "required": false,
+            "required": true,
             "placeholder": "",
             "options": [
               "월",
@@ -224,6 +167,14 @@
               "6개 이상",
               "영상 확인 후 추가 요청"
             ]
+          },
+          {
+            "id": "aq_message",
+            "label": "요청 사항",
+            "type": "long",
+            "required": false,
+            "placeholder": "원하는 컨셉, 희망 일정, 참고 자료 링크 등을 자유롭게 적어주세요.",
+            "options": []
           }
         ]
       }

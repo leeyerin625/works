@@ -2,7 +2,7 @@
   "format": 9,
   "id": "k_cavdvkc5o4",
   "createdAt": "2026-12-18T17:53:56.314Z",
-  "updatedAt": "2026-12-20T16:58:29.144Z",
+  "updatedAt": "2026-12-20T17:38:49.872Z",
   "hidden": false,
   "deletedAt": null,
   "categoryIds": [],
@@ -81,8 +81,8 @@
             "id": "aq_9bnjrjiv9s",
             "label": "원하는 굿즈 개수",
             "type": "short",
-            "required": false,
-            "placeholder": "ex. 5개",
+            "required": true,
+            "placeholder": "ex. SD 전신 3개+배경추가 1개+팬캐릭터추가 1개",
             "options": []
           },
           {
@@ -139,8 +139,8 @@
             "id": "aq_9bnjrjiv9s",
             "label": "원하는 굿즈 개수",
             "type": "short",
-            "required": false,
-            "placeholder": "ex. 5개",
+            "required": true,
+            "placeholder": "ex. LD 전신 3개+배경추가 1개",
             "options": []
           },
           {
@@ -197,8 +197,8 @@
             "id": "aq_9bnjrjiv9s",
             "label": "원하는 굿즈 개수",
             "type": "short",
-            "required": false,
-            "placeholder": "ex. 5개",
+            "required": true,
+            "placeholder": "ex. SD 전신 1개+배경추가 1개+팬캐릭터추가 1개, LD 전신 3개+배경추가 1개",
             "options": []
           },
           {
