@@ -36,28 +36,33 @@ export async function verifyTurnstile(
   form.set("response", token);
   if (remoteIp) form.set("remoteip", remoteIp);
 
-  let data: SiteverifyResponse;
+  let status: number;
+  let data: SiteverifyResponse | undefined;
   try {
     const response = await fetchImpl(SITEVERIFY_URL, {
       method: "POST",
       body: form,
       signal: AbortSignal.timeout(8_000),
     });
-    if (!response.ok) {
-      console.error(`Turnstile 확인 서버 응답 오류: ${response.status}`);
-      return "error";
-    }
-    data = (await response.json()) as SiteverifyResponse;
+    status = response.status;
+    // Cloudflare 는 비밀키 오류 같은 실패를 400 + JSON 본문(error-codes)으로 답한다.
+    // 그래서 상태 코드만 보고 버리지 않고, 본문의 오류 코드로 판단한다.
+    data = (await response.json().catch(() => undefined)) as SiteverifyResponse | undefined;
   } catch (err) {
     console.error("Turnstile 확인 서버에 연결하지 못했어요:", err);
     return "error";
   }
 
-  if (data.success === true) return "pass";
-  const codes = data["error-codes"] ?? [];
-  if (codes.some((c) => SERVER_SIDE_CODES.has(c))) {
-    console.error(`Turnstile 설정/서버 문제: ${codes.join(", ")}`);
+  if (status === 200 && data?.success === true) return "pass";
+  const codes = data?.["error-codes"] ?? [];
+  if (!codes.length && status !== 200) {
+    console.error(`Turnstile 확인 서버 응답 오류: ${status}`);
     return "error";
   }
+  if (codes.some((c) => SERVER_SIDE_CODES.has(c))) {
+    console.error(`Turnstile 설정/서버 문제 (${status}): ${codes.join(", ")}`);
+    return "error";
+  }
+  console.warn(`Turnstile 확인 실패 (${status}): ${codes.join(", ")}`);
   return "fail";
 }
