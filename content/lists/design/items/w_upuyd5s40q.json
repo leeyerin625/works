@@ -1,0 +1,33 @@
+{
+  "format": 9,
+  "id": "w_upuyd5s40q",
+  "createdAt": "2026-12-21T06:24:25.353Z",
+  "updatedAt": "2026-12-21T06:24:25.353Z",
+  "hidden": false,
+  "deletedAt": null,
+  "categoryIds": [
+    "cat_d1"
+  ],
+  "kind": "work",
+  "title": "Studio SELYN 로고",
+  "client": "Studio SELYN",
+  "audience": "personal",
+  "date": "2026-12-19",
+  "thumb": null,
+  "gallery": [
+    {
+      "type": "image",
+      "key": "m/2026/12/2w2vy9ae0h",
+      "w": 1000,
+      "h": 1000
+    }
+  ],
+  "scope": "",
+  "body": {
+    "blocks": []
+  },
+  "duration": "",
+  "heroVideo": null,
+  "link": "",
+  "menus": []
+}
