@@ -71,6 +71,9 @@
             },
             "desc": {
               "c": []
+            },
+            "caution": {
+              "c": []
             }
           },
           "props": {
@@ -82,7 +85,7 @@
               "categoryId": null,
               "sort": "manual"
             },
-            "filterBar": true,
+            "filterBar": false,
             "limit": 0,
             "more": "none",
             "open": "detail"
