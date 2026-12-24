@@ -2,7 +2,7 @@
   "format": 9,
   "id": "k_zk3cmth0qz",
   "createdAt": "2026-12-24T15:03:48.427Z",
-  "updatedAt": "2026-12-24T15:03:48.427Z",
+  "updatedAt": "2026-12-24T16:23:44.727Z",
   "hidden": false,
   "deletedAt": null,
   "categoryIds": [],
@@ -11,7 +11,18 @@
   "summary": "움직이는 유튜브 채널아트를 일러스트와 영상으로 만나보세요!",
   "avatar": null,
   "banner": null,
-  "members": [],
+  "members": [
+    {
+      "ref": {
+        "listId": "collabs",
+        "itemId": "c_lle3lj03g6"
+      },
+      "name": "",
+      "avatar": null,
+      "url": "",
+      "role": "LD 일러스트"
+    }
+  ],
   "tiers": [
     {
       "id": "t_mww36jmtjl",
@@ -154,8 +165,8 @@
       "type": "check",
       "cells": {
         "t_mww36jmtjl": "1",
-        "t_qwal43fsod": "1",
-        "t_kqhz6w2pl7": "1"
+        "t_kqhz6w2pl7": "1",
+        "t_qwal43fsod": "1"
       }
     },
     {
@@ -163,8 +174,8 @@
       "label": "상업적 이용 가능",
       "type": "check",
       "cells": {
-        "t_qwal43fsod": "1",
-        "t_kqhz6w2pl7": "1"
+        "t_kqhz6w2pl7": "1",
+        "t_qwal43fsod": "1"
       }
     },
     {
@@ -172,9 +183,9 @@
       "label": "작업일",
       "type": "text",
       "cells": {
-        "t_qwal43fsod": "1~3주",
         "t_mww36jmtjl": "1~2주",
-        "t_kqhz6w2pl7": "-"
+        "t_kqhz6w2pl7": "-",
+        "t_qwal43fsod": "1~3주"
       }
     },
     {
@@ -183,15 +194,22 @@
       "type": "text",
       "cells": {
         "t_mww36jmtjl": "1회",
-        "t_qwal43fsod": "3회",
-        "t_kqhz6w2pl7": "-"
+        "t_kqhz6w2pl7": "-",
+        "t_qwal43fsod": "3회"
       }
     }
   ],
   "buttonLabel": "의뢰하기",
   "steps": [],
   "stepsNote": "",
-  "examples": [],
+  "examples": [
+    {
+      "type": "image",
+      "key": "m/2026/12/qx5cka1lj8",
+      "w": 1920,
+      "h": 1080
+    }
+  ],
   "cautions": "상업용으로 신청 시 모든 일러스트와 영상은 다른 형태의 상업용으로 활용 가능합니다.",
   "refund": "작업 전 & 결제 7일 이내 100% 환불\n영상 수정 전 70% 환불\n영상 수정 1회 후 환불 불가\n일러스트 진행 상황에 맞게 환불, 50% 이상 진행 시 환불 불가",
   "applyOpen": true,
