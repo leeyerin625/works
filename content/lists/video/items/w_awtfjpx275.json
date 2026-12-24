@@ -1,0 +1,32 @@
+{
+  "format": 9,
+  "id": "w_awtfjpx275",
+  "createdAt": "2026-12-24T14:37:14.507Z",
+  "updatedAt": "2026-12-24T14:37:14.507Z",
+  "hidden": false,
+  "deletedAt": null,
+  "categoryIds": [
+    "cat_v2"
+  ],
+  "kind": "work",
+  "title": "뮤온Muon님 유튜브 채널아트PV",
+  "client": "뮤온Muon",
+  "audience": "personal",
+  "date": "2026-12-24",
+  "thumb": null,
+  "gallery": [
+    {
+      "type": "youtube",
+      "id": "jcH0cdNmltU",
+      "url": "https://youtu.be/jcH0cdNmltU?si=t_Zr0AA1nYJVt2Xg"
+    }
+  ],
+  "scope": "",
+  "body": {
+    "blocks": []
+  },
+  "duration": "",
+  "heroVideo": null,
+  "link": "",
+  "menus": []
+}

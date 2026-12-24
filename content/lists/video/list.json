@@ -1,5 +1,5 @@
 {
-  "format": 7,
+  "format": 9,
   "id": "video",
   "kind": "work",
   "name": "영상 작품",
@@ -26,6 +26,8 @@
     }
   ],
   "order": [
+    "w_awtfjpx275",
+    "w_o5v802rd4i",
     "w_q2m1bmr3fx",
     "w_p0sdkaf3i7",
     "w_e89r1nuboh",

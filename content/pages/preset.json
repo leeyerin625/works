@@ -53,6 +53,44 @@
       "nav": "공지 사항"
     },
     {
+      "id": "row_d6mg6rsfaf",
+      "layout": "1",
+      "cells": [
+        {
+          "id": "b_68j9c6id50",
+          "type": "pricing",
+          "variant": "default",
+          "head": {
+            "eyebrow": "",
+            "title": {
+              "c": [
+                {
+                  "t": "유튜브 채널아트 PV"
+                }
+              ]
+            },
+            "desc": {
+              "c": []
+            }
+          },
+          "props": {
+            "source": {
+              "mode": "auto",
+              "listIds": [
+                "l_f271caegin"
+              ],
+              "categoryId": null,
+              "sort": "manual"
+            },
+            "filterBar": true,
+            "limit": 0,
+            "more": "none",
+            "open": "detail"
+          }
+        }
+      ]
+    },
+    {
       "id": "row_qie0qfc5m0",
       "layout": "1",
       "bg": "black",

@@ -1,0 +1,32 @@
+{
+  "format": 9,
+  "id": "w_o5v802rd4i",
+  "createdAt": "2026-12-24T14:29:54.643Z",
+  "updatedAt": "2026-12-24T14:30:13.211Z",
+  "hidden": false,
+  "deletedAt": null,
+  "categoryIds": [
+    "cat_v2"
+  ],
+  "kind": "work",
+  "title": "배비꼬님 유튜브 채널아트PV",
+  "client": "배비꼬",
+  "audience": "personal",
+  "date": "2026-12-24",
+  "thumb": null,
+  "gallery": [
+    {
+      "type": "youtube",
+      "id": "02jVhImFXJQ",
+      "url": "https://youtu.be/02jVhImFXJQ"
+    }
+  ],
+  "scope": "",
+  "body": {
+    "blocks": []
+  },
+  "duration": "",
+  "heroVideo": null,
+  "link": "https://youtu.be/02jVhImFXJQ",
+  "menus": []
+}
