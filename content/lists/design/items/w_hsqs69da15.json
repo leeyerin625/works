@@ -1,0 +1,51 @@
+{
+  "format": 9,
+  "id": "w_hsqs69da15",
+  "createdAt": "2026-12-24T16:21:19.508Z",
+  "updatedAt": "2026-12-24T16:21:19.508Z",
+  "hidden": true,
+  "deletedAt": null,
+  "categoryIds": [
+    "cat_d1"
+  ],
+  "kind": "work",
+  "title": "지니님 학개론 시리즈 콘텐츠 로고",
+  "client": "에델리안 JiNiE",
+  "audience": "personal",
+  "date": "2026-12-25",
+  "thumb": null,
+  "gallery": [
+    {
+      "type": "image",
+      "key": "m/2026/12/owllcbulxv",
+      "w": 1000,
+      "h": 1000
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/2pe05rdw7a",
+      "w": 1000,
+      "h": 1000
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/w3okw5kudp",
+      "w": 1000,
+      "h": 1000
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/3lsnmo64ij",
+      "w": 1000,
+      "h": 1000
+    }
+  ],
+  "scope": "",
+  "body": {
+    "blocks": []
+  },
+  "duration": "",
+  "heroVideo": null,
+  "link": "",
+  "menus": []
+}

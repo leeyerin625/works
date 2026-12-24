@@ -1,9 +1,9 @@
 {
-  "format": 5,
+  "format": 9,
   "id": "w_sdfs3nwc2c",
   "createdAt": "2026-12-15T22:44:27.994Z",
-  "updatedAt": "2026-12-15T22:47:28.586Z",
-  "hidden": true,
+  "updatedAt": "2026-12-24T16:11:11.020Z",
+  "hidden": false,
   "deletedAt": null,
   "categoryIds": [
     "cat_0nc7ml725n"
@@ -13,12 +13,7 @@
   "client": "에델리안 JiNiE",
   "audience": "personal",
   "date": "2026-11-27",
-  "thumb": {
-    "type": "image",
-    "key": "m/2026/12/8a6lh7akxu",
-    "w": 1920,
-    "h": 1080
-  },
+  "thumb": null,
   "gallery": [
     {
       "type": "image",
@@ -47,5 +42,6 @@
   },
   "duration": "",
   "heroVideo": null,
-  "link": ""
+  "link": "",
+  "menus": []
 }

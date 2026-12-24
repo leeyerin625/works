@@ -1,0 +1,39 @@
+{
+  "format": 9,
+  "id": "w_7i5yah443i",
+  "createdAt": "2026-12-24T16:20:16.236Z",
+  "updatedAt": "2026-12-24T16:20:16.236Z",
+  "hidden": true,
+  "deletedAt": null,
+  "categoryIds": [
+    "cat_d1"
+  ],
+  "kind": "work",
+  "title": "지니님 세레나데 비올레타 콘텐츠 로고",
+  "client": "에델리안 JiNiE",
+  "audience": "personal",
+  "date": "2026-12-25",
+  "thumb": null,
+  "gallery": [
+    {
+      "type": "image",
+      "key": "m/2026/12/aebeimc0n4",
+      "w": 1000,
+      "h": 1000
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/q961qx4esd",
+      "w": 1000,
+      "h": 1000
+    }
+  ],
+  "scope": "",
+  "body": {
+    "blocks": []
+  },
+  "duration": "",
+  "heroVideo": null,
+  "link": "",
+  "menus": []
+}

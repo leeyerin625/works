@@ -1,8 +1,8 @@
 {
-  "format": 5,
+  "format": 9,
   "id": "w_uk45p9xq44",
   "createdAt": "2026-12-15T22:26:07.401Z",
-  "updatedAt": "2026-12-15T22:47:45.530Z",
+  "updatedAt": "2026-12-24T16:20:29.220Z",
   "hidden": true,
   "deletedAt": null,
   "categoryIds": [
@@ -12,13 +12,8 @@
   "title": "지니님 '노래' 시리즈 컨텐츠 로고",
   "client": "에델리안 JiNiE",
   "audience": "personal",
-  "date": "2026-12-06",
-  "thumb": {
-    "type": "image",
-    "key": "m/2026/12/ntyoxf39k7",
-    "w": 1000,
-    "h": 1000
-  },
+  "date": "2026-12-25",
+  "thumb": null,
   "gallery": [
     {
       "type": "image",
@@ -51,5 +46,6 @@
   },
   "duration": "",
   "heroVideo": null,
-  "link": ""
+  "link": "",
+  "menus": []
 }
