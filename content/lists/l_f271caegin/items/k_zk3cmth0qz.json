@@ -1,0 +1,220 @@
+{
+  "format": 9,
+  "id": "k_zk3cmth0qz",
+  "createdAt": "2026-12-24T15:03:48.427Z",
+  "updatedAt": "2026-12-24T15:03:48.427Z",
+  "hidden": false,
+  "deletedAt": null,
+  "categoryIds": [],
+  "kind": "package",
+  "name": "유튜브 채널아트 PV 패키지",
+  "summary": "움직이는 유튜브 채널아트를 일러스트와 영상으로 만나보세요!",
+  "avatar": null,
+  "banner": null,
+  "members": [],
+  "tiers": [
+    {
+      "id": "t_mww36jmtjl",
+      "name": "채널아트PV 영상 단일 제작",
+      "price": "50,000원",
+      "note": "상업용 +5만원",
+      "headline": "일러스트를 전달해주시면 영상으로 만들어드립니다.",
+      "desc": "2차 활용 가능한 일러스트를 전달해주시면 컨셉에 맞춰 채널아트 PV 영상으로 제작해드립니다.\n\n일러스트가 없는 영상도 제작 가능합니다.",
+      "recommended": false,
+      "form": {
+        "title": "유튜브 채널아트PV 패키지 신청하기",
+        "intro": "유튜브 채널아트를 움직이는 일러스트로 만들어보세요.",
+        "questions": [
+          {
+            "id": "aq_discord",
+            "label": "디스코드 ID",
+            "type": "short",
+            "required": true,
+            "placeholder": "leeyl625 / 없음",
+            "options": []
+          },
+          {
+            "id": "aq_b13s22mg6g",
+            "label": "일러스트 유무",
+            "type": "choice",
+            "required": true,
+            "placeholder": "",
+            "options": [
+              "유",
+              "무"
+            ]
+          },
+          {
+            "id": "aq_message",
+            "label": "요청 사항",
+            "type": "long",
+            "required": true,
+            "placeholder": "원하는 컨셉, 희망 일정, 참고 자료 링크 등을 자유롭게 적어주세요.",
+            "options": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "t_kqhz6w2pl7",
+      "name": "채널아트PV SD 패키지",
+      "price": "-",
+      "note": "-",
+      "headline": "-",
+      "desc": "준비중입니다.",
+      "recommended": false,
+      "form": {
+        "title": "유튜브 채널아트PV 패키지 신청하기",
+        "intro": "유튜브 채널아트를 움직이는 일러스트로 만들어보세요.",
+        "questions": [
+          {
+            "id": "aq_discord",
+            "label": "디스코드 ID",
+            "type": "short",
+            "required": true,
+            "placeholder": "leeyl625 / 없음",
+            "options": []
+          },
+          {
+            "id": "aq_b13s22mg6g",
+            "label": "신청 메뉴",
+            "type": "choice",
+            "required": true,
+            "placeholder": "",
+            "options": [
+              "방송용 SD 두상",
+              "방송용 SD 전신",
+              "상업용 SD 두상",
+              "상업용 SD 전신"
+            ]
+          },
+          {
+            "id": "aq_message",
+            "label": "요청 사항",
+            "type": "long",
+            "required": true,
+            "placeholder": "원하는 컨셉, 희망 일정, 참고 자료 링크 등을 자유롭게 적어주세요.",
+            "options": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "t_qwal43fsod",
+      "name": "채널아트PV LD 패키지",
+      "price": "160,000원~",
+      "note": "LD 흉상,반신,전신 방송용/상업용",
+      "headline": "일러스트와 영상을 같이 제작합니다.",
+      "desc": "컨셉만 전달해주시면 일러스트 그림과 리깅, 영상까지 한번에 받아보실 수 있습니다.\n\n[방송용]\nLD 흉상 16만원\nLD 반신 17만원\nLD 전신 18만원\n\n[상업용]\nLD 흉상 27만원\nLD 반신 28만원\nLD 전신 29만원",
+      "recommended": true,
+      "form": {
+        "title": "유튜브 채널아트PV 패키지 신청하기",
+        "intro": "유튜브 채널아트를 움직이는 일러스트로 만들어보세요.",
+        "questions": [
+          {
+            "id": "aq_discord",
+            "label": "디스코드 ID",
+            "type": "short",
+            "required": true,
+            "placeholder": "leeyl625 / 없음",
+            "options": []
+          },
+          {
+            "id": "aq_b13s22mg6g",
+            "label": "신청 메뉴",
+            "type": "choice",
+            "required": true,
+            "placeholder": "",
+            "options": [
+              "방송용 LD 흉상",
+              "방송용 LD 반신",
+              "방송용 LD 전신",
+              "상업용 LD 흉상",
+              "상업용 LD 반신",
+              "상업용 LD 전신"
+            ]
+          },
+          {
+            "id": "aq_message",
+            "label": "요청 사항",
+            "type": "long",
+            "required": true,
+            "placeholder": "원하는 컨셉, 희망 일정, 참고 자료 링크 등을 자유롭게 적어주세요.",
+            "options": []
+          }
+        ]
+      }
+    }
+  ],
+  "descLabel": "패키지 설명",
+  "rows": [
+    {
+      "id": "pr_6etwo3qr1o",
+      "label": "방송용 이용 가능",
+      "type": "check",
+      "cells": {
+        "t_mww36jmtjl": "1",
+        "t_qwal43fsod": "1",
+        "t_kqhz6w2pl7": "1"
+      }
+    },
+    {
+      "id": "pr_a2bgilhfr8",
+      "label": "상업적 이용 가능",
+      "type": "check",
+      "cells": {
+        "t_qwal43fsod": "1",
+        "t_kqhz6w2pl7": "1"
+      }
+    },
+    {
+      "id": "pr_d06grtuq5l",
+      "label": "작업일",
+      "type": "text",
+      "cells": {
+        "t_qwal43fsod": "1~3주",
+        "t_mww36jmtjl": "1~2주",
+        "t_kqhz6w2pl7": "-"
+      }
+    },
+    {
+      "id": "pr_5a4n1mgfk8",
+      "label": "수정 횟수",
+      "type": "text",
+      "cells": {
+        "t_mww36jmtjl": "1회",
+        "t_qwal43fsod": "3회",
+        "t_kqhz6w2pl7": "-"
+      }
+    }
+  ],
+  "buttonLabel": "의뢰하기",
+  "steps": [],
+  "stepsNote": "",
+  "examples": [],
+  "cautions": "상업용으로 신청 시 모든 일러스트와 영상은 다른 형태의 상업용으로 활용 가능합니다.",
+  "refund": "작업 전 & 결제 7일 이내 100% 환불\n영상 수정 전 70% 환불\n영상 수정 1회 후 환불 불가\n일러스트 진행 상황에 맞게 환불, 50% 이상 진행 시 환불 불가",
+  "applyOpen": true,
+  "applyForm": {
+    "title": "패키지 신청하기",
+    "intro": "연락처를 남겨주시면 담당자가 확인 후 연락드려요.",
+    "questions": [
+      {
+        "id": "aq_discord",
+        "label": "디스코드 ID",
+        "type": "short",
+        "required": false,
+        "placeholder": "discord_id",
+        "options": []
+      },
+      {
+        "id": "aq_message",
+        "label": "요청 사항",
+        "type": "long",
+        "required": true,
+        "placeholder": "원하는 컨셉, 희망 일정, 참고 자료 링크 등을 자유롭게 적어주세요.",
+        "options": []
+      }
+    ]
+  }
+}

@@ -2,7 +2,7 @@
   "format": 9,
   "id": "w_awtfjpx275",
   "createdAt": "2026-12-24T14:37:14.507Z",
-  "updatedAt": "2026-12-24T14:39:17.123Z",
+  "updatedAt": "2026-12-24T15:04:15.483Z",
   "hidden": false,
   "deletedAt": null,
   "categoryIds": [
@@ -28,5 +28,10 @@
   "duration": "",
   "heroVideo": null,
   "link": "https://www.youtube.com/@muon1999",
-  "menus": []
+  "menus": [
+    {
+      "listId": "l_f271caegin",
+      "itemId": "k_zk3cmth0qz"
+    }
+  ]
 }
