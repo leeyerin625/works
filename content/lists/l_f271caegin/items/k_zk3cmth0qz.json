@@ -2,7 +2,7 @@
   "format": 9,
   "id": "k_zk3cmth0qz",
   "createdAt": "2026-12-24T15:03:48.427Z",
-  "updatedAt": "2026-12-24T16:23:44.727Z",
+  "updatedAt": "2026-12-25T06:11:54.155Z",
   "hidden": false,
   "deletedAt": null,
   "categoryIds": [],
@@ -202,14 +202,7 @@
   "buttonLabel": "의뢰하기",
   "steps": [],
   "stepsNote": "",
-  "examples": [
-    {
-      "type": "image",
-      "key": "m/2026/12/qx5cka1lj8",
-      "w": 1920,
-      "h": 1080
-    }
-  ],
+  "examples": [],
   "cautions": "상업용으로 신청 시 모든 일러스트와 영상은 다른 형태의 상업용으로 활용 가능합니다.",
   "refund": "작업 전 & 결제 7일 이내 100% 환불\n영상 수정 전 70% 환불\n영상 수정 1회 후 환불 불가\n일러스트 진행 상황에 맞게 환불, 50% 이상 진행 시 환불 불가",
   "applyOpen": true,

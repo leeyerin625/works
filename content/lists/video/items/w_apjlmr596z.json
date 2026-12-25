@@ -1,0 +1,37 @@
+{
+  "format": 9,
+  "id": "w_apjlmr596z",
+  "createdAt": "2026-12-25T06:11:34.315Z",
+  "updatedAt": "2026-12-25T06:12:12.651Z",
+  "hidden": false,
+  "deletedAt": null,
+  "categoryIds": [
+    "cat_v2"
+  ],
+  "kind": "work",
+  "title": "유튜브 채널아트 PV 패키지 LD 샘플",
+  "client": "개인작업",
+  "audience": "personal",
+  "date": "2026-12-25",
+  "thumb": null,
+  "gallery": [
+    {
+      "type": "youtube",
+      "id": "5VLNa9yE6sE",
+      "url": "https://youtu.be/5VLNa9yE6sE"
+    }
+  ],
+  "scope": "",
+  "body": {
+    "blocks": []
+  },
+  "duration": "",
+  "heroVideo": null,
+  "link": "",
+  "menus": [
+    {
+      "listId": "l_f271caegin",
+      "itemId": "k_zk3cmth0qz"
+    }
+  ]
+}
