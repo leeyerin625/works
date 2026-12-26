@@ -53,48 +53,6 @@
       "nav": "공지 사항"
     },
     {
-      "id": "row_d6mg6rsfaf",
-      "layout": "1",
-      "cells": [
-        {
-          "id": "b_68j9c6id50",
-          "type": "pricing",
-          "variant": "default",
-          "head": {
-            "eyebrow": "",
-            "title": {
-              "c": [
-                {
-                  "t": "유튜브 채널아트 PV"
-                }
-              ]
-            },
-            "desc": {
-              "c": []
-            },
-            "caution": {
-              "c": []
-            }
-          },
-          "props": {
-            "source": {
-              "mode": "auto",
-              "listIds": [
-                "l_f271caegin"
-              ],
-              "categoryId": null,
-              "sort": "manual"
-            },
-            "filterBar": false,
-            "limit": 0,
-            "more": "none",
-            "open": "detail"
-          }
-        }
-      ],
-      "nav": "채널아트 PV 패키지"
-    },
-    {
       "id": "row_qie0qfc5m0",
       "layout": "1",
       "bg": "black",
@@ -150,9 +108,47 @@
       "nav": "월정액 콘텐츠 패키지"
     },
     {
+      "id": "row_d6mg6rsfaf",
+      "layout": "1",
+      "cells": [
+        {
+          "id": "b_68j9c6id50",
+          "type": "pricing",
+          "variant": "default",
+          "head": {
+            "eyebrow": "",
+            "title": {
+              "c": []
+            },
+            "desc": {
+              "c": []
+            },
+            "caution": {
+              "c": []
+            }
+          },
+          "props": {
+            "source": {
+              "mode": "auto",
+              "listIds": [
+                "l_f271caegin"
+              ],
+              "categoryId": null,
+              "sort": "manual"
+            },
+            "filterBar": false,
+            "limit": 0,
+            "more": "none",
+            "open": "detail"
+          }
+        }
+      ],
+      "nav": "채널아트 PV 패키지"
+    },
+    {
       "id": "row_2xxv96lpzn",
       "layout": "1",
-      "bg": "navy",
+      "bg": "black",
       "cells": [
         {
           "id": "b_cbcz1qwoo3",
@@ -191,7 +187,7 @@
     {
       "id": "row_gvrthbb3nn",
       "layout": "1",
-      "bg": "black",
+      "bg": "navy",
       "cells": [
         {
           "id": "b_0ujq9pixsf",

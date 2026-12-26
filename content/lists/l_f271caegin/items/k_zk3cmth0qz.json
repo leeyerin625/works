@@ -2,7 +2,7 @@
   "format": 9,
   "id": "k_zk3cmth0qz",
   "createdAt": "2026-12-24T15:03:48.427Z",
-  "updatedAt": "2026-12-25T06:11:54.155Z",
+  "updatedAt": "2026-12-26T20:05:52.282Z",
   "hidden": false,
   "deletedAt": null,
   "categoryIds": [],
@@ -21,6 +21,18 @@
       "avatar": null,
       "url": "",
       "role": "LD 일러스트"
+    },
+    {
+      "ref": null,
+      "name": "Yerin",
+      "avatar": {
+        "type": "image",
+        "key": "m/2026/12/upda8u6xxz",
+        "w": 1200,
+        "h": 1200
+      },
+      "url": "",
+      "role": "PV영상"
     }
   ],
   "tiers": [
