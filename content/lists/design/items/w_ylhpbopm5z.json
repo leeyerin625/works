@@ -1,24 +1,19 @@
 {
-  "format": 5,
+  "format": 9,
   "id": "w_ylhpbopm5z",
   "createdAt": "2026-12-15T23:14:40.418Z",
-  "updatedAt": "2026-12-15T23:15:00.138Z",
+  "updatedAt": "2026-12-29T09:50:41.574Z",
   "hidden": false,
   "deletedAt": null,
   "categoryIds": [
-    "cat_0nc7ml725n"
+    "cat_d6"
   ],
   "kind": "work",
   "title": "무묭님 썸네일 모음",
   "client": "무묭",
   "audience": "personal",
   "date": "2025-03-01",
-  "thumb": {
-    "type": "image",
-    "key": "m/2026/12/hu3udi08f1",
-    "w": 1000,
-    "h": 560
-  },
+  "thumb": null,
   "gallery": [
     {
       "type": "image",
@@ -111,5 +106,6 @@
   },
   "duration": "",
   "heroVideo": null,
-  "link": ""
+  "link": "",
+  "menus": []
 }

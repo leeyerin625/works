@@ -1,24 +1,19 @@
 {
-  "format": 5,
+  "format": 9,
   "id": "w_jb0tizv2sc",
   "createdAt": "2026-12-15T23:04:52.314Z",
-  "updatedAt": "2026-12-15T23:04:52.314Z",
+  "updatedAt": "2026-12-29T09:50:18.569Z",
   "hidden": false,
   "deletedAt": null,
   "categoryIds": [
-    "cat_0nc7ml725n"
+    "cat_d6"
   ],
   "kind": "work",
   "title": "배비꼬님 흉가체험 썸네일",
   "client": "배비꼬",
   "audience": "personal",
   "date": "2026-07-20",
-  "thumb": {
-    "type": "image",
-    "key": "m/2026/12/oivi2urp1f",
-    "w": 1000,
-    "h": 560
-  },
+  "thumb": null,
   "gallery": [
     {
       "type": "image",
@@ -47,5 +42,6 @@
   },
   "duration": "",
   "heroVideo": null,
-  "link": ""
+  "link": "",
+  "menus": []
 }

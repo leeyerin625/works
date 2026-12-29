@@ -1,8 +1,9 @@
 {
-  "format": 7,
+  "format": 9,
   "id": "design",
   "slug": "design",
   "title": "Design",
+  "kind": "basic",
   "showInMenu": true,
   "seo": {
     "image": null
@@ -29,7 +30,7 @@
             "desc": {
               "c": [
                 {
-                  "t": "디자인 단일 작업 포트폴리오"
+                  "t": "디자인 작업 포트폴리오"
                 }
               ]
             },

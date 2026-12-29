@@ -1,24 +1,19 @@
 {
-  "format": 5,
+  "format": 9,
   "id": "w_0gazayh8cx",
   "createdAt": "2026-12-15T22:39:15.138Z",
-  "updatedAt": "2026-12-15T22:47:32.370Z",
+  "updatedAt": "2026-12-29T09:50:34.076Z",
   "hidden": false,
   "deletedAt": null,
   "categoryIds": [
-    "cat_0nc7ml725n"
+    "cat_tt0g8ebx1e"
   ],
   "kind": "work",
   "title": "모아님 낮에 뜨는 달 커버곡 썸네일",
   "client": "모아",
   "audience": "personal",
   "date": "2025-09-23",
-  "thumb": {
-    "type": "image",
-    "key": "m/2026/12/w12g40f9ms",
-    "w": 1000,
-    "h": 560
-  },
+  "thumb": null,
   "gallery": [
     {
       "type": "image",
@@ -47,5 +42,6 @@
   },
   "duration": "",
   "heroVideo": null,
-  "link": ""
+  "link": "",
+  "menus": []
 }

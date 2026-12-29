@@ -1,24 +1,19 @@
 {
-  "format": 5,
+  "format": 9,
   "id": "w_0mnxnual7d",
   "createdAt": "2026-12-15T22:37:38.378Z",
-  "updatedAt": "2026-12-15T22:47:15.066Z",
+  "updatedAt": "2026-12-29T09:50:28.788Z",
   "hidden": false,
   "deletedAt": null,
   "categoryIds": [
-    "cat_0nc7ml725n"
+    "cat_d6"
   ],
   "kind": "work",
   "title": "유아라님 데뷔 썸네일",
   "client": "유아라",
   "audience": "company",
   "date": "2025-09-27",
-  "thumb": {
-    "type": "image",
-    "key": "m/2026/12/4xky1492pd",
-    "w": 1000,
-    "h": 560
-  },
+  "thumb": null,
   "gallery": [
     {
       "type": "image",
@@ -47,5 +42,6 @@
   },
   "duration": "",
   "heroVideo": null,
-  "link": ""
+  "link": "",
+  "menus": []
 }

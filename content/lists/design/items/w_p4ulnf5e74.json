@@ -1,24 +1,19 @@
 {
-  "format": 5,
+  "format": 9,
   "id": "w_p4ulnf5e74",
   "createdAt": "2026-12-15T22:55:22.058Z",
-  "updatedAt": "2026-12-15T22:55:22.058Z",
+  "updatedAt": "2026-12-29T09:50:05.889Z",
   "hidden": false,
   "deletedAt": null,
   "categoryIds": [
-    "cat_0nc7ml725n"
+    "cat_d6"
   ],
   "kind": "work",
   "title": "베비꼬님 5초 준다 썸네일",
   "client": "배비꼬님",
   "audience": "personal",
   "date": "2026-10-02",
-  "thumb": {
-    "type": "image",
-    "key": "m/2026/12/av22yvsstu",
-    "w": 1000,
-    "h": 560
-  },
+  "thumb": null,
   "gallery": [
     {
       "type": "image",
@@ -47,5 +42,6 @@
   },
   "duration": "",
   "heroVideo": null,
-  "link": ""
+  "link": "",
+  "menus": []
 }

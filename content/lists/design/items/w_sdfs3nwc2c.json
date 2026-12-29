@@ -2,11 +2,11 @@
   "format": 9,
   "id": "w_sdfs3nwc2c",
   "createdAt": "2026-12-15T22:44:27.994Z",
-  "updatedAt": "2026-12-24T16:11:11.020Z",
+  "updatedAt": "2026-12-29T09:49:41.793Z",
   "hidden": false,
   "deletedAt": null,
   "categoryIds": [
-    "cat_0nc7ml725n"
+    "cat_tt0g8ebx1e"
   ],
   "kind": "work",
   "title": "지니님 Pretender 커버곡 썸네일",
@@ -17,15 +17,15 @@
   "gallery": [
     {
       "type": "image",
-      "key": "m/2026/12/8a6lh7akxu",
-      "w": 1920,
-      "h": 1080
-    },
-    {
-      "type": "image",
       "key": "m/2026/12/aby92u3nb2",
       "w": 1000,
       "h": 560
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/8a6lh7akxu",
+      "w": 1920,
+      "h": 1080
     }
   ],
   "scope": "",

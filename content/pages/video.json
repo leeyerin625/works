@@ -1,8 +1,9 @@
 {
-  "format": 7,
+  "format": 9,
   "id": "video",
   "slug": "video",
   "title": "Video",
+  "kind": "basic",
   "showInMenu": true,
   "seo": {
     "image": null
@@ -29,7 +30,7 @@
             "desc": {
               "c": [
                 {
-                  "t": "영상 단일 작업 포트폴리오"
+                  "t": "영상 작업 포트폴리오"
                 }
               ]
             },
@@ -48,6 +49,7 @@
     {
       "id": "row_video_list",
       "layout": "1",
+      "bg": "black",
       "cells": [
         {
           "id": "b_video_list",
@@ -80,8 +82,7 @@
             "open": "detail"
           }
         }
-      ],
-      "bg": "black"
+      ]
     }
   ],
   "shelf": []

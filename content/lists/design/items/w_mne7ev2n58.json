@@ -1,24 +1,19 @@
 {
-  "format": 5,
+  "format": 9,
   "id": "w_mne7ev2n58",
   "createdAt": "2026-12-15T22:54:18.418Z",
-  "updatedAt": "2026-12-15T22:54:18.418Z",
+  "updatedAt": "2026-12-29T09:49:55.969Z",
   "hidden": false,
   "deletedAt": null,
   "categoryIds": [
-    "cat_0nc7ml725n"
+    "cat_d6"
   ],
   "kind": "work",
   "title": "배비꼬님 생일 콜라보 호프 썸네일",
   "client": "배비꼬",
   "audience": "personal",
   "date": "2026-10-09",
-  "thumb": {
-    "type": "image",
-    "key": "m/2026/12/ka77scra7y",
-    "w": 1000,
-    "h": 560
-  },
+  "thumb": null,
   "gallery": [
     {
       "type": "image",
@@ -47,5 +42,6 @@
   },
   "duration": "",
   "heroVideo": null,
-  "link": ""
+  "link": "",
+  "menus": []
 }

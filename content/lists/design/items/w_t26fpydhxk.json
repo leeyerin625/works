@@ -1,24 +1,19 @@
 {
-  "format": 5,
+  "format": 9,
   "id": "w_t26fpydhxk",
   "createdAt": "2026-12-15T22:52:44.146Z",
-  "updatedAt": "2026-12-15T22:52:44.146Z",
+  "updatedAt": "2026-12-29T09:50:00.352Z",
   "hidden": false,
   "deletedAt": null,
   "categoryIds": [
-    "cat_0nc7ml725n"
+    "cat_d6"
   ],
   "kind": "work",
   "title": "배비꼬님 속옷 노가리 썸네일",
   "client": "배비꼬",
   "audience": "personal",
   "date": "2026-10-09",
-  "thumb": {
-    "type": "image",
-    "key": "m/2026/12/qa2pvbyq2d",
-    "w": 1000,
-    "h": 560
-  },
+  "thumb": null,
   "gallery": [
     {
       "type": "image",
@@ -47,5 +42,6 @@
   },
   "duration": "",
   "heroVideo": null,
-  "link": ""
+  "link": "",
+  "menus": []
 }

@@ -1,24 +1,19 @@
 {
-  "format": 5,
+  "format": 9,
   "id": "w_wcdmzlygfj",
   "createdAt": "2026-12-15T23:19:11.819Z",
-  "updatedAt": "2026-12-15T23:20:03.067Z",
+  "updatedAt": "2026-12-29T09:50:22.702Z",
   "hidden": false,
   "deletedAt": null,
   "categoryIds": [
-    "cat_0nc7ml725n"
+    "cat_tt0g8ebx1e"
   ],
   "kind": "work",
   "title": "~2025 커버곡 썸네일 모음",
   "client": "",
   "audience": "personal",
   "date": "2025-12-31",
-  "thumb": {
-    "type": "image",
-    "key": "m/2026/12/h9doho5fa7",
-    "w": 1280,
-    "h": 720
-  },
+  "thumb": null,
   "gallery": [
     {
       "type": "image",
@@ -95,5 +90,6 @@
   },
   "duration": "",
   "heroVideo": null,
-  "link": ""
+  "link": "",
+  "menus": []
 }
