@@ -1,12 +1,13 @@
 {
-  "format": 7,
+  "format": 9,
   "id": "w_ryhxw429k4",
   "createdAt": "2026-12-17T16:37:00.154Z",
-  "updatedAt": "2026-12-17T16:37:14.538Z",
+  "updatedAt": "2026-12-29T10:40:25.451Z",
   "hidden": false,
   "deletedAt": null,
   "categoryIds": [
-    "cat_d1"
+    "cat_d1",
+    "cat_3evt5j2uy3"
   ],
   "kind": "work",
   "title": "크리스마스 무료 프리셋 로고",
@@ -34,5 +35,6 @@
   },
   "duration": "",
   "heroVideo": null,
-  "link": ""
+  "link": "",
+  "menus": []
 }

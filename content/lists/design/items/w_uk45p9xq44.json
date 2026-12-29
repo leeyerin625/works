@@ -2,10 +2,11 @@
   "format": 9,
   "id": "w_uk45p9xq44",
   "createdAt": "2026-12-15T22:26:07.401Z",
-  "updatedAt": "2026-12-25T02:36:31.728Z",
+  "updatedAt": "2026-12-29T10:40:35.397Z",
   "hidden": false,
   "deletedAt": null,
   "categoryIds": [
+    "cat_d1",
     "cat_3evt5j2uy3"
   ],
   "kind": "work",

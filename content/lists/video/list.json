@@ -18,11 +18,15 @@
     },
     {
       "id": "cat_v3",
-      "name": "Video Edit"
+      "name": "General Edit"
+    },
+    {
+      "id": "cat_dp6j427mnv",
+      "name": "Channel Art"
     },
     {
       "id": "cat_v4",
-      "name": "기타"
+      "name": "Ect"
     }
   ],
   "order": [

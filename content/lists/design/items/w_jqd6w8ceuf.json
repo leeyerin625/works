@@ -1,24 +1,19 @@
 {
-  "format": 5,
+  "format": 9,
   "id": "w_jqd6w8ceuf",
   "createdAt": "2026-12-15T22:29:00.746Z",
-  "updatedAt": "2026-12-15T22:41:39.242Z",
+  "updatedAt": "2026-12-29T10:39:25.484Z",
   "hidden": false,
   "deletedAt": null,
   "categoryIds": [
-    "cat_d5"
+    "cat_cmogmepxef"
   ],
   "kind": "work",
   "title": "배비꼬님 채널아트",
   "client": "배비꼬",
   "audience": "personal",
   "date": "2026-11-25",
-  "thumb": {
-    "type": "image",
-    "key": "m/2026/12/pd78ulrqsi",
-    "w": 1000,
-    "h": 560
-  },
+  "thumb": null,
   "gallery": [
     {
       "type": "image",
@@ -53,5 +48,6 @@
   },
   "duration": "",
   "heroVideo": null,
-  "link": ""
+  "link": "",
+  "menus": []
 }
