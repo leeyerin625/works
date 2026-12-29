@@ -2,7 +2,7 @@
   "format": 9,
   "id": "w_heqwjduwq6",
   "createdAt": "2026-12-29T14:04:54.131Z",
-  "updatedAt": "2026-12-29T14:04:54.131Z",
+  "updatedAt": "2026-12-29T14:22:01.868Z",
   "hidden": false,
   "deletedAt": null,
   "categoryIds": [
@@ -30,7 +30,15 @@
   ],
   "scope": "",
   "body": {
-    "blocks": []
+    "blocks": [
+      {
+        "p": [
+          {
+            "t": "* 일러스트는 토드 작가님 작업물입니다."
+          }
+        ]
+      }
+    ]
   },
   "duration": "",
   "heroVideo": null,
