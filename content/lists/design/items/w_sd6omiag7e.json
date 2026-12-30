@@ -1,0 +1,152 @@
+{
+  "format": 9,
+  "id": "w_sd6omiag7e",
+  "createdAt": "2026-12-30T17:44:05.946Z",
+  "updatedAt": "2026-12-30T17:44:15.945Z",
+  "hidden": false,
+  "deletedAt": null,
+  "categoryIds": [
+    "cat_3evt5j2uy3",
+    "cat_d7"
+  ],
+  "kind": "work",
+  "title": "배비꼬님 2026 연말결산 콘텐츠 ppt",
+  "client": "배비꼬",
+  "audience": "personal",
+  "date": "2026-12-31",
+  "thumb": null,
+  "gallery": [
+    {
+      "type": "youtube",
+      "id": "rVShX7SR8SM",
+      "url": "https://youtu.be/rVShX7SR8SM"
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/unf35iuy0e",
+      "w": 1920,
+      "h": 1080
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/iqm07myh6n",
+      "w": 1920,
+      "h": 1080
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/hdjb3tfzjw",
+      "w": 1920,
+      "h": 1080
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/8qoe5u9snz",
+      "w": 1920,
+      "h": 1080
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/v5kwbq5u4l",
+      "w": 1920,
+      "h": 1080
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/vddflx49yi",
+      "w": 1920,
+      "h": 1080
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/qhaqplweme",
+      "w": 1920,
+      "h": 1080
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/8uv9o60d5x",
+      "w": 1920,
+      "h": 1080
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/k0kmiltrgh",
+      "w": 1920,
+      "h": 1080
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/4vtq3ct7va",
+      "w": 1920,
+      "h": 1080
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/i0qvzql9fb",
+      "w": 1920,
+      "h": 1080
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/gu2f3ne36c",
+      "w": 1920,
+      "h": 1080
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/vg6j9h87wy",
+      "w": 1920,
+      "h": 1080
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/1allknxr4x",
+      "w": 1920,
+      "h": 1080
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/01udhhshod",
+      "w": 1920,
+      "h": 1080
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/r9cjxnkgph",
+      "w": 1920,
+      "h": 1080
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/ifck2510x2",
+      "w": 1920,
+      "h": 1080
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/hg9mjugz6m",
+      "w": 1920,
+      "h": 1080
+    },
+    {
+      "type": "image",
+      "key": "m/2026/12/f585q7ldcp",
+      "w": 1920,
+      "h": 1080
+    }
+  ],
+  "scope": "",
+  "body": {
+    "blocks": []
+  },
+  "duration": "",
+  "heroVideo": null,
+  "link": "",
+  "menus": [
+    {
+      "listId": "l_s93r5tq1wh",
+      "itemId": "k_3nqahe6hhb"
+    }
+  ]
+}
