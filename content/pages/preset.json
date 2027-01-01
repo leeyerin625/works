@@ -53,99 +53,6 @@
       "nav": "공지 사항"
     },
     {
-      "id": "row_qie0qfc5m0",
-      "layout": "1",
-      "bg": "black",
-      "cells": [
-        {
-          "id": "b_svimwh8u6a",
-          "type": "pricing",
-          "variant": "default",
-          "head": {
-            "eyebrow": "YERIN 작가 개인 의뢰",
-            "title": {
-              "c": []
-            },
-            "desc": {
-              "c": [
-                {
-                  "t": "월정액으로 "
-                },
-                {
-                  "t": "필요한 콘텐츠들을 만들어보세요.",
-                  "m": {
-                    "color": "#c4cfda"
-                  }
-                },
-                {
-                  "br": 1
-                },
-                {
-                  "t": "모든 의뢰는 디스코드/이메일/오픈카톡을 통해 진행 가능합니다."
-                }
-              ]
-            },
-            "caution": {
-              "c": []
-            }
-          },
-          "props": {
-            "source": {
-              "mode": "auto",
-              "listIds": [
-                "l_s93r5tq1wh"
-              ],
-              "categoryId": null,
-              "sort": "manual"
-            },
-            "filterBar": false,
-            "limit": 0,
-            "more": "none",
-            "open": "detail"
-          }
-        }
-      ],
-      "nav": "월정액 콘텐츠 패키지"
-    },
-    {
-      "id": "row_d6mg6rsfaf",
-      "layout": "1",
-      "cells": [
-        {
-          "id": "b_68j9c6id50",
-          "type": "pricing",
-          "variant": "default",
-          "head": {
-            "eyebrow": "",
-            "title": {
-              "c": []
-            },
-            "desc": {
-              "c": []
-            },
-            "caution": {
-              "c": []
-            }
-          },
-          "props": {
-            "source": {
-              "mode": "auto",
-              "listIds": [
-                "l_f271caegin"
-              ],
-              "categoryId": null,
-              "sort": "manual"
-            },
-            "filterBar": false,
-            "limit": 0,
-            "more": "none",
-            "open": "detail"
-          }
-        }
-      ],
-      "nav": "채널아트 PV 패키지"
-    },
-    {
       "id": "row_2xxv96lpzn",
       "layout": "1",
       "bg": "black",
@@ -185,9 +92,48 @@
       "nav": "방송영상 패키지"
     },
     {
-      "id": "row_gvrthbb3nn",
+      "id": "row_d6mg6rsfaf",
       "layout": "1",
       "bg": "navy",
+      "cells": [
+        {
+          "id": "b_68j9c6id50",
+          "type": "pricing",
+          "variant": "default",
+          "head": {
+            "eyebrow": "",
+            "title": {
+              "c": []
+            },
+            "desc": {
+              "c": []
+            },
+            "caution": {
+              "c": []
+            }
+          },
+          "props": {
+            "source": {
+              "mode": "auto",
+              "listIds": [
+                "l_f271caegin"
+              ],
+              "categoryId": null,
+              "sort": "manual"
+            },
+            "filterBar": false,
+            "limit": 0,
+            "more": "none",
+            "open": "detail"
+          }
+        }
+      ],
+      "nav": "채널아트 PV 패키지"
+    },
+    {
+      "id": "row_gvrthbb3nn",
+      "layout": "1",
+      "bg": "black",
       "cells": [
         {
           "id": "b_0ujq9pixsf",
@@ -1407,6 +1353,53 @@
           "sort": "manual"
         },
         "filterBar": true,
+        "limit": 0,
+        "more": "none",
+        "open": "detail"
+      }
+    },
+    {
+      "id": "b_svimwh8u6a",
+      "type": "pricing",
+      "variant": "default",
+      "head": {
+        "eyebrow": "YERIN 작가 개인 의뢰",
+        "title": {
+          "c": []
+        },
+        "desc": {
+          "c": [
+            {
+              "t": "월정액으로 "
+            },
+            {
+              "t": "필요한 콘텐츠들을 만들어보세요.",
+              "m": {
+                "color": "#c4cfda"
+              }
+            },
+            {
+              "br": 1
+            },
+            {
+              "t": "모든 의뢰는 디스코드/이메일/오픈카톡을 통해 진행 가능합니다."
+            }
+          ]
+        },
+        "caution": {
+          "c": []
+        }
+      },
+      "props": {
+        "source": {
+          "mode": "auto",
+          "listIds": [
+            "l_s93r5tq1wh"
+          ],
+          "categoryId": null,
+          "sort": "manual"
+        },
+        "filterBar": false,
         "limit": 0,
         "more": "none",
         "open": "detail"

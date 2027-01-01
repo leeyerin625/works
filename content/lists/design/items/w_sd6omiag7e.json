@@ -2,7 +2,7 @@
   "format": 9,
   "id": "w_sd6omiag7e",
   "createdAt": "2026-12-30T17:44:05.946Z",
-  "updatedAt": "2026-12-31T16:39:02.106Z",
+  "updatedAt": "2027-01-01T19:38:28.166Z",
   "hidden": false,
   "deletedAt": null,
   "categoryIds": [
@@ -145,8 +145,8 @@
   "link": "",
   "menus": [
     {
-      "listId": "l_s93r5tq1wh",
-      "itemId": "k_3nqahe6hhb"
+      "listId": "l_wds7q3kyfv",
+      "itemId": "k_k4t2khk7ay"
     }
   ]
 }

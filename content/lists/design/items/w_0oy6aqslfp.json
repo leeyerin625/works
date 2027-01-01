@@ -1,8 +1,8 @@
 {
-  "format": 5,
+  "format": 9,
   "id": "w_0oy6aqslfp",
   "createdAt": "2026-12-15T23:06:12.282Z",
-  "updatedAt": "2026-12-15T23:06:12.282Z",
+  "updatedAt": "2027-01-01T19:39:52.135Z",
   "hidden": false,
   "deletedAt": null,
   "categoryIds": [
@@ -13,12 +13,7 @@
   "client": "슨아",
   "audience": "personal",
   "date": "2025-10-12",
-  "thumb": {
-    "type": "image",
-    "key": "m/2026/12/do3uc9a4je",
-    "w": 1000,
-    "h": 560
-  },
+  "thumb": null,
   "gallery": [
     {
       "type": "image",
@@ -59,5 +54,6 @@
   },
   "duration": "",
   "heroVideo": null,
-  "link": ""
+  "link": "",
+  "menus": []
 }
