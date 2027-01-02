@@ -2,7 +2,7 @@
   "format": 9,
   "id": "n_m52pvhqql1",
   "createdAt": "2026-12-15T21:21:58.689Z",
-  "updatedAt": "2027-01-01T13:11:54.855Z",
+  "updatedAt": "2027-01-02T17:34:01.665Z",
   "hidden": true,
   "deletedAt": null,
   "categoryIds": [
@@ -194,6 +194,6 @@
       }
     ]
   },
-  "pinned": true,
+  "pinned": false,
   "images": []
 }
